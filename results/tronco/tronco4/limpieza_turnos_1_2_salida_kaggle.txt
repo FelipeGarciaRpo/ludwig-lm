@@ -1,0 +1,20 @@
+# La limpieza entre los turnos 1 y 2 del tronco4 (BORRAR = True), copiada del visor de Kaggle: las líneas
+# de la celda, sin las advertencias del entorno. Notebook de Kaggle con CPU, 2026-11-29.
+13.0s	9	candado: cuenta 1 · suelto
+13.3s	10	se quedan: ['checkpoints/tronco3/step_000790', 'checkpoints/tronco4/step_000448', 'checkpoints/tronco4/step_000540']
+13.5s	11	versión actual: 36.93 GB · guardado: 61.55 GB
+13.5s	12	   sin uso:   6.15 GB  checkpoints/tronco4/step_000298/__1_0.distcp  (subido 2026-11-29 15:12)
+13.5s	13	   sin uso:   6.15 GB  checkpoints/tronco4/step_000149/__1_0.distcp  (subido 2026-11-29 12:10)
+13.5s	14	   sin uso:   6.15 GB  checkpoints/tronco4/step_000298/__0_0.distcp  (subido 2026-11-29 15:12)
+13.5s	15	   sin uso:   6.15 GB  checkpoints/tronco4/step_000149/__0_0.distcp  (subido 2026-11-29 12:10)
+13.5s	16	   sin uso:   0.00 GB  checkpoints/tronco4/step_000298/.metadata  (subido 2026-11-29 15:12)
+13.5s	17	   sin uso:   0.00 GB  checkpoints/tronco4/step_000149/.metadata  (subido 2026-11-29 12:10)
+13.5s	18	   sin uso:   0.00 GB  checkpoints/tronco4/step_000298/rank1.pt  (subido 2026-11-29 15:12)
+13.5s	19	   sin uso:   0.00 GB  checkpoints/tronco4/step_000149/rank1.pt  (subido 2026-11-29 12:10)
+13.5s	20	   sin uso:   0.00 GB  checkpoints/tronco4/step_000298/rank0.pt  (subido 2026-11-29 15:12)
+13.5s	21	   sin uso:   0.00 GB  checkpoints/tronco4/step_000149/rank0.pt  (subido 2026-11-29 12:10)
+13.5s	22	se borrarían para siempre: 24.62 GB en 10 archivos; quedarían 36.93 GB
+13.9s	23	  0 s · cabeza igual ✅ · guardado 36.93 GB
+73.9s	24	 60 s · cabeza igual ✅ · guardado 36.93 GB
+193.7s	25	180 s · cabeza igual ✅ · guardado 36.93 GB
+193.7s	26	listo. Espera ~5 min antes de lanzar el turno.

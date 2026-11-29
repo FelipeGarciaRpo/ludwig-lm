@@ -1585,3 +1585,14 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - Las condiciones 1–4 de la G0 se cumplieron.
 - **Conclusión:** el arreglo de la P35 funciona desde el paso 0, y `route_scale` 4.0 no costó nada: la pérdida va por debajo de la del `tronco3` en los mismos lotes.
 - **Siguiente:** borrar en Hugging Face lo que este turno rotó con el código viejo (el 149 y el 298) y lanzar el turno 2 con el `COMMIT` `0db2b46` (P37).
+
+## 2026-11-29 · La limpieza entre los turnos 1 y 2 del tronco4 confirma la P37 en el repo real
+
+- **Qué:** la limpieza de lo que el turno 1 rotó con el código viejo (el 149 y el 298), hecha como la hace el relevo desde la P37: borrar para siempre sin reescribir el historial (`rewrite_history=False`) y mirar después la cabeza del repo.
+- **Dónde:** Kaggle, CPU, entre turnos y con el candado suelto.
+- **Archivos:** `results/tronco/tronco4/limpieza_turnos_1_2_salida_kaggle.txt`.
+- **Resultado:**
+  - Se borraron 24.62 GB en 10 archivos, y lo guardado bajó en el momento de 61.55 a 36.93 GB, lo que usa la versión actual: el 790 del `tronco3` y el 448 y el 540 del `tronco4`.
+  - La cabeza del repo no se movió a los 0, 60 y 180 s.
+  - Con esto quedan comprobadas en Hugging Face las dos cosas que la P37 no pudo probar en el PC: el borrado no hace commit, así que no toca el candado, y libera el espacio en el momento.
+- **Siguiente:** el turno 2 del `tronco4`, con el `COMMIT` `0db2b46`. En su `.relevo.json`, cada subida que rota tiene que venir seguida de su `purge`.
