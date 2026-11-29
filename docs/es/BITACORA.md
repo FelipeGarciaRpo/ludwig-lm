@@ -1565,3 +1565,23 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   1. Fijar el `COMMIT` del notebook en este commit antes del turno 2 del `tronco4`.
   2. Entre el turno 1 y el 2, con el candado suelto, listar lo guardado en Hugging Face y borrar una vez lo que el turno 1 rotó, que ya no está en el árbol.
   3. En el turno 2, revisar en el `.relevo.json` que cada subida que rota venga seguida de su `purge`, sin `purge_failed` ni `purge_moved_head`, y listar después lo guardado para ver que bajó.
+
+## 2026-11-29 · tronco4: turno 1, pasos 0–540
+
+- **Qué:** el primer turno del `tronco4` (P35 y P36), desde el paso 0.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `d3822be`, shards `ludwig2-shards-1` (build `386755d6`), respaldos `ludwig2-respaldo-a2` y `-b`.
+- **Archivos:** `results/tronco/tronco4/turno01_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 540 pasos y 141.6M tokens en 10.96 h, a 3,621 tokens/s de media, con pico de 13.13 GiB, 0 saltos de FP16 y 0 picos de pérdida.
+  - **Contra el turno 1 del `tronco3`, en los mismos lotes** (498 pasos con el mismo hash), la CE de entrenamiento fue más baja en cada paso desde el 40. De media: −0.056 en los pasos 40–199, −0.030 en los 200–399 y −0.033 en los 400–497.
+  - **Val bpb:** 2.2882 en el paso 250 (el `tronco3`: 2.3009) y 1.7750 en el 500 (el `tronco3`: 1.7878, en su turno 2).
+  - **El balanceo:** entre los pasos 400 y 539, el experto más cargado por paso tuvo media 1.51× (un paso llegó a 3.06×) y el menos cargado, 0.62×. El `tronco3`, en los pasos 400–497: 1.54×.
+  - **El router, en las evaluaciones de los pasos 250 y 500:**
+    - el sesgo decide el 34–77% y el 35–72% de los tokens; el `tronco3`, el 96–99% y el 97–100%;
+    - los offsets de los expertos miden 0.03–0.09 y 0.04–0.10 logits, y la diferencia entre tokens creció de 0.54–0.57 a 0.54–0.78;
+    - el nivel (lse) va de 3.44 a 3.77 y de 2.61 a 3.46; la capa más baja es la MoE 3.
+  - El sesgo más grande terminó en 0.235; el `tronco3`, en 0.54 en el paso 497. El piso no actuó en ningún paso.
+  - Subidas: 149, 298, 448 y 540. **El respaldo en `ludwig2-respaldo-a2` funcionó**, el primero desde el turno 4 del primer tronco: esta vez corrió en la cuenta dueña de los datasets. El candado se soltó al primer reintento.
+  - Las condiciones 1–4 de la G0 se cumplieron.
+- **Conclusión:** el arreglo de la P35 funciona desde el paso 0, y `route_scale` 4.0 no costó nada: la pérdida va por debajo de la del `tronco3` en los mismos lotes.
+- **Siguiente:** borrar en Hugging Face lo que este turno rotó con el código viejo (el 149 y el 298) y lanzar el turno 2 con el `COMMIT` `0db2b46` (P37).
