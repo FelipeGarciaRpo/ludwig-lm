@@ -474,7 +474,7 @@ Esto sigue siendo una estimación: la cifra que vale es la que mida la T0.2 (`sc
   - **Principal:** un repo privado de Hugging Face de la organización del proyecto. El candado es un *lease* de 2 h en `lock.json`, que se renueva cada 30 min y con cada subida.
   - **La valla:** cada escritura es un commit cuyo padre es el último que vio la sesión. Una sesión cuyo candado venció y tomó otra falla en su próximo commit y para sola.
   - **Checkpoint cada 3 h:** cada uno se sube en un solo commit, con el índice, la rotación (quedan los 2 más nuevos) y la renovación del candado.
-  - Al final de cada turno se aplasta el historial, así que nunca pasa de ~68 GB de los 100 GB privados.
+  - Desde la P37, el relevo borra para siempre cada checkpoint que rota, en el momento, porque el aplastado del final del turno no libera el espacio enseguida: un turno guarda los 2 checkpoints que quedan de su corrida más el que sube.
   - **Respaldo:** el último checkpoint del turno va al de los dos datasets privados de Kaggle que tenga el más viejo, como un tar con su meta.
   - **Disco:** en `/tmp` nunca hay más de dos checkpoints a la vez (~23 GiB de los ~73 GB de Kaggle). El de partida se borra después del primer guardado del turno, localmente queda solo el periódico más nuevo y, antes del respaldo, solo el último.
   - **Reanudación:** desde el checkpoint completo más nuevo de los tres lugares; si empatan, gana la copia que ya está en el disco.
