@@ -1528,3 +1528,40 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **Pruebas en el PC:** pyflakes, notebooks en sincronía, `test_train_cpu.py` PASS (con el modelo nuevo y su conteo, 1.938B) y la prueba lógica de `bench_afmoe.py` con `tiny_afmoe_d3_rs4.json` (checkpoint exacto).
 - **El `COMMIT` del `tronco4`** es el de este commit desde su turno 1. La mejora del relevo (borrar en el momento lo que rota) no cambia el entrenamiento, y entra con un `COMMIT` nuevo antes del turno 2.
 - **Siguiente:** borrar en Hugging Face el 644 del `tronco3` (el 790 queda de respaldo hasta que el `tronco4` pase sano el paso ~1,500) y lanzar el turno 1 del `tronco4`.
+
+## 2026-11-29 · El relevo libera en el momento cada checkpoint que rota (P37)
+
+- **Qué:** la mejora del relevo que la entrada anterior dejó para antes del turno 2 del `tronco4`, y la decisión P37 (`DECISIONS.md`, con una nota en la P26).
+  - **Por qué:** borrar un checkpoint del árbol no libera su espacio en Hugging Face, y aplastar el historial al final del turno tampoco lo libera en el momento. Los archivos LFS de los checkpoints rotados seguían guardados (`HfApi.list_lfs_files` los seguía listando) hasta que Hugging Face los limpió, mucho después.
+    - Cada checkpoint pesa 11.46 GiB, 12.3 GB (`results/tronco/tronco3/turno02_cuenta-1.relevo.json`), y un turno sube 4: uno cada 3 h y el último.
+    - Durante un turno se juntaban los 2 que quedan, los 4 nuevos (~74 GB) y los 12.3 GB del checkpoint de otra corrida que se guarda a propósito de respaldo.
+    - Una subida con ~73.4 GB guardados pasó, y la siguiente, que llegaba a ~85.8 GB, falló con "Private storage limit reached".
+  - **El cambio** (`ludwig_lm/relay.py`): justo después del commit que rota un checkpoint, la sesión borra para siempre sus archivos guardados (`Session.purge`), con `permanently_delete_lfs_files(..., rewrite_history=False)`. El pico de un turno queda en los 2 que quedan más el que sube (~37 GB), más el respaldo de la otra corrida: ~49 GB.
+  - **Qué se borra:** solo los archivos LFS que Hugging Face lista bajo `checkpoints/<etiqueta>/step_XXXXXX/` del checkpoint rotado y cuyo SHA-256 no está en ninguna ruta del árbol recién subido. Un mismo archivo guardado puede servir a dos rutas (los mismos bytes en dos checkpoints): si un checkpoint que queda u otra corrida lo usa, se queda. Nunca se tocan los checkpoints que quedan, las otras corridas, los `checkpoints/step_XXXXXX` sin etiqueta del primer tronco ni los logs.
+  - **Cuándo no se borra nada:** el árbol se lee en la cabeza de la sesión, con los metadatos de cada archivo. Tiene que ser ese mismo commit, tener cada archivo que la subida agregó, con su tamaño, y no tener nada bajo la carpeta rotada. Si no, o si algo falla, queda un evento (`purge_failed` o `purge_skipped`) y el turno sigue: esos archivos los libera Hugging Face después, como antes.
+  - **El candado:** borrar sin reescribir el historial no hace commit, así que la cabeza no se mueve. La sesión la revisa después de cada borrado. Si se movió igual, adopta la nueva mientras el `lock.json` de ahí siga siendo suyo, o si no se puede leer (el commit de justo antes renovó el candado por 2 h). Si es de otra sesión, se queda con la suya, y su siguiente commit falla como con cualquier candado perdido.
+  - **Eventos nuevos en el `.relevo.json`:** `purge` (el paso, la ruta, los archivos, los GB y cuántos se quedan por compartidos), `purge_skipped`, `purge_failed`, `purge_moved_head` y `purge_head_unknown`. `Session(..., purge=False)` lo apaga.
+- **Dónde:** el PC (CPU de 6 núcleos, torch 2.15.0, transformers 5.22.2, huggingface_hub 2.4.0). Nada corrió en Kaggle ni tocó Hugging Face.
+- **Archivos:** `ludwig_lm/relay.py`, `scripts/test_relay_cpu.py` y `docs/DECISIONS.md`.
+- **Pruebas en el PC:**
+  - `python -m pyflakes ludwig_lm scripts`: sin errores.
+  - `scripts/test_relay_cpu.py`: PASS, 46 comprobaciones; las 30 de antes siguen pasando. Las 16 nuevas:
+    - después de una rotación se borran exactamente los archivos del checkpoint rotado, y en el momento. Los que tienen los mismos bytes que uno de un checkpoint que queda o de otra corrida se quedan, y el evento da el paso, la ruta, los archivos y los GB;
+    - rotar el checkpoint sin etiqueta del primer tronco no borra nada, y todas las versiones del log se quedan;
+    - un árbol que no se puede leer, uno viejo, un listado que falla o un commit que dejó la carpeta rotada no borran nada;
+    - un borrado que falla, aunque sea después de borrar, deja un evento, y la subida siguiente hace commit sobre la misma cabeza;
+    - una cabeza que se movió con el borrado se adopta si el candado sigue siendo de la sesión o no se puede leer, también si el borrado falla después de moverla. Si la cabeza no se puede leer, la sesión se queda con la suya. Si el candado de la cabeza nueva es de otra sesión, no se adopta, y el siguiente commit falla;
+    - `HFStore`, sobre un `HfApi` falso, lee el árbol de ese mismo commit con los metadatos de cada archivo, rechaza otro commit o un árbol sin metadatos, y borra con `rewrite_history=False`;
+    - dos turnos enteros con un sustituto de `train.py` que guarda 4 checkpoints: con todos los borrados fallando, y con todos moviendo la cabeza, el turno entrena hasta el final, sube cada checkpoint y suelta el candado;
+    - con el modelo diminuto, la sesión 2 borra justo los pasos 3 y 6 que rota (6 archivos de cada uno; ninguno era compartido). Las sesiones que no rotan nada no borran nada, y todo el árbol se sigue leyendo.
+  - Cada protección se probó también al revés: quitándola a propósito, solo en memoria, alguna comprobación falla.
+  - `torchrun` no arranca en Windows con torch 2.15: los dos procesos de cada entrenamiento se lanzaron a mano, como en las entradas anteriores.
+  - **Lo que no se pudo probar en el PC:** que en Hugging Face `rewrite_history=False` deje la cabeza donde está y que el espacio baje en el momento. Es lo que se sigue de la documentación de la API; lo confirma el primer turno con este código.
+- **Ojo:**
+  - Este código solo borra lo que rota cada turno. Lo que rotaron los turnos anteriores con el código viejo, el turno 1 del `tronco4` incluido, sigue guardado hasta que Hugging Face lo recoja.
+  - Los 73.4 y 85.8 GB se leyeron en Hugging Face y no están en `results/`.
+  - `docs/es/DISENO.md` todavía dice que el aplastado mantiene el espacio bajo ~68 GB de los 100 GB privados. Queda para el chat de diseño.
+- **Siguiente:**
+  1. Fijar el `COMMIT` del notebook en este commit antes del turno 2 del `tronco4`.
+  2. Entre el turno 1 y el 2, con el candado suelto, listar lo guardado en Hugging Face y borrar una vez lo que el turno 1 rotó, que ya no está en el árbol.
+  3. En el turno 2, revisar en el `.relevo.json` que cada subida que rota venga seguida de su `purge`, sin `purge_failed` ni `purge_moved_head`, y listar después lo guardado para ver que bajó.

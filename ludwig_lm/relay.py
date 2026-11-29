@@ -16,8 +16,13 @@ Every write is one commit whose parent is the last head this session saw. If ano
 in between (because it took the lock after it expired), the commit fails and this session stops: the lock
 and its fence in one, with no server of our own (fencing tokens, where the commit is the token). A
 checkpoint, the index that points to it, the rotation and the lock's renewal go in the same commit, so the
-index never points to a half-uploaded checkpoint. ``super_squash_history`` at the end of each session frees
-the storage of the checkpoints rotated out (deleting a file does not, while history keeps it).
+index never points to a half-uploaded checkpoint.
+
+Deleting a checkpoint from the tree does not free its storage, and neither does ``super_squash_history`` at
+once: Hugging Face keeps the files stored until it collects them, much later (P37). So right after the commit
+that rotates a checkpoint out, the session deletes that checkpoint's stored files for good (``Session.purge``),
+with no commit, and a turn holds only the kept checkpoints plus the one it uploads. The squash at the end of
+each session still runs: it drops the history that pointed to those files.
 
 **Kaggle is the backup:** two private datasets take turns (A, B). At the end of each session its last
 checkpoint goes to the one that holds the older checkpoint, so a failed upload still leaves one complete.
@@ -40,6 +45,7 @@ import tarfile
 import threading
 import time
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 
 from .checkpoint import complete
@@ -63,6 +69,29 @@ def _said(text: str, n: int = 4) -> list[str]:
     """The last ``n`` lines of a command's output that are not progress bars (tqdm redraws them with \\r)."""
     lines = (s.strip() for s in (text or "").replace("\r", "\n").split("\n"))
     return [s for s in lines if s and "%|" not in s][-n:]
+
+
+@dataclass(frozen=True)
+class StoredFile:
+    """A stored LFS file as LocalStore lists it: the fields of huggingface_hub's ``LFSFileInfo`` the purge uses."""
+    file_oid: str            # the content's SHA-256
+    filename: str | None     # a path it was stored under (Hugging Face gives one, possibly from an old commit)
+    size: int
+
+
+def purgeable(stored, tree: dict, folder: str) -> tuple[list, int]:
+    """Of the store's LFS files (``stored``, as ``HfApi.list_lfs_files`` lists them), the ones listed under
+    ``folder`` whose content the tree no longer uses. ``tree`` is ``{path: (size, sha256 or None)}``.
+
+    Returns (the files to delete, how many of the folder's files stay because the tree still has their
+    content). One stored file backs every path with its bytes (two checkpoints can share a file), so a file
+    goes only if its hash is in no path of the tree. A file of the tree whose hash is missing keeps every
+    stored file of its size: it could be the same content."""
+    live = {sha for _, sha in tree.values() if sha}
+    blind = {size for size, sha in tree.values() if not sha}
+    under = [f for f in stored if f.file_oid and (f.filename or "").startswith(folder + "/")]
+    doomed = [f for f in under if f.file_oid not in live and f.size not in blind]
+    return doomed, len(under) - len(doomed)
 
 
 # ----------------------------------------------------------------------------- stores
@@ -107,15 +136,37 @@ class HFStore:
         self.api.super_squash_history(self.repo, branch="main", commit_message=message, repo_type="model")
         return self.head()
 
+    def lfs_tree(self, rev: str) -> dict[str, tuple[int, str | None]]:
+        """``{path: (size, LFS sha256 or None)}`` of every file at ``rev``. Raises unless Hugging Face answers
+        for that exact commit and gives each file's metadata: the purge never works from a guess."""
+        info = self.api.repo_info(self.repo, revision=rev, repo_type="model", files_metadata=True)
+        if info.sha != rev:
+            raise RuntimeError(f"asked for the tree at {rev[:8]}, got {str(info.sha)[:8]}")
+        if not info.siblings or any(s.size is None for s in info.siblings):
+            raise RuntimeError(f"no file metadata in the tree at {rev[:8]}")
+        return {s.rfilename: (s.size, s.lfs.sha256 if s.lfs else None) for s in info.siblings}
+
+    def lfs_files(self) -> list:
+        """Every stored LFS file (``LFSFileInfo``), also those no commit of the tree uses any more."""
+        return list(self.api.list_lfs_files(self.repo, repo_type="model"))
+
+    def delete_lfs(self, files) -> None:
+        """Delete stored LFS files for good. Without rewriting the history it makes no commit, so the head this
+        session fences its lock with stays (older commits keep pointers to files that are gone)."""
+        self.api.permanently_delete_lfs_files(self.repo, list(files), rewrite_history=False, repo_type="model")
+
 
 class LocalStore:
     """The same interface over a folder (tests, and a way to run the relay without Hugging Face): commits are
-    trees of content-addressed files, and a commit whose parent is not the head fails."""
+    trees of content-addressed files, and a commit whose parent is not the head fails. Every file is stored as
+    an LFS file would be: one object per content, kept after a commit deletes its path, until a squash or a
+    purge. ``purged`` records each purge's files, in order."""
 
     def __init__(self, root):
         self.root = Path(root)
         (self.root / "objects").mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
+        self.purged: list[list[StoredFile]] = []
         if not (self.root / "commits.json").exists():
             self._write([{"sha": "0" * 40, "parent": None, "tree": {}, "message": "empty"}])
 
@@ -177,6 +228,29 @@ class LocalStore:
                 if f.name not in keep:
                     f.unlink()
             return last["sha"]
+
+    def lfs_tree(self, rev):
+        return {p: ((self.root / "objects" / obj).stat().st_size, obj) for p, obj in self._tree(rev).items()}
+
+    def lfs_files(self):
+        """Every stored object, named by the first path a commit gave it (Hugging Face also lists one path)."""
+        first = {}
+        for c in self._commits():
+            for p, obj in c["tree"].items():
+                first.setdefault(obj, p)
+        return [StoredFile(f.name, first.get(f.name), f.stat().st_size)
+                for f in sorted((self.root / "objects").iterdir())]
+
+    def delete_lfs(self, files):
+        """Like Hugging Face without rewriting the history: the objects go at once, no commit is made, and
+        older commits that used them can no longer be read."""
+        files = list(files)
+        if not all(re.fullmatch(r"[0-9a-f]{64}", f.file_oid) for f in files):
+            raise ValueError("not a stored object's SHA-256")
+        with self._lock:
+            for f in files:
+                (self.root / "objects" / f.file_oid).unlink(missing_ok=True)
+            self.purged.append(files)
 
     def history(self):
         return len(self._commits())
@@ -315,15 +389,17 @@ def train_command(args: dict, resume: str | None, save_dir: str, nproc: int = 2,
 
 # ----------------------------------------------------------------------------- one session
 class Session:
-    """One turn of the relay: lock, resume from the newest checkpoint, train, upload while training, back up,
-    squash, release. ``train_cmd(resume, save_dir)`` gives the command that runs scripts/train.py."""
+    """One turn of the relay: lock, resume from the newest checkpoint, train, upload while training (purging
+    what each upload rotates out), back up, squash, release. ``train_cmd(resume, save_dir)`` gives the command
+    that runs scripts/train.py."""
 
     def __init__(self, store, backup: KaggleBackup | None, label: str, tag: str, work, train_cmd, log_path,
                  lease_s: float = 7200, renew_s: float = 1800, poll_s: float = 60, keep: int = 2, squash: bool = True,
-                 no_lock: bool = False, clock=time.time, say=print):
+                 no_lock: bool = False, purge: bool = True, clock=time.time, say=print):
         self.store, self.backup, self.label, self.tag = store, backup, label, tag
         self.work, self.train_cmd, self.log_path = Path(work), train_cmd, Path(log_path)
         self.renew_s, self.poll_s, self.keep, self.squash_on, self.no_lock = renew_s, poll_s, keep, squash, no_lock
+        self.purge_on = purge
         self.clock, self.say = clock, say
         self.session = uuid.uuid4().hex
         self.lock = Lock(store, label, self.session, lease_s, clock) if store is not None else None
@@ -395,6 +471,7 @@ class Session:
                 self.log_path.read_bytes()
         if not self.no_lock:
             adds[LOCK] = self.lock.body(self.lock.holder(self.head)["since"])
+        added = {p: len(src) if isinstance(src, bytes) else Path(src).stat().st_size for p, src in adds.items()}
         self.head = self.store.commit(adds, [c["path"] + "/" for c in drop], self.head,
                                       f"checkpoint step {step} by {self.label}")
         self.uploaded = step
@@ -402,6 +479,66 @@ class Session:
         gib = sum(entry["files"].values()) / 2**30
         self.event("upload", step=step, GiB=round(gib, 2), seconds=round(time.time() - t, 1),
                    kept=[c["step"] for c in idx if c.get("tag") == tag])
+        self.purge(drop, added)
+
+    def purge(self, rotated: list[dict], added: dict[str, int]):
+        """Delete for good the stored files of the checkpoints the last commit rotated out (P37).
+
+        A file goes only if the store lists it under ``checkpoints/<tag>/step_XXXXXX/`` of a rotated checkpoint
+        and its content is in no path of the tree just committed (``purgeable``). That tree must hold exactly
+        what this upload added, at the sizes it added, and nothing under a rotated folder; if it cannot be read,
+        or is another tree, nothing goes. Kept checkpoints, other runs, the first trunk's untagged
+        ``checkpoints/step_XXXXXX`` and the logs are never touched. Nothing here stops the turn: every failure
+        is an event, and the files stay stored until Hugging Face collects them, as before."""
+        if not self.purge_on or not rotated:
+            return
+        head, plan, sent = self.head, [], False
+        try:
+            tree = self.store.lfs_tree(head)
+            off = [p for p, n in added.items() if p not in tree or tree[p][0] != n]
+            if off:
+                raise RuntimeError(f"the tree read at {head[:8]} is not the one just committed: {off[0]}")
+            stored = list(self.store.lfs_files())
+            for c in rotated:
+                folder = c["path"]
+                if folder != f"checkpoints/{c.get('tag')}/step_{c['step']:06d}":
+                    self.event("purge_skipped", step=c["step"], path=folder, why="not checkpoints/<tag>/step_XXXXXX")
+                elif any(p.startswith(folder + "/") for p in tree):
+                    self.event("purge_skipped", step=c["step"], path=folder, why="still in the tree")
+                else:
+                    plan.append((c, *purgeable(stored, tree, folder)))
+            doomed = list({f.file_oid: f for _, files, _ in plan for f in files}.values())
+            if doomed:
+                sent = True
+                self.store.delete_lfs(doomed)
+            for c, files, shared in plan:
+                self.event("purge", step=c["step"], path=c["path"], files=len(files),
+                           GB=round(sum(f.size or 0 for f in files) / 1e9, 2), shared=shared)
+        except Exception as e:  # noqa: BLE001 - the turn goes on, and Hugging Face frees the files later
+            self.event("purge_failed", steps=[c.get("step") for c in rotated], error=f"{type(e).__name__}: {str(e)[:200]}")
+        if sent:                                  # also after a failed call: it may have reached Hugging Face
+            self.check_head(head)
+
+    def check_head(self, head: str):
+        """Deleting without rewriting the history makes no commit, so the head should not move: every commit
+        of this session is fenced on it. If it moved anyway, the new head is adopted while its lock.json is
+        still this session's (or cannot be read: the lease this session renewed seconds ago is still running).
+        If it shows another session or no lock, the head stays, and the next commit fails like any lost lock."""
+        try:
+            now = self.store.head()
+        except Exception as e:  # noqa: BLE001 - not known to have moved: it stays
+            self.event("purge_head_unknown", error=f"{type(e).__name__}: {str(e)[:200]}")
+            return
+        if now == head:
+            return
+        try:
+            holder = self.lock.holder(now) or {}
+            mine, lock = holder.get("session") == self.session, holder.get("holder")
+        except Exception as e:  # noqa: BLE001
+            mine, lock = True, f"unread ({type(e).__name__})"
+        if mine:
+            self.head = now
+        self.event("purge_moved_head", old=str(head)[:8], new=str(now)[:8], adopted=mine, lock=lock)
 
     # ---- the turn
     def run(self) -> dict:
