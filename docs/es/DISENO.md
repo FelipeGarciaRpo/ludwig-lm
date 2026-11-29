@@ -78,6 +78,11 @@
 > 6. **Antes del primer turno** corren, sobre el checkpoint 790 del `tronco3`, la sonda del router y una prueba de 26 pasos con el arreglo, sin guardar ni subir nada.
 > 7. **Queda abierto `route_scale`:** el experto compartido tiene el ancho de 4 expertos y, con `route_scale` 1.0, los 4 elegidos salen de cada bloque MoE con el 6% de su potencia. No causó la rotura; se decide aparte.
 
+> **`route_scale` 4.0 en el `tronco4` (29 de noviembre de 2026)** (decisión P36 de [`../DECISIONS.md`](../DECISIONS.md)):
+> 1. **Los pesos de los 4 expertos elegidos suman `route_scale`.** Con 1.0 salen de cada bloque MoE con el 6% de la potencia del experto compartido; con 4.0, con la misma. DeepSeek-V3 usa 2.5 y Trinity, 2.45–2.83.
+> 2. **En el banco de 7M, 4.0 ganó en las tres parejas** (0.5–0.6% de pérdida en el paso 400), con el mismo balanceo. Solo el paso 0 lo cambia gratis.
+> 3. **El formato todavía no se probó con 4.0** (la T0.1-C con `configs/tiny_afmoe_d3_rs4.json`). Si llama.cpp lo aplicara mal, la exportación tiene una salida exacta: multiplicar por 4 la proyección de salida de cada experto elegido y escribir `route_scale` 1.0.
+
 **Leyenda:** ✅ decidido · ❓ decide Pipe · 📏 se mide antes de fijarlo · 🧪 se prueba en corrida corta · 🟢🟡🔴 licencia de datos (ver 4.8)
 
 ---

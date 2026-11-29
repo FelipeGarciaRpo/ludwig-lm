@@ -32,7 +32,7 @@
 | Forma | 26 capas × ancho 1024: las 3 primeras son densas y las otras 23 son MoE (P32; las dos primeras corridas tenían 1 densa y 25 MoE) |
 | Atención | GQA (16 cabezas de query y 4 de KV, de 64), QK-norm, compuerta sigmoide a la salida |
 | Capas locales y globales | 3 capas locales (ventana deslizante de 2,048 tokens, RoPE θ = 10K) por cada global (sin codificación de posición): 20 locales y 6 globales |
-| FFN | 44 expertos (SwiGLU 512; 40 en las dos primeras corridas), top-4, + 1 experto compartido (SwiGLU 2048). Cada capa densa es un SwiGLU 4096 |
+| FFN | 44 expertos (SwiGLU 512; 40 en las dos primeras corridas), top-4, + 1 experto compartido (SwiGLU 2048); los pesos de los elegidos suman 4 (`route_scale` 4.0 desde la P36). Cada capa densa es un SwiGLU 4096 |
 | Router | Sigmoide en FP32 con un bias por experto (el balanceo no necesita pérdida auxiliar), más una pérdida pequeña por secuencia. Desde la P35 el bias sigue una regla por cuantiles (el valor que balancea los tokens de cada paso) y los expertos se mantienen con offsets iguales; las tres primeras corridas usaron SMEBU. No descarta tokens |
 | Normas | Sándwich escalada por profundidad: una RMSNorm antes y otra después de cada subcapa |
 | Vocabulario | 64K, BPE propio, embeddings atados (multiplicados por √d a la entrada) |

@@ -32,7 +32,7 @@
 | Shape | 26 layers × width 1024: the first 3 are dense, the other 23 are MoE (P32; the first two runs had 1 dense and 25 MoE) |
 | Attention | GQA (16 query / 4 KV heads of 64), QK-norm, sigmoid output gate |
 | Local and global layers | 3 local layers (sliding window of 2,048 tokens, RoPE θ = 10K) per global layer (no positional encoding): 20 local, 6 global |
-| Feed-forward | 44 routed experts (SwiGLU 512; 40 in the first two runs), top-4, + 1 shared expert (SwiGLU 2048). Each dense layer is a SwiGLU 4096 |
+| Feed-forward | 44 routed experts (SwiGLU 512; 40 in the first two runs), top-4, + 1 shared expert (SwiGLU 2048); the chosen experts' weights sum to 4 (`route_scale` 4.0 since P36). Each dense layer is a SwiGLU 4096 |
 | Router | Sigmoid in FP32 with an expert bias (no auxiliary loss needed for balance), plus a small sequence-wise loss. Since P35 the bias follows a quantile rule (the value that balances each step's tokens) and the experts are kept at equal offsets; the first three runs used SMEBU. No token dropping |
 | Norms | Depth-scaled sandwich norm: an RMSNorm before and after every sublayer |
 | Vocabulary | 64K, own BPE, tied embeddings (scaled by √d at the input) |

@@ -1505,3 +1505,26 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   1. la T0.1-C de arriba, que tiene que pasar;
   2. una copia de `configs/ludwig2_afmoe_d3.json` con `route_scale` 4.0, con su línea en `test_trunk_model`, y `configs/tronco_v4.json` apuntando a ella;
   3. la decisión en `DECISIONS.md`.
+
+## 2026-11-29 · La sonda y la prueba del arreglo en el 790 del tronco3, y `route_scale` 4.0 en el tronco4 (P36)
+
+- **Qué:** las dos corridas que la P35 pedía antes del `tronco4`, y la decisión de Pipe sobre `route_scale`.
+- **Dónde:** Kaggle 2×T4, código `4a57879`. Ninguna de las dos guardó, subió nada ni tomó el candado.
+- **La sonda del 790** (`MODO = "sonda"`):
+  - la parte común de la entrada del router baja con la profundidad: 40–49% en las capas MoE 0–7 y 9% en la 22;
+  - los offsets de los expertos van de 0.27 a 0.66 logits, contra 0.49–1.00 entre tokens;
+  - la correlación entre el sesgo y el score medio de cada experto va de −0.93 a −0.99 en las 23 capas.
+  - El diagnóstico de la P35 queda medido en el modelo real.
+- **La prueba del arreglo** (`MODO = "prueba-arreglo"`: 26 pasos desde el 790, con la regla por cuantiles y los offsets iguales): las nueve condiciones en ✅.
+  - En los últimos 15 pasos, el más cargado quedó en 1.66× de media y el menos cargado en 0.52×. El turno original, en esos mismos pasos, tenía 2.6–3.4× y 0.19–0.32×.
+  - El balanceo volvió en 4 pasos: el más cargado fue 2.59, 1.94, 1.71, 1.57 y 1.45.
+  - La pérdida, en los mismos 15 lotes, quedó igual que en el turno original (−0.000).
+  - De los offsets quedó el 28% en la capa mediana, y ahí el sesgo decide el 60% de los tokens.
+  - Las dos GPUs tuvieron el mismo sesgo en todos los pasos. Memoria: 13.33 GiB reservados. Val bpb 1.3123 en el paso 790 y 1.2849 en el 815.
+  - El nivel del router bajó en algunas capas (la MoE 3, de 2.71 a 2.16): al quitar los offsets, el lse baja solo.
+- **Archivos:** los `.jsonl` de las dos corridas (`sonda-tronco3-790.jsonl` y `prueba-arreglo-tronco3-790.jsonl`) quedaron en la salida de Kaggle; todavía no están en `results/`.
+- **La decisión (P36):** el `tronco4` corre con `route_scale` 4.0 (`configs/ludwig2_afmoe_d3_rs4.json`), porque solo el paso 0 lo cambia gratis. La prueba del formato (la T0.1-C con `configs/tiny_afmoe_d3_rs4.json`) queda para después. Si llama.cpp lo aplicara mal, la exportación multiplica por 4 la proyección de salida de cada experto elegido y escribe 1.0.
+- **El notebook:** `RESPALDO` trae por defecto `ludwig2-respaldo-a2`, el que se usa desde el G0.
+- **Pruebas en el PC:** pyflakes, notebooks en sincronía, `test_train_cpu.py` PASS (con el modelo nuevo y su conteo, 1.938B) y la prueba lógica de `bench_afmoe.py` con `tiny_afmoe_d3_rs4.json` (checkpoint exacto).
+- **El `COMMIT` del `tronco4`** es el de este commit desde su turno 1. La mejora del relevo (borrar en el momento lo que rota) no cambia el entrenamiento, y entra con un `COMMIT` nuevo antes del turno 2.
+- **Siguiente:** borrar en Hugging Face el 644 del `tronco3` (el 790 queda de respaldo hasta que el `tronco4` pase sano el paso ~1,500) y lanzar el turno 1 del `tronco4`.

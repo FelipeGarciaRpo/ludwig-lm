@@ -182,7 +182,8 @@ def test_trunk_model():
     from ludwig_lm.afmoe import LudwigAfmoe, load_config, moe_blocks
 
     print("the trunk's model", flush=True)
-    for name, dense, total in (("ludwig2_afmoe.json", 1, 1.906), ("ludwig2_afmoe_d3.json", 3, 1.938)):
+    for name, dense, total in (("ludwig2_afmoe.json", 1, 1.906), ("ludwig2_afmoe_d3.json", 3, 1.938),
+                               ("ludwig2_afmoe_d3_rs4.json", 3, 1.938)):
         cfg = load_config(ROOT / "configs" / name)
         with torch.device("meta"):
             m = LudwigAfmoe(cfg)
