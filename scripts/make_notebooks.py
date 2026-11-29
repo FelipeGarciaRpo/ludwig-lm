@@ -684,11 +684,11 @@ Un turno: toma el candado en Hugging Face, sigue desde el checkpoint más nuevo 
 | `prueba-arreglo` | Sigue 26 pasos desde un checkpoint de Hugging Face con el arreglo de la P35, sin guardar ni subir nada, y dice si el balanceo vuelve y la pérdida sigue su curva | ~40 min |"""),
     code(r'''MODO = "tronco"          # tronco · sonda · prueba-arreglo · prueba-relevo · prueba-respaldo · g0-16k
 CUENTA = "cuenta 1"      # tu etiqueta en el relevo: nunca el usuario de Kaggle ni el correo
-COMMIT = "4a57879b24363224049e9d2d461aa5abb26bbce8"  # P35: la sonda y la prueba-arreglo; el tronco4 fija el suyo antes de su turno 1
+COMMIT = "d3822be94f27130474c523f4d193c335e5a82f54"  # el commit del tronco4 (P35, P36); la mejora del relevo entra antes de su turno 2
 REPO_URL = "https://github.com/FelipeGarciaRpo/ludwig-lm"
 HF_REPO = "ludwig-v2-lm/ludwig-v2-lm-1"                       # privado, de la organización
 HF_REPO_PRUEBA = "ludwig-v2-lm/ludwig-v2-lm-1-relevo-prueba"  # privado: solo para prueba-relevo
-RESPALDO = ["DUENO/ludwig2-respaldo-a", "DUENO/ludwig2-respaldo-b"]   # los dos datasets privados de Pipe
+RESPALDO = ["DUENO/ludwig2-respaldo-a2", "DUENO/ludwig2-respaldo-b"]   # los dos datasets privados de Pipe
 SIN_CANDADO = False      # True solo si Hugging Face está caído y se coordinó por WhatsApp: sigue desde Kaggle
 SONDA = ("tronco3", 790)  # MODO sonda: la etiqueta y el paso del checkpoint que se mide
 PRUEBA = ("tronco3", 790, 26)   # MODO prueba-arreglo: la etiqueta, el paso del checkpoint y cuántos pasos entrena
