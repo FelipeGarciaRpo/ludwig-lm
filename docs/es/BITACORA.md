@@ -1596,3 +1596,29 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - La cabeza del repo no se movió a los 0, 60 y 180 s.
   - Con esto quedan comprobadas en Hugging Face las dos cosas que la P37 no pudo probar en el PC: el borrado no hace commit, así que no toca el candado, y libera el espacio en el momento.
 - **Siguiente:** el turno 2 del `tronco4`, con el `COMMIT` `0db2b46`. En su `.relevo.json`, cada subida que rota tiene que venir seguida de su `purge`.
+
+## 2026-11-30 · tronco4: turno 2, pasos 540–1042
+
+- **Qué:** el segundo turno del `tronco4`, el primero con la mejora del relevo (P37).
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `0db2b46`. Siguió desde el 540 del respaldo de Kaggle (`ludwig2-respaldo-a2`), leído donde Kaggle lo monta, con el estado y el primer lote idénticos.
+- **Archivos:** `results/tronco/tronco4/turno02_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 502 pasos en 10.91 h, a 3,383 tokens/s de media, con pico de 13.33 GiB y 0 saltos de FP16.
+  - Hubo un pico de pérdida saltado en el paso 731, el mismo lote que el `tronco3` también saltó (5.93 aquí, 5.98 allá): viene del dato, no del modelo.
+  - **Contra el turno 2 del `tronco3`, en los mismos lotes** (405 pasos), la CE fue más baja en todos: −0.045 de media, y la diferencia más chica fue −0.023.
+  - **Val bpb:** 1.7118 en el paso 540, 1.3520 en el 750 (el `tronco3`: 1.3715) y 1.1452 en el 1000 (el primer tronco: 1.1534).
+  - **El balanceo:**
+    - entre los pasos 900 y 1041, el experto más cargado por paso tuvo media 1.51× y el menos cargado, 0.61×;
+    - hubo pasos sueltos por encima de 2.2× (el más alto, 3.77× en el 1020), cada uno seguido de pasos normales;
+    - en la evaluación del paso 1000, la carga de la ventana fue de 1.00–1.01× en las 23 capas.
+  - **El router:**
+    - el sesgo decide el 40–62% de los tokens en el paso 750 y el 42–67% en el 1000;
+    - los offsets miden 0.05–0.12 y 0.08–0.12 logits, y la diferencia entre tokens creció hasta 0.52–1.10.
+  - **El nivel llegó al piso y se quedó ahí:**
+    - el piso actuó en 205 pasos, desde el 730;
+    - en el paso 1000, las capas MoE 5–12 están en lse 1.44–1.49, a menos de 0.1 de τ = 1.5, como preveía la P34. Las primeras y las últimas están más arriba (hasta 2.45);
+    - `z_router` medio pasó de 8.00 en el paso 540 a ~3.0–3.2 entre los pasos 920 y 1040.
+  - **La mejora del relevo:** cada una de las 4 subidas (679, 818, 958 y 1042) borró en el momento el checkpoint que rotó (el 448, el 540, el 679 y el 818: 5 archivos y 12.31 GB cada uno), sin `purge_failed` ni `purge_moved_head`. En Hugging Face quedan el 958 y el 1042 del `tronco4` y el 790 del `tronco3`.
+  - El respaldo fue a `ludwig2-respaldo-b` (el 1042). El candado se soltó al primer reintento, y las condiciones 1–4 de la G0 se cumplieron.
+- **Conclusión:** el `tronco4` pasó sano los pasos 500–1000, donde se rompió el `tronco3`, con la pérdida por debajo en cada lote y el nivel sostenido por el piso.
+- **Siguiente:** el turno 3 (pasos ~1042–1,550), por donde se rompió el primer tronco (~1,250). Si pasa sano el ~1,500, se borra el 790 del `tronco3`.
