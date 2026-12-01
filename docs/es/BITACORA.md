@@ -1622,3 +1622,24 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - El respaldo fue a `ludwig2-respaldo-b` (el 1042). El candado se soltó al primer reintento, y las condiciones 1–4 de la G0 se cumplieron.
 - **Conclusión:** el `tronco4` pasó sano los pasos 500–1000, donde se rompió el `tronco3`, con la pérdida por debajo en cada lote y el nivel sostenido por el piso.
 - **Siguiente:** el turno 3 (pasos ~1042–1,550), por donde se rompió el primer tronco (~1,250). Si pasa sano el ~1,500, se borra el 790 del `tronco3`.
+
+## 2026-11-30 · tronco4: turno 3, pasos 1042–1584, sano donde se rompió el primer tronco
+
+- **Qué:** el tercer turno del `tronco4`, por los pasos ~1,250 y 1,500, donde se rompió el primer tronco.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `0db2b46`. Siguió desde el 1042 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos.
+- **Archivos:** `results/tronco/tronco4/turno03_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 542 pasos en 10.93 h, a 3,643 tokens/s en la última hora, con pico de 13.33 GiB y 0 saltos de FP16.
+  - Se saltaron dos picos de pérdida, en los pasos 1158 y 1159: son los mismos lotes que el primer tronco también saltó (5.23 y 5.06 allá, 5.20 y 5.04 aquí). Vienen del dato.
+  - **Contra el primer tronco, en los mismos lotes,** la CE fue más baja: −0.014 de media en los pasos 1042–1248 (en el 100% de los lotes), −0.010 en los 1249–1400 (100%) y −0.009 en los 1401–1583 (99%).
+  - **El balanceo,** como media del experto más cargado por paso: 1.53× (pasos 1042–1248), 1.50× (1249–1400) y 1.51× (1401–1583). El primer tronco, en esos mismos tramos: 1.61×, 2.82× y 4.10×.
+  - **Val bpb:** 1.1294 en el paso 1042, 1.0623 en el 1250 y 1.0116 en el 1500. La carga de la ventana fue de 1.01–1.02× en todas las capas.
+  - **El router:**
+    - el sesgo decide el 38–72% (paso 1250) y el 36–79% (paso 1500) de los tokens;
+    - los offsets miden 0.08–0.17 logits.
+  - **El nivel:**
+    - `z_router` se quedó entre 2.61 y 2.93 todo el turno, y el piso actuó en los 542 pasos;
+    - el lse de la capa más baja fue 1.41 (paso 1042), 1.37 (1250) y 1.43 (1500). En el 1250 quedó una vez a más de 0.1 de τ, y en el 1500 volvió a estar dentro.
+  - **La mejora del relevo:** las 4 subidas (1192, 1342, 1493 y 1584) borraron cada una el checkpoint que rotaban. El respaldo fue a `ludwig2-respaldo-a2` (el 1584).
+- **Conclusión:** el `tronco4` pasó sano el ~1,250 y el 1,500, por los mismos lotes en los que el balanceo del primer tronco se rompió. El 790 del `tronco3`, que se guardaba de respaldo, ya no hace falta.
+- **Siguiente:** el turno 4 (pasos ~1584–2,130), por el final del warmup en el paso 2,000. Si el lse de alguna capa vuelve a quedar bajo 1.4 en una evaluación, se propone triplicar el peso del piso.
