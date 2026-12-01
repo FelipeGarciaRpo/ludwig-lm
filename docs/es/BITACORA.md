@@ -1643,3 +1643,28 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **La mejora del relevo:** las 4 subidas (1192, 1342, 1493 y 1584) borraron cada una el checkpoint que rotaban. El respaldo fue a `ludwig2-respaldo-a2` (el 1584).
 - **Conclusión:** el `tronco4` pasó sano el ~1,250 y el 1,500, por los mismos lotes en los que el balanceo del primer tronco se rompió. El 790 del `tronco3`, que se guardaba de respaldo, ya no hace falta.
 - **Siguiente:** el turno 4 (pasos ~1584–2,130), por el final del warmup en el paso 2,000. Si el lse de alguna capa vuelve a quedar bajo 1.4 en una evaluación, se propone triplicar el peso del piso.
+
+## 2026-12-01 · tronco4: turno 4, pasos 1584–2097, por el final del warmup
+
+- **Qué:** el cuarto turno del `tronco4`, por el paso 2,000, donde termina el warmup.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `0db2b46`. Siguió desde el 1584 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. Leerlo donde Kaggle lo monta tardó 1,279 s, contra 183–210 s en los turnos anteriores.
+- **Archivos:** `results/tronco/tronco4/turno04_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 513 pasos en 10.61 h, a 3,560 tokens/s en la última hora, con pico de 13.33 GiB y 0 saltos de FP16. La escala de pérdida subió a 131,072.
+  - Se saltaron picos de pérdida en los pasos 1703 y 2047: el primer tronco los tuvo en los mismos pasos, así que vienen del dato.
+  - **El LR llegó a su máximo en el paso 2,000,** y desde ahí queda constante hasta el decay.
+  - **Val bpb:** 1.0011 en el paso 1584, 0.9803 en el 1750 y 0.9565 en el 2000.
+  - **El balanceo:**
+    - el experto más cargado por paso tuvo media 1.49× (pasos 1584–1800), 1.54× (1800–2000) y 1.47× (2000–2097);
+    - su autocorrelación entre pasos seguidos fue +0.16, +0.16 y 0.00: la carga no tiene memoria;
+    - el menos cargado, 0.61–0.63×. La carga de la ventana fue ≤ 1.04× en las evaluaciones.
+  - **El nivel:** `z_router` entre 2.65 y 2.88, y el lse de la capa más baja entre 1.41 y 1.45.
+  - **Lo que hay que vigilar: los offsets de las capas MoE 0 y 1 crecieron con el LR.**
+    - En la capa 0 midieron 0.03 (paso 250), 0.04 (500), 0.10 (1000), 0.17 (1500), 0.21 (1750) y 0.26 (2000), y la capa 1 siguió lo mismo.
+    - En esas capas, el sesgo pasó de decidir el 34% de los tokens al 88–90%, y el aviso por capa las marca desde el paso 1750.
+    - El balanceo no lo muestra. Las otras capas siguen en offsets de 0.18–0.20 o menos.
+  - **La mejora del relevo:** las 4 subidas (1731, 1878, 2025 y 2097) borraron cada una lo que rotaban. El respaldo fue a `ludwig2-respaldo-b` (el 2097), y el candado se soltó al primer intento.
+- **Conclusión:** el `tronco4` pasó sano el final del warmup.
+  - La igualación de los offsets (un décimo por paso) no alcanza a sostenerlos en las dos primeras capas MoE mientras el LR sube. Con el LR ya constante deberían quedarse quietos.
+  - Si en las evaluaciones de los pasos 2,250 o 2,500 pasan de ~0.3, se propone subir `router_offsets_rate` de 0.1 a 0.2, probándolo antes en el banco de `results/diagnostico_moe/`.
+- **Siguiente:** el turno 5 (pasos ~2097–2,630). Pasa por los lotes malos que detuvieron al primer tronco (pasos 2226, 2257, 2511, 2530 y 2632). Si la parada por picos salta cerca del 2632, guarda y el turno siguiente continúa.
