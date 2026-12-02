@@ -276,8 +276,13 @@ class LudwigAfmoe(nn.Module):
         init_ludwig(self.lm)
         self.fp32_residual = fp32_residual
 
-    def forward(self, input_ids, weights: LossWeights = LossWeights(), ce_chunk: int = 4096, loss_mask=None):
-        """``loss_mask`` [B, T-1] (bool): the targets that count (MeCo: not the metadata spans)."""
+    def forward(self, input_ids, weights: LossWeights = LossWeights(), ce_chunk: int = 4096, loss_mask=None,
+                next_at=None):
+        """``loss_mask`` [B, T-1] (bool): the targets that count (MeCo: not the metadata spans).
+
+        ``next_at`` [B] (long), for the samples (P38): instead of the loss, the FP32 logits of the token after
+        position ``next_at[b]`` of each row, from the same hidden states and head as the loss. The router
+        records nothing."""
         global _RECORD
         cfg = self.lm.config
         batch, seq = input_ids.shape
@@ -285,11 +290,13 @@ class LudwigAfmoe(nn.Module):
         if self.fp32_residual:
             emb = emb.float()
         records, previous = [], _RECORD
-        _RECORD = records
+        _RECORD = records if next_at is None else None
         try:
             h = self.lm.model(inputs_embeds=emb, use_cache=False).last_hidden_state      # after the final norm
         finally:
             _RECORD = previous
+        if next_at is not None:
+            return F.linear(h[torch.arange(batch, device=h.device), next_at], self.lm.lm_head.weight).float()
         ce, z = chunked_cross_entropy(h[:, :-1], self.lm.lm_head.weight, input_ids[:, 1:], ce_chunk, mask=loss_mask)
         aux, rz, ent, margin, decides, z_layers, lse_layers, floor = moe_losses(
             records, batch, seq, cfg.num_experts, cfg.num_experts_per_tok, weights.router_floor_lse)

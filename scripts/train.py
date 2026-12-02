@@ -11,7 +11,8 @@ the reserved memory under the G0 limit of 13.5 GiB. What a real run adds:
                ludwig_lm.data.PackedReader (T0.3/T2). Both resume exactly
   schedule     WSD: linear warm-up, constant, optional 1−√ decay over the last --decay-steps steps;
                optional batch ramp (--ramp-tokens)
-  evaluation   validation loss and bits per byte on fixed held-out windows, per domain with --shards
+  evaluation   validation loss and bits per byte on fixed held-out windows, per domain with --shards; with
+               --samples, the model then continues a few fixed prompts, greedily, and prints them (P38)
   alarms       the design's table (5.4): a loss spike above mean + 4σ is skipped, 3 within 200 steps stop
                the run; with --balance-stop, so does a broken expert balance (P30). Both stops save. Everything
                else is logged as an alarm row
@@ -148,6 +149,10 @@ def parse(argv=None):
     g = ap.add_argument_group("evaluation and alarms")
     g.add_argument("--eval-every", type=int, default=50, help="0: only at the start, before the decay and at the end")
     g.add_argument("--eval-windows", type=int, default=64, help="held-out windows per GPU (per domain with --shards)")
+    g.add_argument("--samples", default="",
+                   help="P38: a JSON file with a list of prompts under 'prompts'; after each evaluation the model "
+                        "continues every one greedily, and rank 0 logs and prints the text (empty: no samples)")
+    g.add_argument("--sample-tokens", type=int, default=64, help="tokens each continuation gets")
     g.add_argument("--spike-sigma", type=float, default=4.0)
     g.add_argument("--spike-window", type=int, default=200)
     g.add_argument("--spike-min-history", type=int, default=50)
@@ -313,6 +318,15 @@ class Trainer:
         if self.tok.get_vocab_size() > cfg.vocab_size:
             raise ValueError(f"tokenizer has {self.tok.get_vocab_size()} tokens, the model {cfg.vocab_size}")
         self.eos = a.eos_id if a.eos_id >= 0 else eos_id_of(self.tok, cfg.eos_token_id)
+        self.prompts, self.prompt_ids = [], []
+        if a.samples:                                   # both ranks read the same file: they agree on the outcome
+            try:
+                self.prompts = [str(p) for p in json.loads(Path(a.samples).read_text(encoding="utf-8"))["prompts"]]
+                # each prompt starts a document, as after the EOS that ends the one before
+                self.prompt_ids = [[self.eos] + self.tok.encode(p, add_special_tokens=False).ids for p in self.prompts]
+            except Exception as e:  # noqa: BLE001 - a bad prompt file costs the samples, never the run
+                self.prompts, self.prompt_ids = [], []
+                self.log.say(f"[sample] no samples: {a.samples} could not be read ({type(e).__name__}: {e})")
 
         mesh = init_device_mesh(device.type, (self.world,))
         cpu_mesh = init_device_mesh("cpu", (self.world,)) if (self.use_cuda and a.momentum_device == "cpu") else None
@@ -566,7 +580,75 @@ class Trainer:
                 self.log.row("alarm", step=step, alarm="router_layer_watch", layers=watch,
                              bias_decides=[dec[i] for i in watch], range_over_gap=[round(over[i], 1) for i in watch],
                              busiest=[busy[i] for i in watch], lse=[lse[i] for i in watch])
+        self.sample(step, tokens)
         return row
+
+    def sample(self, step, tokens):
+        """P38: the model, as it is at this step, continues each prompt of --samples greedily, and rank 0 logs
+        and prints what it wrote.
+
+        Both ranks run the same forwards, because FSDP2 gathers every layer's weights for both; each continues
+        its share of the prompts, and a rank with fewer adds an empty one. Every row is padded on the right, which
+        a causal model never reads, and grows by one token per forward. Nothing the run carries moves: no
+        gradient, optimizer, balancer, loss scale or random generator (greedy takes the most likely token)."""
+        a, n = self.args, len(self.prompt_ids)
+        if not a.samples or a.sample_tokens <= 0:
+            return
+        both = torch.tensor([n, -n], device=self.device)     # every rank read the same prompts, or none runs
+        dist.all_reduce(both, op=dist.ReduceOp.MIN)
+        if int(both[0]) != n or int(both[1]) != -n:
+            self.log.say(f"[sample] step {step}: no samples, the processes read different prompt files")
+            return
+        if not n:
+            return
+        t = time.time()
+        per = -(-n // self.world)
+        mine = self.prompt_ids[self.rank::self.world]
+        mine = mine + [[self.eos]] * (per - len(mine))
+        width = max(len(p) for p in self.prompt_ids)          # the same shapes on every rank
+        buf = torch.full((per, width + a.sample_tokens), self.eos, dtype=torch.long, device=self.device)
+        for i, p in enumerate(mine):
+            buf[i, :len(p)] = torch.tensor(p, dtype=torch.long)
+        pos = torch.tensor([len(p) for p in mine], dtype=torch.long, device=self.device)
+        rows = torch.arange(per, device=self.device)
+        self.model.eval()
+        with torch.no_grad():
+            for i in range(a.sample_tokens):
+                with torch.autocast(device_type=self.device.type, dtype=self.amp_dtype, enabled=self.fp32_residual):
+                    logits = self.model(buf[:, :width + i], next_at=pos - 1)
+                buf[rows, pos] = logits.argmax(-1)
+                pos += 1
+        self.model.train()
+        if hasattr(self.model, "reshard"):
+            self.model.reshard()
+        every = [torch.empty_like(buf) for _ in range(self.world)]
+        dist.all_gather(every, buf)
+        if self.rank != 0:
+            return
+        try:                                            # only rank 0 is left: nothing here can stop the run
+            out = []
+            for j, (prompt, ids) in enumerate(zip(self.prompts, self.prompt_ids)):
+                new = every[j % self.world][j // self.world, len(ids):len(ids) + a.sample_tokens].tolist()
+                ended = self.eos in new
+                if ended:
+                    new = new[:new.index(self.eos)]
+                out.append({"prompt": prompt, "text": self.tok.decode(new, skip_special_tokens=False),
+                            "ended": ended})
+            secs = round(time.time() - t, 1)
+            self.log.row("samples", step=step, tokens=tokens, new_tokens=a.sample_tokens, decoding="greedy",
+                         seconds=secs, samples=out)
+
+            def line(s):                                # one line per sample in the notebook's log
+                return s.replace("\r", "").replace("\n", "⏎")
+
+            self.log.say(f"[sample] step {step}: each prompt continued for {a.sample_tokens} tokens, greedy "
+                         f"({secs:.0f} s)")
+            for s in out:
+                end = " ⟨EOS⟩" if s["ended"] else ""
+                self.log.say(f"[sample] {line(s['prompt'])} ▸ {line(s['text'])}{end}")
+        except Exception as e:  # noqa: BLE001
+            self.log.say(f"[sample] step {step}: the samples could not be written "
+                         f"({type(e).__name__}: {ascii(str(e))[:300]})")
 
     def peak_memory(self):
         """(allocated, reserved) GiB: the largest since the start on any GPU (G0 counts reserved)."""

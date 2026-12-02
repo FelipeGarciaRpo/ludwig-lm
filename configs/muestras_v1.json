@@ -1,0 +1,13 @@
+{
+  "_nota": "P38: los textos que el tronco continúa después de cada evaluación (--samples), con decodificación greedy (siempre el token más probable) y los tokens de sample_tokens en configs/tronco_v4.json. Cada uno empieza un documento, como después del EOS del anterior, y sin la etiqueta de MeCo, igual que los textos de validación. Hay autocompletado y preguntas en español e inglés, Python, JavaScript y matemática. Cambiarlos no cambia el entrenamiento, pero para comparar el modelo de una evaluación a otra conviene dejarlos fijos: una lista nueva va en un archivo nuevo (muestras_v2.json).",
+  "prompts": [
+    "La capital de Colombia es",
+    "Había una vez, en un pequeño pueblo entre montañas,",
+    "Pregunta: ¿Por qué el cielo es azul?\nRespuesta:",
+    "The theory of evolution by natural selection explains",
+    "Question: What is the largest planet in the solar system?\nAnswer:",
+    "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
+    "function isPalindrome(text) {\n",
+    "Problem: A train travels 120 km in 2 hours. What is its average speed in km/h?\nSolution:"
+  ]
+}

@@ -192,6 +192,36 @@ def test_trunk_model():
               and round(n, 3) == total, f"{name}: {dense} dense layers, {cfg.num_hidden_layers - dense} MoE of {cfg.num_experts} experts, {n:.3f}B")
 
 
+def test_samples_forward():
+    import torch
+
+    from ludwig_lm.afmoe import LudwigAfmoe, load_config
+
+    print("the samples' forward (P38)", flush=True)
+    torch.manual_seed(0)
+    cfg = load_config(ROOT / "configs" / "tiny_afmoe.json")
+    m = LudwigAfmoe(cfg).eval()
+    g = torch.Generator().manual_seed(0)
+    lens = [5, 19, 11]                                   # 19 > the sliding window of 16
+    seqs = [torch.randint(1, cfg.vocab_size, (n,), generator=g) for n in lens]
+    pad = torch.zeros(len(lens), max(lens) + 3, dtype=torch.long)       # padded on the right with EOS (id 0)
+    for i, x in enumerate(seqs):
+        pad[i, :len(x)] = x
+    s = seqs[1]
+    with torch.no_grad():
+        batched = m(pad, next_at=torch.tensor(lens) - 1)
+        alone = torch.stack([m(x[None], next_at=torch.tensor([len(x) - 1]))[0] for x in seqs])
+        each = m(s[None].expand(len(s) - 1, -1).contiguous(), next_at=torch.arange(len(s) - 1))
+        ce = (torch.logsumexp(each, -1) - each.gather(1, s[1:, None]).squeeze(1)).mean()
+        _, mets = m(s[None])
+    diff = float((batched - alone).abs().max())
+    check(batched.shape == (3, cfg.vocab_size) and batched.dtype == torch.float32 and diff < 1e-5,
+          f"padding on the right leaves each row's next-token logits as they are alone (max difference {diff:.1e})")
+    check(abs(float(ce) - float(mets["ce"])) < 1e-5,
+          f"they are the training loss's logits: their CE over a sequence is the forward's ({float(ce):.6f} and "
+          f"{float(mets['ce']):.6f})")
+
+
 def test_balancer():
     import torch
 
@@ -333,6 +363,28 @@ def test_training():
     check(all(same(sa[s], sb[s], keys) for s in sb), "B's steps 3–7 equal A's bit for bit")
     check(all(eb[s]["val_bpb"] == ea[s]["val_bpb"] for s in (4, 5, 8)), "B's evaluations equal A's")
     check(3 in eb and eb[3]["after_resume"], "B evaluates right after resuming")
+
+    prompts = ["w1 w2 w3", "año niño café w7 w8 w9 w10", "w12\nw13"]      # 3: one process gets an empty row
+    (WORK / "prompts.json").write_text(json.dumps({"prompts": prompts}), encoding="utf-8")
+    smp = ("--samples", str(WORK / "prompts.json"), "--sample-tokens", "6")
+    code, m = torchrun("M", WORK / "m.jsonl", *smp, "--save-dir", str(WORK / "ckpt_m"), "--save-at", "3")
+    steps_m, evals_m, samples_m = ({r["step"]: r for r in by(m, kind)} for kind in ("step", "eval", "samples"))
+    check(code == 0 and (by(m, "end") or [{}])[-1].get("status") == "done" and sorted(steps_m) == list(range(8))
+          and all(same(sa[i], steps_m[i], keys) for i in steps_m)
+          and all(evals_m[i]["val_bpb"] == ea[i]["val_bpb"] for i in ea),
+          "M: with --samples (P38) the run equals A bit for bit: the same steps, losses, gradients, balance and "
+          "evaluations")
+    check(sorted(samples_m) == sorted(ea)
+          and all(r["new_tokens"] == 6 and r["decoding"] == "greedy" and [x["prompt"] for x in r["samples"]] == prompts
+                  and all(isinstance(x["text"], str) for x in r["samples"]) for r in samples_m.values()),
+          f"M: after every evaluation (steps {sorted(samples_m)}) a samples row continues the 3 prompts, shared out "
+          f"between the 2 processes, for 6 tokens each")
+    code, mr = torchrun("MR", WORK / "mr.jsonl", *smp, "--resume", str(WORK / "ckpt_m" / "step_000003"),
+                        "--save-dir", str(WORK / "ckpt_mr"))
+    samples_mr = {r["step"]: r for r in by(mr, "samples")}
+    check(code == 0 and sorted(samples_mr) == [3, 4, 5, 8]
+          and all(samples_mr[i]["samples"] == samples_m[i]["samples"] for i in (4, 5, 8)),
+          "MR: resumed at step 3, it writes the same samples as M, token for token")
 
     code, p0 = torchrun("P0", WORK / "p0.jsonl", "--save-dir", str(WORK / "ckpt_p0"), "--max-hours", "1e-6")
     check(code == 0 and by(p0, "end")[-1]["status"] == "paused" and not list((WORK / "ckpt_p0").glob("step_*")),
@@ -504,6 +556,7 @@ def main():
     test_reader(WORK)
     test_optimizer()
     test_trunk_model()
+    test_samples_forward()
     test_public_paths()
     test_balancer()
     test_training()

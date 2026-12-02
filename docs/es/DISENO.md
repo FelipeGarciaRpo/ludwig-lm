@@ -502,6 +502,7 @@ Además se registran: norma del gradiente, entropía del router, pérdida de bal
 ### 5.5 Evaluación
 
 - **Durante el tronco, cada ~0.5B tokens:** bits por byte en val por dominio (inglés, Python, JS, matemática y español), más HellaSwag, ARC-Easy y PIQA. La pérdida cruda nunca se compara entre dominios: cada uno tiene su propio piso.
+- **Muestras, en cada evaluación (P38):** el modelo continúa 8 textos fijos (`configs/muestras_v1.json`: autocompletado y preguntas en español e inglés, Python, JavaScript y matemática), 64 tokens con decodificación greedy, y el log los imprime. Es una mirada cualitativa al modelo, no una métrica, y no cambia el entrenamiento.
 - **En cada rama:** HellaSwag, ARC-E/C, PIQA, WinoGrande, MMLU, GSM8K (8-shot en la base, 0-shot con cadena de pensamiento en la instruct), MATH500, HumanEval, MBPP, IFEval y MGSM en español.
 - **En español:** MGSM, Belebele, Global-MMLU (formato cloze), HellaSwag en español y Flores (inglés↔español).
 - **Ruido (±1σ):** ARC-Challenge ±1.3 puntos; WinoGrande ±1.4; PIQA ±1.1; HellaSwag ±0.5; MMLU ±0.4. Una diferencia en ARC-C o WinoGrande solo cuenta si pasa de ~4 puntos.
