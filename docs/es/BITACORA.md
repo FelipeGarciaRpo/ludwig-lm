@@ -1668,3 +1668,32 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - La igualación de los offsets (un décimo por paso) no alcanza a sostenerlos en las dos primeras capas MoE mientras el LR sube. Con el LR ya constante deberían quedarse quietos.
   - Si en las evaluaciones de los pasos 2,250 o 2,500 pasan de ~0.3, se propone subir `router_offsets_rate` de 0.1 a 0.2, probándolo antes en el banco de `results/diagnostico_moe/`.
 - **Siguiente:** el turno 5 (pasos ~2097–2,630). Pasa por los lotes malos que detuvieron al primer tronco (pasos 2226, 2257, 2511, 2530 y 2632). Si la parada por picos salta cerca del 2632, guarda y el turno siguiente continúa.
+
+## 2026-12-01 · tronco4: turno 5, pasos 2097–2624, el primero con el LR constante
+
+- **Qué:** el quinto turno del `tronco4`, el primero entero con el LR constante. Pasó por los lotes malos de los pasos 2226–2530, los mismos del primer tronco.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `0db2b46`. Siguió desde el 2097 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 213 s (1,279 s en el turno 4).
+- **Archivos:** `results/tronco/tronco4/turno05_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 527 pasos en 10.92 h, a 3,550 tokens/s en la última hora, con pico de 13.33 GiB y 0 saltos de FP16.
+  - **Picos de pérdida:** se saltaron los de los pasos 2226, 2257, 2511 y 2530. Son los mismos lotes que en el primer tronco, con casi la misma CE (3.29, 3.37, 3.24 y 3.13 aquí; 3.29, 3.38, 3.25 y 3.14 allá). Nunca hubo más de 2 en la ventana de 200 pasos.
+  - **Contra el primer tronco, en los mismos lotes,** la CE fue más baja: −0.0070 de media en los pasos 2097–2299 (en el 100% de los lotes), −0.0074 en los 2300–2499 (99%) y −0.0086 en los 2500–2623 (99%).
+  - **Val bpb:** 0.9450 en el paso 2097, 0.9302 en el 2250 y 0.9109 en el 2500.
+  - **El balanceo:**
+    - el experto más cargado por paso tuvo media 1.51×, 1.51× y 1.52× en esos tres tramos (el primer tronco, en los mismos pasos: 6.41×, 6.77× y 6.94×);
+    - 15 de los 527 pasos pasaron de 2×, sueltos (el mayor, 3.72× en el 2613): la autocorrelación entre pasos seguidos fue +0.29, +0.18 y +0.05;
+    - el menos cargado, 0.60–0.61×. La carga de la ventana fue ≤ 1.03× en las evaluaciones.
+  - **El nivel:** `z_router` subió despacio, de 2.83–3.15 (pasos 2097–2299) a 3.08–3.40 (2500–2623). El lse de la capa más baja fue 1.44 (paso 2097), 1.45 (2250) y 1.42 (2500).
+  - **Los offsets de las capas MoE 0 y 1 dejaron de crecer con el LR constante:** 0.24 y 0.25 en el paso 2097, 0.18 y 0.19 en el 2250, 0.20 y 0.21 en el 2500. No hace falta subir `router_offsets_rate`.
+  - **Lo que sigue en vigilancia: la capa MoE 0.**
+    - El sesgo decide ahí el 84% (paso 2097), el 85% (2250) y el 92% (2500) de los tokens, y su rango fue 19×, 17× y 26× la brecha.
+    - Por paso, la capa donde el sesgo decide más es la 0 en casi todos los pasos desde el 2400. Esa fracción sube despacio: media de 0.69 en los pasos 1100–1199, 0.87 en los 2000–2099 y 0.90 en los 2500–2599.
+    - Son los valores con que empezaron las capas rotas del primer tronco en la sonda de la P31 (92% y 22×). Pero allá el experto más cargado estaba en 4.49×, y aquí en 1.43× (validación del paso 2500).
+    - El sesgo más grande no crece de forma sostenida: sube unas decenas de pasos y vuelve (0.22 → 0.42 entre los pasos 2519 y 2545, 0.21 en el 2609).
+    - La diferencia del router entre tokens en esa capa crece: 0.69 logits en el paso 2000 y 0.90 en el 2500.
+  - **El relevo:** las 4 subidas (2243, 2389, 2535 y 2624) borraron cada una el checkpoint que rotaban. El respaldo fue a `ludwig2-respaldo-a2` (el 2624), y el candado se soltó al primer intento.
+- **Conclusión:** el `tronco4` va sano con el LR constante, y en los mismos lotes sigue por delante del primer tronco. En la capa MoE 0 el sesgo hace casi todo el trabajo del balanceo, y lo logra: la carga está bien.
+- **Siguiente:** el turno 6 (pasos ~2624–3,150).
+  - La ventana de picos de `train.py` empieza vacía en cada turno, porque no va en el checkpoint. El pico del 2632, que en el primer tronco fue el tercero de la ventana y lo detuvo, aquí será el primero. Después vienen el 2775 y el 2928, con 2 en la ventana como mucho.
+  - En el turno 7 vienen tres en 37 pasos (3311, 3333 y 3347). Si se repiten, ese turno se detiene en el 3348 con `stopped_spikes`. Desde el commit `35b1816`, `train.py` guarda en ese paso, y el relevo sube y respalda el último checkpoint sea cual sea el estado: el turno siguiente sigue desde ahí.
+  - Si en la capa MoE 0 el experto más cargado de la validación pasa de 2×, el tercer umbral de la P31, se estudia antes de seguir.
