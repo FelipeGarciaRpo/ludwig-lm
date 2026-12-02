@@ -1721,3 +1721,20 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **Conclusión:** el `tronco4` sigue sano y, en los mismos lotes, le saca cada vez más ventaja al primer tronco. En la capa MoE 1, el router y el sesgo tiran de un experto en sentidos contrarios; por ahora el balanceo gana.
 - **Pregunta abierta:** ¿hasta dónde crece el sesgo de la capa MoE 1? Si en las evaluaciones de los pasos 3250 o 3500 el sesgo más grande pasa de ~1.0, o la carga de esa capa en la validación pasa de 2×, se prepara un cambio para el turno siguiente, probado antes en el banco de `results/diagnostico_moe/`. Los candidatos: más `seq_aux`, que empuja al router mismo a repartir, o una igualación más rápida de los offsets.
 - **Siguiente:** el turno 7, desde el paso 3173 y con el mismo código. Si se repiten los picos del primer tronco en los pasos 3311, 3333 y 3347, se detiene en el 3348 con `stopped_spikes` y guarda; el turno siguiente sigue desde ahí.
+
+## 2026-12-02 · Las muestras del tronco (P38)
+
+- **Qué:** Pipe pidió ver cada cierto tiempo cómo responde el modelo, sin que los turnos se vuelvan lentos. Ahora, después de cada evaluación, el tronco continúa los 8 textos de `configs/muestras_v1.json`, 64 tokens cada uno y siempre con el token más probable. El log los imprime en líneas `[sample]` y el `.jsonl` los guarda en una fila `samples`.
+- **Dónde:** en el PC, en CPU (las pruebas). El código es el commit `3c22be6`, y el notebook del tronco lo usa como `COMMIT` desde el primer turno que se importe después de este cambio. Si el turno 7 arrancó antes, corre con `0db2b46`.
+- **Cómo:**
+  - `LudwigAfmoe.forward(..., next_at=…)` devuelve los logits del token siguiente en las posiciones que se le piden, con los mismos estados y la misma cabeza que la pérdida, y sin que el router registre nada.
+  - Las dos GPUs hacen las mismas pasadas, porque FSDP2 junta los pesos de cada capa para las dos. Cada una continúa 4 textos, rellenados a la derecha, algo que un modelo causal nunca lee. No hay caché de KV: lo que cuesta cada pasada es sobre todo juntar los pesos.
+  - No se mueve nada de la corrida: ni gradientes, ni optimizador, ni balanceo, ni escala de pérdida, ni generadores aleatorios. Si el archivo de textos no se puede leer, no hay muestras; solo corren si las dos GPUs leyeron los mismos textos; y si falla escribirlas, queda una línea en el log.
+  - La receta (`configs/tronco_v4.json`) gana `samples` y `sample_tokens` (64). Al reanudar, `changed_args` no los cuenta, porque los checkpoints anteriores no los tenían.
+- **Pruebas:**
+  - `scripts/test_train_cpu.py` da PASS, con cuatro comprobaciones nuevas: rellenar a la derecha deja los logits de cada fila como los de la fila sola; su entropía cruzada sobre una secuencia es la del forward; una corrida con muestras es idéntica, bit a bit, a una sin ellas (pasos, pérdidas, gradientes, balanceo y evaluaciones); y escribe las muestras después de cada evaluación, y una corrida reanudada a la mitad escribe las mismas, token por token.
+  - `scripts/bench_afmoe.py --ckpt-test`, con 2 procesos en CPU: la restauración del checkpoint es exacta.
+  - Con el tokenizador de 64K, los textos miden entre 5 y 26 tokens, y cada uno vuelve idéntico al decodificarlo.
+- **En el notebook del tronco:** la guía de qué mirar explica las líneas `[sample]`. El aviso `[eval] watch` ahora dice que las capas MoE 0 y 1 están en observación y cuándo avisar.
+- **Conclusión:** las muestras no cambian el entrenamiento. Se estima que cuestan 0.5–1 min por evaluación, y hay 3 por turno.
+- **Siguiente:** el primer turno con el `COMMIT` nuevo; en su log, la primera línea `[sample]` de cada evaluación dice cuántos segundos tomaron. Si pasan de ~2 min, se bajan los tokens.
