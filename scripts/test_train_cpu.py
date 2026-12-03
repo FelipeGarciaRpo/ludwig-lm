@@ -222,6 +222,28 @@ def test_samples_forward():
           f"{float(mets['ce']):.6f})")
 
 
+def test_sampling():
+    import torch
+
+    from ludwig_lm.sampling import rep4, sample_candidates
+
+    print("the sampled samples' chain (P39)", flush=True)
+    logits = torch.tensor([0.5, 0.3, 0.15, 0.05]).log()
+
+    def kept(top_k=40, top_p=1.0, min_p=0.0):
+        return sample_candidates(logits, top_k, top_p, min_p)[1].tolist()
+
+    check(kept(top_p=0.9) == [0, 1, 2] and kept(min_p=0.4) == [0, 1] and kept(top_k=1) == [0]
+          and kept() == [0, 1, 2, 3],
+          "llama.cpp's chain on p = [0.5, 0.3, 0.15, 0.05]: top-p 0.9 keeps the first 3, min-p 0.4 the first 2 and "
+          "top-k 1 the first; with all three off it keeps the 4")
+    ties = torch.tensor([1.0, 3.0, 3.0, 2.0, 3.0])
+    check(sample_candidates(ties, 1, 1.0, 0.0)[1].tolist() == [int(ties.argmax())] == [1],
+          "among equal logits the lowest id comes first, as with argmax: top-k 1 leaves the greedy token")
+    check(rep4([1, 2, 3, 4] * 3) == round(1 - 4 / 9, 3) and rep4([1, 2, 3]) == 0.0 and rep4(list(range(20))) == 0.0,
+          "rep4: a phrase said three times has 5 of its 9 4-grams repeated; a text without repeats, none")
+
+
 def test_balancer():
     import torch
 
@@ -374,17 +396,47 @@ def test_training():
           and all(evals_m[i]["val_bpb"] == ea[i]["val_bpb"] for i in ea),
           "M: with --samples (P38) the run equals A bit for bit: the same steps, losses, gradients, balance and "
           "evaluations")
-    check(sorted(samples_m) == sorted(ea)
+    check(sorted(samples_m) == sorted(ea) and len(by(m, "samples")) == len(ea)
           and all(r["new_tokens"] == 6 and r["decoding"] == "greedy" and [x["prompt"] for x in r["samples"]] == prompts
-                  and all(isinstance(x["text"], str) for x in r["samples"]) for r in samples_m.values()),
-          f"M: after every evaluation (steps {sorted(samples_m)}) a samples row continues the 3 prompts, shared out "
-          f"between the 2 processes, for 6 tokens each")
+                  and all(isinstance(x["text"], str) and 0 <= x["rep4"] <= 1 for x in r["samples"])
+                  and 0 <= r["rep4_mean"] <= 1 for r in samples_m.values()),
+          f"M: after every evaluation (steps {sorted(samples_m)}) one samples row, greedy, continues the 3 prompts, "
+          f"shared out between the 2 processes, for 6 tokens each, with how much each repeats itself (rep4)")
     code, mr = torchrun("MR", WORK / "mr.jsonl", *smp, "--resume", str(WORK / "ckpt_m" / "step_000003"),
                         "--save-dir", str(WORK / "ckpt_mr"))
     samples_mr = {r["step"]: r for r in by(mr, "samples")}
     check(code == 0 and sorted(samples_mr) == [3, 4, 5, 8]
           and all(samples_mr[i]["samples"] == samples_m[i]["samples"] for i in (4, 5, 8)),
           "MR: resumed at step 3, it writes the same samples as M, token for token")
+    hot = ("--sample-temperature", "0.8")
+    code, mt = torchrun("MT", WORK / "mt.jsonl", *smp, *hot, "--save-dir", str(WORK / "ckpt_mt"), "--save-at", "3")
+    steps_mt, evals_mt = ({r["step"]: r for r in by(mt, kind)} for kind in ("step", "eval"))
+    greedy_mt = {r["step"]: r for r in by(mt, "samples") if r["decoding"] == "greedy"}
+    drawn_mt = {r["step"]: r for r in by(mt, "samples") if r["decoding"] == "sampled"}
+    check(code == 0 and sorted(steps_mt) == list(range(8)) and all(same(sa[i], steps_mt[i], keys) for i in steps_mt)
+          and all(evals_mt[i]["val_bpb"] == ea[i]["val_bpb"] for i in ea),
+          "MT: with a second, sampled batch of samples (P39) the run still equals A bit for bit")
+    check(len(by(mt, "samples")) == 2 * len(ea) and sorted(greedy_mt) == sorted(drawn_mt) == sorted(ea)
+          and all(greedy_mt[i]["samples"] == samples_m[i]["samples"] for i in ea)
+          and all(r["temperature"] == 0.8 and r["top_k"] == 40 and r["top_p"] == 0.95 and r["min_p"] == 0.05
+                  and r["seed"] == 0 and [x["prompt"] for x in r["samples"]] == prompts for r in drawn_mt.values())
+          and any(drawn_mt[i]["samples"] != greedy_mt[i]["samples"] for i in ea),
+          "MT: every evaluation writes the greedy row, M's token for token, and then a sampled row with its "
+          "settings, which writes something else")
+    code, mtr = torchrun("MTR", WORK / "mtr.jsonl", *smp, *hot, "--resume", str(WORK / "ckpt_mt" / "step_000003"),
+                         "--save-dir", str(WORK / "ckpt_mtr"))
+    drawn_mtr = {r["step"]: r for r in by(mtr, "samples") if r["decoding"] == "sampled"}
+    check(code == 0 and sorted(drawn_mtr) == [3, 4, 5, 8]
+          and all(drawn_mtr[i]["samples"] == drawn_mt[i]["samples"] for i in (4, 5, 8)),
+          "MTR: resumed at step 3, it draws the same sampled rows as MT, token for token: each prompt's generator is "
+          "seeded anew at every evaluation")
+    code, mk = torchrun("MK", WORK / "mk.jsonl", *smp, *hot, "--sample-top-k", "1")
+    greedy_mk = {r["step"]: r for r in by(mk, "samples") if r["decoding"] == "greedy"}
+    drawn_mk = {r["step"]: r for r in by(mk, "samples") if r["decoding"] == "sampled"}
+    check(code == 0 and sorted(drawn_mk) == sorted(ea)
+          and all([x["text"] for x in drawn_mk[i]["samples"]] == [x["text"] for x in greedy_mk[i]["samples"]]
+                  for i in ea),
+          "MK: with --sample-top-k 1 the sampled rows write the greedy text")
 
     code, p0 = torchrun("P0", WORK / "p0.jsonl", "--save-dir", str(WORK / "ckpt_p0"), "--max-hours", "1e-6")
     check(code == 0 and by(p0, "end")[-1]["status"] == "paused" and not list((WORK / "ckpt_p0").glob("step_*")),
@@ -557,6 +609,7 @@ def main():
     test_optimizer()
     test_trunk_model()
     test_samples_forward()
+    test_sampling()
     test_public_paths()
     test_balancer()
     test_training()

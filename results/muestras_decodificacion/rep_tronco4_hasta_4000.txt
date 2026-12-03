@@ -1,0 +1,7 @@
+step  3173  tokens 0.832B  loops 6 of 8  rep4 mean 0.463  per prompt 0.15 0.82L 0.75L 0.41L 0.15. 0.70L 0.48L 0.25L  lengths [64, 64, 64, 64, 30, 64, 64, 64]  (turno07_cuenta-1.jsonl)
+step  3250  tokens 0.852B  loops 7 of 8  rep4 mean 0.454  per prompt 0.39L 0.64L 0.77L 0.51L 0.57L. 0.21L 0.54L 0.00.  lengths [64, 64, 64, 64, 33, 64, 64, 14]  (turno07_cuenta-1.jsonl)
+step  3348  tokens 0.878B  loops 8 of 8  rep4 mean 0.726  per prompt 0.74L 0.82L 0.77L 0.77L 0.51L. 0.79L 0.85L 0.56L  lengths [64, 64, 64, 64, 58, 64, 64, 64]  (turno08_cuenta-1.jsonl)
+step  3500  tokens 0.918B  loops 8 of 8  rep4 mean 0.637  per prompt 0.75L 0.62L 0.90L 0.64L 0.52L 0.28L 0.80L 0.57L  lengths [64, 64, 64, 64, 64, 64, 64, 64]  (turno08_cuenta-1.jsonl)
+step  3750  tokens 0.983B  loops 7 of 8  rep4 mean 0.475  per prompt 0.30L 0.82L 0.51L 0.72L 0.41L. 0.54L 0.39L 0.11  lengths [64, 64, 64, 64, 52, 64, 64, 64]  (turno08_cuenta-1.jsonl)
+step  3875  tokens 1.016B  loops 7 of 8  rep4 mean 0.514  per prompt 0.89L 0.77L 0.77L 0.75L 0.28L 0.28L 0.38L 0.00.  lengths [64, 64, 64, 64, 64, 64, 64, 14]  (turno09_cuenta-1.jsonl)
+step  4000  tokens 1.049B  loops 8 of 8  rep4 mean 0.486  per prompt 0.26L 0.66L 0.90L 0.69L 0.15L. 0.36L 0.79L 0.08L  lengths [64, 64, 64, 64, 29, 64, 64, 64]  (turno09_cuenta-1.jsonl)

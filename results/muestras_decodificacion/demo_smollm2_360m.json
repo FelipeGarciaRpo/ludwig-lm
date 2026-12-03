@@ -1,0 +1,370 @@
+{
+ "model": "HuggingFaceTB/SmolLM2-360M",
+ "params": 361821120,
+ "new_tokens": 64,
+ "load_s": 65.3,
+ "starts_with": [
+  0
+ ],
+ "generation_config": {
+  "max_length": null,
+  "max_new_tokens": null,
+  "min_length": null,
+  "min_new_tokens": null,
+  "early_stopping": null,
+  "max_time": null,
+  "stop_strings": null,
+  "do_sample": null,
+  "num_beams": null,
+  "use_mtp": null,
+  "use_cache": null,
+  "cache_implementation": null,
+  "cache_config": null,
+  "max_cache_len": null,
+  "temperature": null,
+  "top_k": null,
+  "top_p": null,
+  "min_p": null,
+  "top_h": null,
+  "typical_p": null,
+  "epsilon_cutoff": null,
+  "eta_cutoff": null,
+  "repetition_penalty": null,
+  "encoder_repetition_penalty": null,
+  "length_penalty": null,
+  "no_repeat_ngram_size": null,
+  "bad_words_ids": null,
+  "renormalize_logits": null,
+  "forced_bos_token_id": null,
+  "forced_eos_token_id": null,
+  "remove_invalid_values": null,
+  "exponential_decay_length_penalty": null,
+  "suppress_tokens": null,
+  "begin_suppress_tokens": null,
+  "sequence_bias": null,
+  "token_healing": null,
+  "guidance_scale": null,
+  "watermarking_config": null,
+  "num_return_sequences": null,
+  "output_attentions": null,
+  "output_hidden_states": null,
+  "output_scores": null,
+  "output_logits": null,
+  "return_dict_in_generate": null,
+  "pad_token_id": null,
+  "bos_token_id": 0,
+  "eos_token_id": 0,
+  "encoder_no_repeat_ngram_size": null,
+  "decoder_start_token_id": null,
+  "is_assistant": null,
+  "num_assistant_tokens": null,
+  "num_assistant_tokens_schedule": null,
+  "assistant_confidence_threshold": null,
+  "prompt_lookup_num_tokens": null,
+  "max_matching_ngram_size": null,
+  "assistant_early_exit": null,
+  "assistant_lookbehind": null,
+  "target_lookbehind": null,
+  "assistant_ensemble_weight": null,
+  "speculation_type": null,
+  "compile_config": null,
+  "disable_compile": null,
+  "continuous_batching_config": null,
+  "low_memory": null,
+  "penalty_alpha": null,
+  "dola_layers": null,
+  "diversity_penalty": null,
+  "num_beam_groups": null,
+  "constraints": null,
+  "force_words_ids": null,
+  "prefill_chunk_size": null,
+  "_from_model_config": true,
+  "transformers_version": "5.22.2"
+ },
+ "modes": {
+  "greedy": {
+   "seconds": 122.2,
+   "samples": [
+    {
+     "prompt": "La capital de Colombia es",
+     "text": " la ciudad de Bogotá, el capital de Colombia, el capital de Colombia, Colombia, Colombia de la Nación, Colombia de la Nación, Colombia de la Nación, Colombia de la Nación, Colombia de la Nación, Colombia de la Nación, Colombia de la Nación, Colombia",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.623,
+     "loop": true
+    },
+    {
+     "prompt": "Había una vez, en un pequeño pueblo entre montañas,",
+     "text": " un hombre que se llamaba \"El Pobre\" y que se llamaba \"El Pobre\" y que se llamaba \"El Pobre\" y que se llamaba \"El Pobre\" y que se llamaba \"El Pobre\" y que",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.754,
+     "loop": true
+    },
+    {
+     "prompt": "Pregunta: ¿Por qué el cielo es azul?\nRespuesta:",
+     "text": " ¿Porque es azul?\n\nPregunta: ¿Por qué el cielo es azul?\nRespuesta: ¿Porque es azul?\n\nPregunta: ¿Por qué el cielo es azul?\n",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.508,
+     "loop": true
+    },
+    {
+     "prompt": "The theory of evolution by natural selection explains",
+     "text": " how species change over time. It is a theory that has been tested and verified by scientists all over the world. It is a theory that has been tested and verified by scientists all over the world.\n\nThe theory of evolution by natural selection explains how species change over time. It is a theory that has been tested",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.426,
+     "loop": true
+    },
+    {
+     "prompt": "Question: What is the largest planet in the solar system?\nAnswer:",
+     "text": " Jupiter is the largest planet in the solar system.\n\nQuestion: What is the largest planet in the solar system?\nAnswer: Jupiter is the largest planet in the solar system.\n\nQuestion: What is the largest planet in the solar system?\nAnswer: Jupiter is the largest planet in the solar system.",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.639,
+     "loop": true
+    },
+    {
+     "prompt": "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
+     "text": "\ndef fibonacci_recursive(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n\ndef fibonacci_iterative(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n\ndef fibonacci_iterative_recursive(n):\n    \"\"\"Return the n-th",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.508,
+     "loop": true
+    },
+    {
+     "prompt": "function isPalindrome(text) {\n",
+     "text": "\tvar text = text.toLowerCase();\n\tvar reversed = text.split('').reverse().join('');\n\treturn text === reversed;\n}\n\nconsole.log(isPalindrome('racecar'));\nconsole.log(isPalindrome('racecar'));",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.18,
+     "loop": false
+    },
+    {
+     "prompt": "Problem: A train travels 120 km in 2 hours. What is its average speed in km/h?\nSolution:",
+     "text": "\n\nThe average speed is the total distance divided by the total time.\n\nThe total distance is 120 km.\n\nThe total time is 2 hours.\n\nThe average speed is 120 km/2 hours = 60 km/h.\n\nProblem: A",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.148,
+     "loop": true
+    }
+   ],
+   "loops": 7,
+   "rep4_mean": 0.473
+  },
+  "greedy_penalty": {
+   "seconds": 118.0,
+   "samples": [
+    {
+     "prompt": "La capital de Colombia es",
+     "text": " la ciudad más grande del mundo.\nColombia is the largest country in South America, with a population of 46 million people and an area that covers about one-fifth (20%) of its continent’s total land mass. The Colombian economy has been growing steadily since it",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Había una vez, en un pequeño pueblo entre montañas,",
+     "text": " que habían sido los primeros de la historia del mundo.\n\nEl cielito y el tigro se llamaban “el tiempo” (tiene su nombre inclusivo) por lo general; pero no es tan claramente: ¿",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Pregunta: ¿Por qué el cielo es azul?\nRespuesta:",
+     "text": " La luz del sol no tiene nada que ver con los ojos. El color de la luna, en su forma naturalmente y sin todo lo más importantes pueden ser tan difíciles apreciar como una partida para las personas",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "The theory of evolution by natural selection explains",
+     "text": " how species change over time. It is a scientific fact that all living things have changed through the process called \"natural selection.\"\n\nNatural Selection: The Process That Changes Species\n\n    1) A population has two or more kinds (species). Each kind can reproduce only with its own type, and it",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Question: What is the largest planet in the solar system?\nAnswer:",
+     "text": " Jupiter. It has a diameter of 142,980 miles (230 Earths). The sun’s mass and size are about equal to that of all other planets combined except Pluto which was demoted from being considered an “official” dwarf planet by NASA scientists last year because it no longer",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
+     "text": "#    if (n == 0) or (n==1): return [0,1]\n\n    a = b=c=[0]*2 #a[i]=b+c; c is not used in this function.\n    \n    for i in range((n - 3)):\n        d=(a[-",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "function isPalindrome(text) {\n",
+     "text": "\tvar text = String.fromCharCode('a'.charCodeAt() + 1);\n\n\tfor (i=0; i<text.length/2 ; i++ ){\n\t    if ((text[i] != ' ') &&\n\t\t   !((text[(i+1)] ==",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Problem: A train travels 120 km in 2 hours. What is its average speed in km/h?\nSolution:",
+     "text": " Average Speed = Total Distance / Time Taken\n\n368 Views    |\n  • Problem-solving skills are the key to success and a good problem solver can solve any kind of problems with ease, without much effort or time consuming process involved while solving them!\n\n    The first step towards becoming an excellent problem solvers",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    }
+   ],
+   "loops": 0,
+   "rep4_mean": 0.0
+  },
+  "sample_seed0": {
+   "seconds": 120.6,
+   "samples": [
+    {
+     "prompt": "La capital de Colombia es",
+     "text": " en la provincia de Cali y en la comarca del Bocajas. El capital del país es en Bogotá. La capital de la provincia de Bogotá es en 2011 el municipio de Barinas. Está un país en 2",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.033,
+     "loop": false
+    },
+    {
+     "prompt": "Había una vez, en un pequeño pueblo entre montañas,",
+     "text": " una personas como si fueron amigos. El día siguiente, como el día siguiente, y todos los días siguientes, la noche se llamó la noche de la muerte de los pueblos de la",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.066,
+     "loop": false
+    },
+    {
+     "prompt": "Pregunta: ¿Por qué el cielo es azul?\nRespuesta:",
+     "text": " El azul es el color de el cielo que nos dices: \"The sky is blue.\"                                          ",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.59,
+     "loop": true
+    },
+    {
+     "prompt": "The theory of evolution by natural selection explains",
+     "text": " the gradual change of one species into another and the existence of new species. This theory explains how life began and why it has changed over time.\n\nEvolution is a scientific theory. It explains the history of life on Earth and how it changed over time. It is not a \"fact\", and is not based on",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.016,
+     "loop": false
+    },
+    {
+     "prompt": "Question: What is the largest planet in the solar system?\nAnswer:",
+     "text": " The planet Saturn is the largest planet in the solar system. It is 102,120 kilometers in diameter.\n\nQuestion: What are the 4 planets in the solar system?\nAnswer: The 4 planets in the solar system are: Mercury, Venus, Earth and Mars.\n\n",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.082,
+     "loop": true
+    },
+    {
+     "prompt": "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
+     "text": "\nprint fibonacci(1)\nprint fibonacci(2)\nprint fibonacci(3)\nprint fibonacci(4)\nprint fibonacci(5)\nprint fibonacci(6)\nprint fibonacci(7)\nprint fibonacci(8)\nprint fibonacci(9)\n",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.377,
+     "loop": true
+    },
+    {
+     "prompt": "function isPalindrome(text) {\n",
+     "text": "\tlet str = text.toLowerCase();\n\tlet arr = str.split(\"\");\n\tlet isPalindrome = true;\n\n\tfor (let i = 0; i < arr.length; i++) {\n\t\tif (arr[i] === arr[arr",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Problem: A train travels 120 km in 2 hours. What is its average speed in km/h?\nSolution:",
+     "text": "\n• The first step is to write the given data:\nTime = 2 hours = 60 minutes\nDistance = 120 km = 120000 meters\n\n• Speed = distance/time = 120000/60 = 200",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.115,
+     "loop": true
+    }
+   ],
+   "loops": 4,
+   "rep4_mean": 0.16
+  },
+  "sample_seed1": {
+   "seconds": 126.0,
+   "samples": [
+    {
+     "prompt": "La capital de Colombia es",
+     "text": " la capital de la América, y es un medio de la economía mundial. Esta capital es un paisaje cultural, económico y cultural, y es un paisaje de la cultura. La capital de Colombia es el país de la ciudad",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.066,
+     "loop": false
+    },
+    {
+     "prompt": "Había una vez, en un pequeño pueblo entre montañas,",
+     "text": " un pueblo que no sabía qué sabía, que no sabía qué sabía, que no sabía qué sabía, que no sabía qué sabía, que no sabía qué sabía, que no sabía qué sabía, que no sabía qué",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.787,
+     "loop": true
+    },
+    {
+     "prompt": "Pregunta: ¿Por qué el cielo es azul?\nRespuesta:",
+     "text": " ¡El cielo es azul porque nos han llevado a un clima de 15 a 16 °C en el sol y 15 a 16 °C en el niño. Los cielos cambian mucho cuando el clima y",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.131,
+     "loop": false
+    },
+    {
+     "prompt": "The theory of evolution by natural selection explains",
+     "text": " how the complexity and diversity of life is possible. The complexity and diversity of life is also explained by evolution by common descent, which was proposed by Darwin. This theory is supported by the evidence of the fossil record, the development of organs and body systems, the development of new species, and the distribution of organisms.\n",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.066,
+     "loop": false
+    },
+    {
+     "prompt": "Question: What is the largest planet in the solar system?\nAnswer:",
+     "text": " Jupiter\n\nJupiter is the largest planet in the solar system. It is the fifth planet from the sun. It has a diameter of 142,984 km. It is the fifth planet from the sun, and the biggest planet in the solar system. It has a mass of about 1",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.18,
+     "loop": false
+    },
+    {
+     "prompt": "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
+     "text": "\nprint(fibonacci(1))\nprint(fibonacci(2))\nprint(fibonacci(3))\nprint(fibonacci(4))\nprint(fibonacci(5))\nprint(fibonacci(6))\nprint(fibonacci(7))\nprint(fibonacci(8))",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.443,
+     "loop": true
+    },
+    {
+     "prompt": "function isPalindrome(text) {\n",
+     "text": "\tlet textArr = text.split('');\n\tlet textArrLen = textArr.length;\n\n\tif (textArrLen <= 1) {\n\t\treturn true;\n\t}\n\n\tlet tempStr = textArr.slice(0, textArrLen / 2 + 1",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.033,
+     "loop": false
+    },
+    {
+     "prompt": "Problem: A train travels 120 km in 2 hours. What is its average speed in km/h?\nSolution:",
+     "text": "\nGiven: Distance = 120 km\nTime = 2 hours\nTime = distance ÷ speed\n= 120 km ÷ 2 km/h = 60 km/h\n\nNote: If there is no time parameter in the question, then the answer will be the",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.033,
+     "loop": false
+    }
+   ],
+   "loops": 2,
+   "rep4_mean": 0.217
+  }
+ }
+}

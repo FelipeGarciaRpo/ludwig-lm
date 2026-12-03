@@ -12,7 +12,8 @@ the reserved memory under the G0 limit of 13.5 GiB. What a real run adds:
   schedule     WSD: linear warm-up, constant, optional 1−√ decay over the last --decay-steps steps;
                optional batch ramp (--ramp-tokens)
   evaluation   validation loss and bits per byte on fixed held-out windows, per domain with --shards; with
-               --samples, the model then continues a few fixed prompts, greedily, and prints them (P38)
+               --samples, the model then continues a few fixed prompts, greedily, and prints them (P38), and
+               with --sample-temperature it continues them again, sampling (P39)
   alarms       the design's table (5.4): a loss spike above mean + 4σ is skipped, 3 within 200 steps stop
                the run; with --balance-stop, so does a broken expert balance (P30). Both stops save. Everything
                else is logged as an alarm row
@@ -61,6 +62,7 @@ from ludwig_lm.afmoe import (ExpertBalancer, LossWeights, LudwigAfmoe, count_par
 from ludwig_lm.data import (PackedReader, batch_hash, eos_id_of, expand, load_tokenizer,  # noqa: E402
                             peek_batch, val_windows)
 from ludwig_lm.muon import DynamicLossScaler, build_optimizers  # noqa: E402
+from ludwig_lm.sampling import rep4, sample_candidates  # noqa: E402
 from ludwig_lm.shards import ShardReader, TokenStream, loss_mask, val_sets  # noqa: E402
 
 T4_PEAK_TFLOPS = 65.0
@@ -153,6 +155,15 @@ def parse(argv=None):
                    help="P38: a JSON file with a list of prompts under 'prompts'; after each evaluation the model "
                         "continues every one greedily, and rank 0 logs and prints the text (empty: no samples)")
     g.add_argument("--sample-tokens", type=int, default=64, help="tokens each continuation gets")
+    g.add_argument("--sample-temperature", type=float, default=0.0,
+                   help="P39: above 0, each evaluation continues the prompts a second time, drawing every token "
+                        "with this temperature from what top-k, top-p and min-p leave (llama.cpp's default chain); "
+                        "0: only the greedy samples")
+    g.add_argument("--sample-top-k", type=int, default=40)
+    g.add_argument("--sample-top-p", type=float, default=0.95)
+    g.add_argument("--sample-min-p", type=float, default=0.05)
+    g.add_argument("--sample-seed", type=int, default=0,
+                   help="prompt j draws from its own generator, seeded with seed x 1000 + j at every evaluation")
     g.add_argument("--spike-sigma", type=float, default=4.0)
     g.add_argument("--spike-window", type=int, default=200)
     g.add_argument("--spike-min-history", type=int, default=50)
@@ -585,12 +596,13 @@ class Trainer:
 
     def sample(self, step, tokens):
         """P38: the model, as it is at this step, continues each prompt of --samples greedily, and rank 0 logs
-        and prints what it wrote.
+        and prints what it wrote. P39: with --sample-temperature above 0, it then continues them again, drawing
+        each token at random from llama.cpp's default chain.
 
         Both ranks run the same forwards, because FSDP2 gathers every layer's weights for both; each continues
         its share of the prompts, and a rank with fewer adds an empty one. Every row is padded on the right, which
         a causal model never reads, and grows by one token per forward. Nothing the run carries moves: no
-        gradient, optimizer, balancer, loss scale or random generator (greedy takes the most likely token)."""
+        gradient, optimizer, balancer or loss scale, and no random generator but each prompt's own."""
         a, n = self.args, len(self.prompt_ids)
         if not a.samples or a.sample_tokens <= 0:
             return
@@ -601,54 +613,85 @@ class Trainer:
             return
         if not n:
             return
-        t = time.time()
         per = -(-n // self.world)
-        mine = self.prompt_ids[self.rank::self.world]
-        mine = mine + [[self.eos]] * (per - len(mine))
-        width = max(len(p) for p in self.prompt_ids)          # the same shapes on every rank
-        buf = torch.full((per, width + a.sample_tokens), self.eos, dtype=torch.long, device=self.device)
-        for i, p in enumerate(mine):
-            buf[i, :len(p)] = torch.tensor(p, dtype=torch.long)
-        pos = torch.tensor([len(p) for p in mine], dtype=torch.long, device=self.device)
-        rows = torch.arange(per, device=self.device)
+        mine = list(range(self.rank, n, self.world))           # the prompts this rank continues, by index
+        mine += list(range(n + self.rank * per, n + self.rank * per + per - len(mine)))   # empty rows past them
+        passes = []
         self.model.eval()
+        for temperature in [0.0] + ([a.sample_temperature] if a.sample_temperature > 0 else []):
+            t = time.time()
+            buf = self.continue_rows(mine, temperature)
+            passes.append((temperature, buf, time.time() - t))
+        self.model.train()
+        if hasattr(self.model, "reshard"):
+            self.model.reshard()
+        gathered = []
+        for temperature, buf, secs in passes:
+            every = [torch.empty_like(buf) for _ in range(self.world)]
+            dist.all_gather(every, buf)
+            gathered.append((temperature, every, secs))
+        if self.rank != 0:
+            return
+        try:                                            # only rank 0 is left: nothing here can stop the run
+            def line(s):                                # one line per sample in the notebook's log
+                return s.replace("\r", "").replace("\n", "⏎")
+
+            for temperature, every, secs in gathered:
+                out = []
+                for j, (prompt, ids) in enumerate(zip(self.prompts, self.prompt_ids)):
+                    new = every[j % self.world][j // self.world, len(ids):len(ids) + a.sample_tokens].tolist()
+                    ended = self.eos in new
+                    if ended:
+                        new = new[:new.index(self.eos)]
+                    out.append({"prompt": prompt, "text": self.tok.decode(new, skip_special_tokens=False),
+                                "ended": ended, "rep4": rep4(new)})
+                mean = round(sum(s["rep4"] for s in out) / len(out), 3)
+                if temperature > 0:
+                    how = {"decoding": "sampled", "temperature": temperature, "top_k": a.sample_top_k,
+                           "top_p": a.sample_top_p, "min_p": a.sample_min_p, "seed": a.sample_seed}
+                    tag, said = "[sampled]", (f"temperature {temperature:g}, top-k {a.sample_top_k}, top-p "
+                                              f"{a.sample_top_p:g}, min-p {a.sample_min_p:g}, seed {a.sample_seed}")
+                else:
+                    how, tag, said = {"decoding": "greedy"}, "[sample]", "greedy"
+                self.log.row("samples", step=step, tokens=tokens, new_tokens=a.sample_tokens, **how,
+                             seconds=round(secs, 1), rep4_mean=mean, samples=out)
+                self.log.say(f"{tag} step {step}: each prompt continued for {a.sample_tokens} tokens, {said} "
+                             f"({secs:.0f} s), rep4 {mean:.2f}")
+                for s in out:
+                    end = " ⟨EOS⟩" if s["ended"] else ""
+                    self.log.say(f"{tag} {line(s['prompt'])} ▸ {line(s['text'])}{end}")
+        except Exception as e:  # noqa: BLE001
+            self.log.say(f"[sample] step {step}: the samples could not be written "
+                         f"({type(e).__name__}: {ascii(str(e))[:300]})")
+
+    def continue_rows(self, mine, temperature):
+        """One pass of the samples over this rank's rows (``mine``: prompt indices; past the file's prompts, an
+        empty row), each padded on the right and grown by --sample-tokens forwards. With temperature 0 each new
+        token is the most likely one; above 0 it is drawn, on the CPU in FP32, from the tokens llama.cpp's default
+        chain leaves (P39), with the prompt's own generator, seeded anew at each evaluation."""
+        a, n = self.args, len(self.prompt_ids)
+        ids = [self.prompt_ids[j] if j < n else [self.eos] for j in mine]
+        width = max(len(p) for p in self.prompt_ids)          # the same shapes on every rank
+        buf = torch.full((len(mine), width + a.sample_tokens), self.eos, dtype=torch.long, device=self.device)
+        for i, p in enumerate(ids):
+            buf[i, :len(p)] = torch.tensor(p, dtype=torch.long)
+        pos = torch.tensor([len(p) for p in ids], dtype=torch.long, device=self.device)
+        rows = torch.arange(len(mine), device=self.device)
+        gens = [torch.Generator().manual_seed(a.sample_seed * 1000 + j) for j in mine] if temperature > 0 else []
         with torch.no_grad():
             for i in range(a.sample_tokens):
                 with torch.autocast(device_type=self.device.type, dtype=self.amp_dtype, enabled=self.fp32_residual):
                     logits = self.model(buf[:, :width + i], next_at=pos - 1)
-                buf[rows, pos] = logits.argmax(-1)
+                if temperature > 0:
+                    cpu, nxt = logits.float().cpu(), []
+                    for r, g in enumerate(gens):
+                        vals, idx = sample_candidates(cpu[r], a.sample_top_k, a.sample_top_p, a.sample_min_p)
+                        nxt.append(int(idx[torch.multinomial(torch.softmax(vals / temperature, -1), 1, generator=g)]))
+                    buf[rows, pos] = torch.tensor(nxt, dtype=torch.long, device=self.device)
+                else:
+                    buf[rows, pos] = logits.argmax(-1)
                 pos += 1
-        self.model.train()
-        if hasattr(self.model, "reshard"):
-            self.model.reshard()
-        every = [torch.empty_like(buf) for _ in range(self.world)]
-        dist.all_gather(every, buf)
-        if self.rank != 0:
-            return
-        try:                                            # only rank 0 is left: nothing here can stop the run
-            out = []
-            for j, (prompt, ids) in enumerate(zip(self.prompts, self.prompt_ids)):
-                new = every[j % self.world][j // self.world, len(ids):len(ids) + a.sample_tokens].tolist()
-                ended = self.eos in new
-                if ended:
-                    new = new[:new.index(self.eos)]
-                out.append({"prompt": prompt, "text": self.tok.decode(new, skip_special_tokens=False),
-                            "ended": ended})
-            secs = round(time.time() - t, 1)
-            self.log.row("samples", step=step, tokens=tokens, new_tokens=a.sample_tokens, decoding="greedy",
-                         seconds=secs, samples=out)
-
-            def line(s):                                # one line per sample in the notebook's log
-                return s.replace("\r", "").replace("\n", "⏎")
-
-            self.log.say(f"[sample] step {step}: each prompt continued for {a.sample_tokens} tokens, greedy "
-                         f"({secs:.0f} s)")
-            for s in out:
-                end = " ⟨EOS⟩" if s["ended"] else ""
-                self.log.say(f"[sample] {line(s['prompt'])} ▸ {line(s['text'])}{end}")
-        except Exception as e:  # noqa: BLE001
-            self.log.say(f"[sample] step {step}: the samples could not be written "
-                         f"({type(e).__name__}: {ascii(str(e))[:300]})")
+        return buf
 
     def peak_memory(self):
         """(allocated, reserved) GiB: the largest since the start on any GPU (G0 counts reserved)."""

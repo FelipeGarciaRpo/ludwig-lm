@@ -1,0 +1,370 @@
+{
+ "model": "openai-community/gpt2",
+ "params": 124439808,
+ "new_tokens": 64,
+ "load_s": 50.9,
+ "starts_with": [
+  50256
+ ],
+ "generation_config": {
+  "max_length": null,
+  "max_new_tokens": null,
+  "min_length": null,
+  "min_new_tokens": null,
+  "early_stopping": null,
+  "max_time": null,
+  "stop_strings": null,
+  "do_sample": null,
+  "num_beams": null,
+  "use_mtp": null,
+  "use_cache": null,
+  "cache_implementation": null,
+  "cache_config": null,
+  "max_cache_len": null,
+  "temperature": null,
+  "top_k": null,
+  "top_p": null,
+  "min_p": null,
+  "top_h": null,
+  "typical_p": null,
+  "epsilon_cutoff": null,
+  "eta_cutoff": null,
+  "repetition_penalty": null,
+  "encoder_repetition_penalty": null,
+  "length_penalty": null,
+  "no_repeat_ngram_size": null,
+  "bad_words_ids": null,
+  "renormalize_logits": null,
+  "forced_bos_token_id": null,
+  "forced_eos_token_id": null,
+  "remove_invalid_values": null,
+  "exponential_decay_length_penalty": null,
+  "suppress_tokens": null,
+  "begin_suppress_tokens": null,
+  "sequence_bias": null,
+  "token_healing": null,
+  "guidance_scale": null,
+  "watermarking_config": null,
+  "num_return_sequences": null,
+  "output_attentions": null,
+  "output_hidden_states": null,
+  "output_scores": null,
+  "output_logits": null,
+  "return_dict_in_generate": null,
+  "pad_token_id": null,
+  "bos_token_id": 50256,
+  "eos_token_id": 50256,
+  "encoder_no_repeat_ngram_size": null,
+  "decoder_start_token_id": null,
+  "is_assistant": null,
+  "num_assistant_tokens": null,
+  "num_assistant_tokens_schedule": null,
+  "assistant_confidence_threshold": null,
+  "prompt_lookup_num_tokens": null,
+  "max_matching_ngram_size": null,
+  "assistant_early_exit": null,
+  "assistant_lookbehind": null,
+  "target_lookbehind": null,
+  "assistant_ensemble_weight": null,
+  "speculation_type": null,
+  "compile_config": null,
+  "disable_compile": null,
+  "continuous_batching_config": null,
+  "low_memory": null,
+  "penalty_alpha": null,
+  "dola_layers": null,
+  "diversity_penalty": null,
+  "num_beam_groups": null,
+  "constraints": null,
+  "force_words_ids": null,
+  "prefill_chunk_size": null,
+  "_from_model_config": true,
+  "transformers_version": "5.22.2"
+ },
+ "modes": {
+  "greedy": {
+   "seconds": 41.6,
+   "samples": [
+    {
+     "prompt": "La capital de Colombia es",
+     "text": "pañol, la capital de Colombia español, la capital de Colombia español, la capital de Colombia español, la capital de Colombia español, la capital de Colombia español, la capital de Colombia español, la capital de Colombia espa",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.852,
+     "loop": true
+    },
+    {
+     "prompt": "Había una vez, en un pequeño pueblo entre montañas,",
+     "text": " en un pequeño pueblo en el mundo de los más.\n\nHabía una vez, en un pequeño pueblo entre montañas, en un pequeño pueblo en el mundo de los más.\n\nHabía",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.41,
+     "loop": true
+    },
+    {
+     "prompt": "Pregunta: ¿Por qué el cielo es azul?\nRespuesta:",
+     "text": " ¿Por qué el cielo es azul?\nPregunta: ¿Por qué el cielo es azul?\nPregunta: ¿Por qué el cielo es azul?\nPregunta: ¿Por qué el",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.689,
+     "loop": true
+    },
+    {
+     "prompt": "The theory of evolution by natural selection explains",
+     "text": " why the human brain is so different from the rest of the animal kingdom.\n\nThe theory of evolution by natural selection explains why the human brain is so different from the rest of the animal kingdom.\n\nThe theory of evolution by natural selection explains why the human brain is so different from the rest of the animal kingdom",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.59,
+     "loop": true
+    },
+    {
+     "prompt": "Question: What is the largest planet in the solar system?\nAnswer:",
+     "text": " The largest planet in the solar system is about 1.5 billion light years away.\nQuestion: What is the largest planet in the solar system?\nAnswer: The largest planet in the solar system is about 1.5 billion light years away.\nQuestion: What is the largest planet in the solar system?\n",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.508,
+     "loop": true
+    },
+    {
+     "prompt": "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
+     "text": "\ndef fibonacci(n):    \"\"\"Return the n-th Fibonacci number.\"\"\"\n\ndef fibonacci(n):    \"\"\"Return the n-th Fibonacci number.\"\"\"\n\ndef fibonacci(n):    \"\"\"Return the n-",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.607,
+     "loop": true
+    },
+    {
+     "prompt": "function isPalindrome(text) {\n",
+     "text": "\nvar text = text || [];\n\nvar text = text || [];\n\nvar text = text || [];\n\nvar text = text || [];\n\nvar text = text || [];\n\nvar text = text || [];\n\nvar text = text || [];\n\nvar text = text || [];\n",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.869,
+     "loop": true
+    },
+    {
+     "prompt": "Problem: A train travels 120 km in 2 hours. What is its average speed in km/h?\nSolution:",
+     "text": " The train is travelling at a speed of about 1.5 km/h.\nProblem: A train travels 120 km in 2 hours. What is its average speed in km/h?\nSolution: The train is travelling at a speed of about 1.5 km/h.\nProblem: A train travels 120",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.328,
+     "loop": false
+    }
+   ],
+   "loops": 7,
+   "rep4_mean": 0.607
+  },
+  "greedy_penalty": {
+   "seconds": 42.5,
+   "samples": [
+    {
+     "prompt": "La capital de Colombia es",
+     "text": "pañol, la vida que el más en una cambio.\nThe first time I saw the new \"Cuba\" flag was in a meeting with my friend and colleague at our local newspaper on May 4th of this year (the day before we were to visit Cuba). The Cuban government",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Había una vez, en un pequeño pueblo entre montañas,",
+     "text": " que segundo de la vida.\nI'm not sure if I can say this in Spanish or English but it's a very good translation of the words \"hay\" and some other phrases that are used to describe people who have been kidnapped by gangs for ransom (like those from Mexico). It is also",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Pregunta: ¿Por qué el cielo es azul?\nRespuesta:",
+     "text": " á la vida de los pueblos, que señora a las más. Pública porque en unas conocimiente y lo mejores para su casado del mundial (I'm not here to talk about the game). I am just trying out for",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "The theory of evolution by natural selection explains",
+     "text": " why the human brain is so different from other mammals.\n (Photo: Getty Images)\n, a new study suggests that humans are more likely to be born with an extra set number of chromosomes than any mammal on Earth and may have fewer genes for them in their brains or even less DNA per cell — something scientists say",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Question: What is the largest planet in the solar system?\nAnswer:",
+     "text": " The Sun, which has a diameter of about 1.5 billion kilometers (1 trillion miles), orbits around its sun every 10 years or so and it's only known to have been formed by an asteroid impact on Earth between 2200 B0-2270 BC [3]. It was discovered at this time that there were",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
+     "text": "for i in range (1, 1) do return 0 end for j inrange((i - 2),j + 3)) if not len([fibonacr] == '0' or fb[k][c]) then print(\"Failed to find a valid N+2. \" ) else",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "function isPalindrome(text) {\n",
+     "text": ".setText(\"Hello, world!\");\n}\n\n ( function (){ var text = document.getElementsByTagName('script')[0]; if (!document && !isPelted()) return; // get the current value of this variable and set it to null })().then((response",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Problem: A train travels 120 km in 2 hours. What is its average speed in km/h?\nSolution:",
+     "text": " The answer depends on the type of locomotive used and how fast it can travel at a given time, as well to what extent trains are able for certain types (e-cars). In general, there's no good reason why an electric car should be faster than one that has been driven by someone who doesn't have",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    }
+   ],
+   "loops": 0,
+   "rep4_mean": 0.0
+  },
+  "sample_seed0": {
+   "seconds": 38.9,
+   "samples": [
+    {
+     "prompt": "La capital de Colombia es",
+     "text": " la vista de la trabajo de la trabajo de la trabajo de la trabajo de la trabajo de la trabajo de la trabajo de la trabajo de la trabajo de la trabajo de la trabajo de la trabajo de",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.869,
+     "loop": true
+    },
+    {
+     "prompt": "Había una vez, en un pequeño pueblo entre montañas,",
+     "text": " y una una con la fiesta de los muertos.",
+     "ended": true,
+     "tokens": 15,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Pregunta: ¿Por qué el cielo es azul?\nRespuesta:",
+     "text": " ¿Cómo todo cual?\nPregunta: ¿Por que es que la vida?\nRespuesta: ¿O más nuevo todo por la vida?\nPregunta: ¿Haceto a vida hacer día de",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.115,
+     "loop": false
+    },
+    {
+     "prompt": "The theory of evolution by natural selection explains",
+     "text": " why humans have evolved to be more likely to live in high-density environments and that this is associated with more reproductive success. In recent years, evolutionary psychologists have found that the likelihood of humans reproducing in high-density environments is also related to the amount of habitat they have. This, along with the fact that they",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.033,
+     "loop": false
+    },
+    {
+     "prompt": "Question: What is the largest planet in the solar system?\nAnswer:",
+     "text": " The planet Saturn is about 40 times the size of Earth, and about 70 times the size of the sun. We know that Saturn has a mass of less than a hundred times that of the sun, and that this is because it's the largest planet in our solar system.\nQuestion: Is the planet Jupiter small or",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.016,
+     "loop": false
+    },
+    {
+     "prompt": "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
+     "text": "\ndef fibonacci(n):    \"\"\"Return the n-th Fibonacci number.\"\"\"\n\ndef fibonacci(n):    \"\"\"Return the n-th Fibonacci number.\"\"\"\n\ndef fibonacci(n):    \"\"\"Return the n-",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.607,
+     "loop": true
+    },
+    {
+     "prompt": "function isPalindrome(text) {\n",
+     "text": "\nif (!isPalindrome(text)) {\n\nreturn;\n\n}\n\nif (text == null || !isPalindrome(text)) {\n\nreturn;\n\n}\n\nreturn;\n\n}\n\n/**\n\n* Returns true if text is a string, false",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.328,
+     "loop": true
+    },
+    {
+     "prompt": "Problem: A train travels 120 km in 2 hours. What is its average speed in km/h?\nSolution:",
+     "text": " It depends on the speed of the train.\nThe train goes from one place to another, while it goes every 30 minutes. The average speed of the train, when traveling every 30 minutes, is 6.8 km/h.\nThe average speed of the train in the real world is 30 km/h.",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.066,
+     "loop": true
+    }
+   ],
+   "loops": 4,
+   "rep4_mean": 0.254
+  },
+  "sample_seed1": {
+   "seconds": 69.4,
+   "samples": [
+    {
+     "prompt": "La capital de Colombia es",
+     "text": "pañola de la gendarmerie en la juego de Colombia española de la gendarmerie en la juego de Colombia en la gendarmerie en la juego de Colombia en la gendarmerie en la juego de Colombia en la gendarmer",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.656,
+     "loop": true
+    },
+    {
+     "prompt": "Había una vez, en un pequeño pueblo entre montañas,",
+     "text": " en el de los más.\n\nThe first time I saw the video is in April. I'm glad that I was able to see it. I'm so glad that it's here. And the second time is in January. We're going to try to see if there is more video. I want to",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Pregunta: ¿Por qué el cielo es azul?\nRespuesta:",
+     "text": " ¿Bien que no seguntamiento?\nPresto: ¿Por, qué el cielo es azul?\nRespuesta: ¿Dios seguir a pueblo?\nRespuesta: ¿Quie el cielo es",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.115,
+     "loop": false
+    },
+    {
+     "prompt": "The theory of evolution by natural selection explains",
+     "text": " why we do not see any obvious evidence of the existence of life on Earth in recent years, even though the most recent evidence suggests that life may have existed, and it is possible to explain why such a phenomenon exists in the first place.\n\nThe most recent evidence to date indicates that, although life is indeed on",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.0,
+     "loop": false
+    },
+    {
+     "prompt": "Question: What is the largest planet in the solar system?\nAnswer:",
+     "text": " The largest planet in the solar system is Neptune, which is about 20 times bigger than the Earth, and is at the center of the solar system.\nQuestion: What is the smallest planet in the solar system? Answer: The smallest planet in the solar system is Neptune, which is about 15 times bigger than the Earth",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.213,
+     "loop": true
+    },
+    {
+     "prompt": "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
+     "text": "\ndef square(n):  {  return n + 1.0 *n}\n\ndef sum(n):  {  return n + 1.0 *n}\n\ndef sum(n):  {  return n + 1.0 *n}\n\n",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.607,
+     "loop": true
+    },
+    {
+     "prompt": "function isPalindrome(text) {\n",
+     "text": "\nreturn Text.prototype.text;\n\n}\n\nfunction isPolygon(text) {\n\nvar polygon = new Polygon(text);\n\nreturn Polygon.prototype.polygon.add(polygon);\n\n};\n\nfunction isPressed(text) {\n\n",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.066,
+     "loop": false
+    },
+    {
+     "prompt": "Problem: A train travels 120 km in 2 hours. What is its average speed in km/h?\nSolution:",
+     "text": " The average speed of a train in the Netherlands is 4.5 km/h. The average speed of a train in the UK is 5.5 km/h.\nProblem: A train travels from Berlin to Paris in 2 hours. What is its average speed in km/h?\nSolution: A train travels",
+     "ended": false,
+     "tokens": 64,
+     "rep4": 0.148,
+     "loop": false
+    }
+   ],
+   "loops": 3,
+   "rep4_mean": 0.226
+  }
+ }
+}
