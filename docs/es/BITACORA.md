@@ -1791,3 +1791,25 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **Siguiente:** el turno 9, desde el paso 3875.
   - Si la capa 15 pasa de ~2.5× en la validación, o si sube su carga en el entrenamiento, se estudia.
   - Si los picos leves empiezan a cortar turnos temprano, se propone que solo los picos grandes cuenten para la parada.
+
+## 2026-12-03 · tronco4: turno 9, pasos 3875–4194, cortado por picos a las 6.85 h
+
+- **Qué:** el noveno turno del `tronco4`. Los picos de pérdida lo detuvieron a las 6.85 h, unas 4 h antes de su fin por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `3c22be6`. Siguió desde el 3875 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 170 s.
+- **Archivos:** `results/tronco/tronco4/turno09_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 319 pasos en 6.85 h, a 3,440 tokens/s de media, con pico de 13.33 GiB y 0 saltos de FP16. La escala de pérdida subió a 524,288. El paso mediano tomó 76.2 s.
+  - **Picos de pérdida:** se saltaron cinco.
+    - Los de los pasos 3877 y 3882 (+0.34 y +0.52 sobre la media) quedaron en la misma ventana, pero salieron de ella antes del tercero.
+    - Los de los pasos 4088, 4169 y 4193 (+0.57, +0.45 y +0.71) cayeron en 105 pasos, y el tercero detuvo el turno con `stopped_spikes`. Guardó en el 4194, y el relevo lo subió y lo respaldó en `ludwig2-respaldo-a2`.
+    - Los últimos tres turnos se detuvieron por picos: el 7 a las 3.76 h, el 8 a las 10.73 h y este a las 6.85 h. La parada no cambia el entrenamiento, porque el turno siguiente reanuda en ese mismo paso con la ventana vacía, pero cuesta horas de turno.
+  - **Val bpb:** 0.8558 en el paso 3875 y 0.8521 en el 4000.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.52×; 17 de los 314 pasos entrenados pasaron de 2× (el mayor, 3.16×).
+  - **La capa MoE 1, estable:** el sesgo más grande por paso promedió 0.773. El rango del sesgo de la capa fue 0.82 y 0.84 (71× y 76× la brecha), y su experto más cargado en la validación, 1.55× y 1.41×.
+  - **La capa MoE 15:** su experto más cargado en la validación tuvo 1.58× y 1.94×; la carga de su ventana de entrenamiento, 1.01×.
+  - **La capa MoE 3 aparece en el aviso por capa** en el paso 4000, porque el rango de su sesgo pasó de 20× la brecha (21.3×). Ese cociente venía en 8–11× hasta el paso 3173, y desde ahí entre 12× y 19×. El sesgo decide el 52% de sus tokens y su experto más cargado tiene 1.44×.
+  - **Las muestras** tardaron 34 s por evaluación.
+  - **El relevo:** 3 subidas (4015, 4157 y 4194), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-a2` (el 4194). La entrega del candado falló después del aplastado; el reintento del notebook queda en su log, que no se guardó.
+- **Conclusión:** el modelo sigue sano. Lo que cuesta ahora son las paradas por picos de datos.
+- **Pregunta abierta:** ¿cambiar la parada por picos? Subir `spike_stop` de 3 a 5 en `configs/tronco_v4.json` no cambiaría qué lotes se saltan, solo cuándo se corta un turno; los picos de una divergencia de verdad llegarían igual a 5 en pocos pasos. Lo decide Pipe.
+- **Siguiente:** el turno 10, desde el 4194. Se siguen mirando las capas MoE 1, 3 y 15.

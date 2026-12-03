@@ -1,0 +1,130 @@
+{
+ "session": "ad80e9374e184b6cb12508897f1275ff",
+ "by": "cuenta 1",
+ "train_exit": 0,
+ "lock_lost": null,
+ "resumed_from": {
+  "where": "kaggle",
+  "step": 3875
+ },
+ "uploaded_step": 4194,
+ "last_local": "step_004194",
+ "events": [
+  {
+   "kind": "lock",
+   "time": 1796310445.4,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "until": 1796317645
+  },
+  {
+   "kind": "resume_from",
+   "time": 1796310448.1,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "where": "kaggle",
+   "step": 3875
+  },
+  {
+   "kind": "in_place",
+   "time": 1796310448.1,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "step": 3875
+  },
+  {
+   "kind": "upload",
+   "time": 1796321684.4,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "step": 4015,
+   "GiB": 11.46,
+   "seconds": 133.1,
+   "kept": [
+    3875,
+    4015
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1796321684.6,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "step": 3793,
+   "path": "checkpoints/tronco4/step_003793",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1796332560.3,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "step": 4157,
+   "GiB": 11.46,
+   "seconds": 132.9,
+   "kept": [
+    4015,
+    4157
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1796332560.5,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "step": 3875,
+   "path": "checkpoints/tronco4/step_003875",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1796335404.3,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "step": 4194,
+   "GiB": 11.46,
+   "seconds": 83.2,
+   "kept": [
+    4157,
+    4194
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1796335404.5,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "step": 4015,
+   "path": "checkpoints/tronco4/step_004015",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "backup",
+   "time": 1796335657.7,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "dataset": "<usuario>/ludwig2-respaldo-a2",
+   "step": 4194,
+   "seconds": 252.8
+  },
+  {
+   "kind": "squash",
+   "time": 1796335658.1,
+   "by": "cuenta 1",
+   "session": "ad80e937"
+  },
+  {
+   "kind": "release_failed",
+   "time": 1796335658.5,
+   "by": "cuenta 1",
+   "session": "ad80e937",
+   "error": "Conflict: ludwig-v2-lm/ludwig-v2-lm-1 moved from e900a9e2"
+  }
+ ]
+}
