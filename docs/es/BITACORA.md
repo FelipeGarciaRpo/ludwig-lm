@@ -1738,3 +1738,29 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **En el notebook del tronco:** la guía de qué mirar explica las líneas `[sample]`. El aviso `[eval] watch` ahora dice que las capas MoE 0 y 1 están en observación y cuándo avisar.
 - **Conclusión:** las muestras no cambian el entrenamiento. Se estima que cuestan 0.5–1 min por evaluación, y hay 3 por turno.
 - **Siguiente:** el primer turno con el `COMMIT` nuevo; en su log, la primera línea `[sample]` de cada evaluación dice cuántos segundos tomaron. Si pasan de ~2 min, se bajan los tokens.
+
+## 2026-12-02 · tronco4: turno 7, pasos 3173–3348, el primero con muestras
+
+- **Qué:** el séptimo turno del `tronco4` y el primero con las muestras (P38). Se detuvo en el paso 3348 por los tres picos de datos que también detuvieron ahí al primer tronco.
+- **Dónde:** Kaggle 2×T4, cuenta 1. Arrancó después del cambio, así que corrió con el código `3c22be6` y ya escribió muestras (la entrada de la P38 dejaba abierto si iba a correr con `0db2b46`). Siguió desde el 3173 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 710 s.
+- **Archivos:** `results/tronco/tronco4/turno07_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 175 pasos en 3.76 h, a 3,461 tokens/s de media, con pico de 13.33 GiB y 0 saltos de FP16. El paso mediano tomó 75.8 s, contra 70.1 s en el turno 6: es la máquina, porque las muestras solo corren en las evaluaciones.
+  - **Picos de pérdida:** se saltaron los de los pasos 3311, 3333 y 3347, con 1, 2 y 3 en la ventana. El tercero detuvo el turno con `stopped_spikes`, como se esperaba. `train.py` guardó en el 3348, y el relevo lo subió y lo respaldó en `ludwig2-respaldo-a2`.
+  - **Contra el primer tronco, en los mismos lotes,** la CE fue más baja: −0.0090 de media en los pasos 3173–3249 y −0.0094 en los 3250–3347, en el 100% de los lotes.
+  - **Val bpb:** 0.8840 en el paso 3173 y 0.8758 en el 3250.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.48× y 1.46× en esos tramos (el primer tronco, en los mismos pasos: 7.81× y 7.83×).
+  - **La capa MoE 1 se estabilizó:**
+    - El sesgo más grande por paso se quedó plano todo el turno: 0.803, 0.800, 0.796 y 0.802 de media en tramos de 50 pasos. En el turno 6 había subido de 0.35 a 0.78. Queda por debajo del ~1.0 que se había puesto como umbral.
+    - El rango del sesgo de la capa casi no se movió: 0.81 en el paso 3000, 0.84 en el 3173 y 0.86 en el 3250. El cociente con la brecha subió a 89× y 93× sobre todo porque la brecha bajó (0.0095 y 0.0093).
+    - El experto más cargado de esa capa en la validación tuvo 1.57× y 1.50×.
+  - **Las muestras (P38)** tardaron 22 s por evaluación; se habían estimado 0.5–1 min.
+    - Paso 3173: escribe español e inglés con gramática y entiende los formatos de pregunta y respuesta, de código y de solución. Pero inventa datos (la capital de Colombia "tiene 1.100 habitantes"; el planeta más grande es "the Sun") y cae en bucles, lo esperable con decodificación greedy.
+    - Paso 3250: Fibonacci pasa de `return [n]` a llamarse a sí misma, con los argumentos mal. El problema del tren se contesta en una línea y se detiene, pero con el número mal (120 km/h en vez de 60).
+  - **El relevo:**
+    - 2 subidas (3314 y 3348), cada una seguida de la purga del checkpoint que rotaba (3086 y 3173).
+    - Después del aplastado, la entrega del candado falló con `Conflict: … moved from 4b39a76c`: la cabeza que el relevo lee justo después del aplastado llegó desactualizada, como en el turno 1 del primer tronco (entrada del 2026-11-19). El notebook soltó el candado a los 30 s, en su primer reintento.
+    - Pasó también en los turnos 1, 2 y 3 del `tronco4`; en los 4, 5 y 6 se soltó al primer intento.
+  - **Condiciones de la G0:** la 1 (≥6 h sin NaN) sale ❌ solo porque el turno duró 3.76 h; no hubo saltos de FP16.
+- **Conclusión:** el turno hizo lo previsto: los picos del primer tronco lo detuvieron en el 3348, guardó y no se perdió nada. La tendencia de la capa MoE 1 se frenó. Las muestras cuestan ~1 min por turno.
+- **Siguiente:** el turno 8, desde el 3348 y con el mismo código. El primer tronco no pasó de ese paso, así que desde aquí no hay picos de datos conocidos. Se sigue mirando la capa MoE 1 en las evaluaciones de los pasos 3500 y 3750.
