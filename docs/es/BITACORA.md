@@ -1764,3 +1764,30 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **Condiciones de la G0:** la 1 (≥6 h sin NaN) sale ❌ solo porque el turno duró 3.76 h; no hubo saltos de FP16.
 - **Conclusión:** el turno hizo lo previsto: los picos del primer tronco lo detuvieron en el 3348, guardó y no se perdió nada. La tendencia de la capa MoE 1 se frenó. Las muestras cuestan ~1 min por turno.
 - **Siguiente:** el turno 8, desde el 3348 y con el mismo código. El primer tronco no pasó de ese paso, así que desde aquí no hay picos de datos conocidos. Se sigue mirando la capa MoE 1 en las evaluaciones de los pasos 3500 y 3750.
+
+## 2026-12-03 · tronco4: turno 8, pasos 3348–3875, más allá del primer tronco
+
+- **Qué:** el octavo turno del `tronco4`, el primero más allá del último paso del primer tronco (el 3348).
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `3c22be6`. Siguió desde el 3348 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. Leerlo tardó 637 s.
+- **Archivos:** `results/tronco/tronco4/turno08_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 527 pasos en 10.73 h, a 3,620 tokens/s, con pico de 13.33 GiB y 0 saltos de FP16. El paso mediano tomó 72.4 s.
+  - **Picos de pérdida:** se saltaron los de los pasos 3845, 3873 y 3874. El tercero detuvo el turno con `stopped_spikes` a las 10.73 h, ~10 min antes de su fin por tiempo, y guardó en el 3875.
+    - Son picos leves: la CE de esos lotes quedó +0.32, +0.40 y +0.36 sobre la media, apenas por encima del umbral de 4σ (σ ≈ 0.08, umbral ≈ +0.32).
+    - Del mismo tamaño fueron dos de los tres que detuvieron el turno 7 (+0.38 en el paso 3311 y +0.37 en el 3347). Los grandes llegaron a +0.80 (paso 2928) y +1.05 (paso 3333).
+  - **Val bpb:** 0.8739 en el paso 3348, 0.8680 en el 3500 y 0.8589 en el 3750.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.48×, 1.48× y 1.47× (pasos 3348–3499, 3500–3749 y 3750–3874). 12 de los 527 pasos pasaron de 2×, el mayor con 2.56×.
+  - **La capa MoE 1 sigue estable:** el sesgo más grande por paso promedió 0.807, 0.800 y 0.782 en esos tramos, y el rango del sesgo de la capa fue 0.88, 0.88 y 0.84. Su experto más cargado en la validación tuvo 1.65×, 1.44× y 1.53×.
+  - **La capa MoE 15 aparece en el aviso por capa** en el paso 3750: su experto más cargado en la validación llegó a 2.10×. Desde el paso 2000 había estado entre 1.54× y 1.88×.
+    - En el entrenamiento esa capa está balanceada: la carga de la ventana fue 1.009× en el paso 3500 y 1.006× en el 3750.
+    - El sesgo casi no interviene en ella: decide el 34% de sus tokens, y su rango es 0.09, 4× la brecha.
+    - La validación tiene otra mezcla que el entrenamiento: sus cinco dominios pesan lo mismo, así que el código es el 40% y la matemática el 20%. En la receta (`configs/data_v3.json`) son el 28% y el 10%. Un experto que se especializó en algo que abunda más en la validación recibe ahí más tokens. No es un balanceo roto.
+  - **Las muestras** tardaron 34 s por evaluación (22 s en el turno 7, con otra máquina).
+    - En el paso 3348, la capital de Colombia es "Bogotá" por primera vez, aunque "de la provincia de Santa Marta". En el 3500 la vuelve a decir y en el 3750 la pierde.
+    - En el 3750, el problema del tren describe el método correcto, la distancia total entre el tiempo total, aunque empieza con un número equivocado.
+    - Los bucles siguen, lo esperable con decodificación greedy.
+  - **El relevo:** 4 subidas (3497, 3645, 3793 y 3875), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 3875). La entrega del candado volvió a fallar después del aplastado, y el notebook lo soltó en su primer reintento.
+- **Conclusión:** el `tronco4` sigue sano más allá del último paso del primer tronco. La capa MoE 1 está estable, y la 15 queda en observación.
+- **Siguiente:** el turno 9, desde el paso 3875.
+  - Si la capa 15 pasa de ~2.5× en la validación, o si sube su carga en el entrenamiento, se estudia.
+  - Si los picos leves empiezan a cortar turnos temprano, se propone que solo los picos grandes cuenten para la parada.
