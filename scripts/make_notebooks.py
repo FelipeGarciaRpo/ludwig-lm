@@ -684,7 +684,7 @@ Un turno: toma el candado en Hugging Face, sigue desde el checkpoint más nuevo 
 | `prueba-arreglo` | Sigue 26 pasos desde un checkpoint de Hugging Face con el arreglo de la P35, sin guardar ni subir nada, y dice si el balanceo vuelve y la pérdida sigue su curva | ~40 min |"""),
     code(r'''MODO = "tronco"          # tronco · sonda · prueba-arreglo · prueba-relevo · prueba-respaldo · g0-16k
 CUENTA = "cuenta 1"      # tu etiqueta en el relevo: nunca el usuario de Kaggle ni el correo
-COMMIT = "3c22be638289ac493e909c7ca29029414552f91d"  # el del tronco4 con las muestras (P38); antes 0db2b46 (P37) y, en el turno 1, d3822be
+COMMIT = "552f2cc707123bdf6f9f5fa94b4377bb6f5ebbe2"  # el del tronco4 con las muestras muestreadas (P39); antes 3c22be6 (P38), 0db2b46 (P37) y, en el turno 1, d3822be
 REPO_URL = "https://github.com/FelipeGarciaRpo/ludwig-lm"
 HF_REPO = "ludwig-v2-lm/ludwig-v2-lm-1"                       # privado, de la organización
 HF_REPO_PRUEBA = "ludwig-v2-lm/ludwig-v2-lm-1-relevo-prueba"  # privado: solo para prueba-relevo
@@ -1010,7 +1010,12 @@ En `/tmp` nunca hay más de dos checkpoints a la vez (~23 GiB). El de partida se
 - **`[eval] watch: MoE layer …`**, en las evaluaciones (cada 250 pasos): en esa capa el sesgo decide más del 80% de los tokens, su rango pasa de 20× la brecha o el experto más cargado pasa de 2×. En el `tronco4` sale en las capas MoE 0 y 1 desde el paso ~1750, y están en observación (bitácora, turnos 5 y 6): avisa si sale en otra capa, o si en la 0 o la 1 el experto más cargado pasa de 2×. En el `tronco3` salía en las 23 capas desde el paso 250.
 - **`z_router`**, el nivel del router: va a seguir bajando hasta que el piso (P34) sostenga cada capa en lse ~1.5, y con la regla por cuantiles eso ya no amenaza el balanceo. `[alarm] … z_router_below_alarm` quiere decir que el piso no sostiene: avisa, pero no es urgente.
 
-**Las muestras** (P38): después de cada evaluación, el modelo continúa los 8 textos de `configs/muestras_v1.json`, 64 tokens cada uno, eligiendo siempre el token más probable. Cada línea `[sample]` muestra `texto ▸ continuación`, con `⏎` en lugar de cada salto de línea, y la primera dice cuántos segundos tomaron. Sirven solo para ver cómo va el modelo y no cambian el entrenamiento. Un modelo base a esta altura autocompleta, inventa datos y a veces se repite."""),
+**Las muestras** (P38, P39): después de cada evaluación, el modelo continúa dos veces los 8 textos de `configs/muestras_v1.json`, 64 tokens cada vez.
+- Las líneas `[sample]` eligen siempre el token más probable (greedy).
+- Las `[sampled]` sortean cada token como llama.cpp por defecto: temperatura 0.8, top-k 40, top-p 0.95 y min-p 0.05.
+- **Para juzgar cómo escribe el modelo, mira las `[sampled]`.** Las greedy se repiten por naturaleza, también en modelos terminados como GPT-2 o SmolLM2.
+
+Cada línea muestra `texto ▸ continuación`, con `⏎` en lugar de cada salto de línea. La primera de cada tanda dice cuántos segundos tomó y su `rep4`: la parte de las continuaciones que repite algo anterior, de 0 (nada) a 1 (todo). Las muestras no cambian el entrenamiento. Un modelo base a esta altura autocompleta e inventa datos."""),
     code(r'''if MODO == "tronco":
     LOG = f"/kaggle/working/results/tronco/{time.strftime('%Y%m%d-%H%M')}-{CUENTA.replace(' ', '-')}.jsonl"
     os.makedirs(os.path.dirname(LOG), exist_ok=True)

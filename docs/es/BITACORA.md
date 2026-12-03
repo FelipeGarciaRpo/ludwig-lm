@@ -1813,3 +1813,31 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **Conclusión:** el modelo sigue sano. Lo que cuesta ahora son las paradas por picos de datos.
 - **Pregunta abierta:** ¿cambiar la parada por picos? Subir `spike_stop` de 3 a 5 en `configs/tronco_v4.json` no cambiaría qué lotes se saltan, solo cuándo se corta un turno; los picos de una divergencia de verdad llegarían igual a 5 en pocos pasos. Lo decide Pipe.
 - **Siguiente:** el turno 10, desde el 4194. Se siguen mirando las capas MoE 1, 3 y 15.
+
+## 2026-12-03 · La segunda tanda de muestras, muestreada (P39)
+
+- **Qué:** Pipe pidió ver cómo escribe el modelo sin los bucles de la decodificación greedy. Después de las 8 muestras greedy de cada evaluación, el tronco continúa los mismos textos otra vez, sorteando cada token con la cadena por defecto de llama.cpp: top-k 40, top-p 0.95, min-p 0.05 y temperatura 0.8. La revisión y la especificación vienen de otro chat.
+- **Por qué:** en ese chat se corrieron los 8 textos, con 64 tokens, en dos modelos públicos ya terminados.
+  - Con greedy repiten igual que Ludwig: la parte de las secuencias de 4 tokens que repiten una anterior es 0.61 en GPT-2 small y 0.47 en SmolLM2-360M. Muestreando baja a 0.23–0.25 y 0.16–0.22.
+  - En el `tronco4`, con greedy, va de 0.45 a 0.73 entre los pasos 3173 y 4000.
+  - Los bucles de greedy dicen poco del modelo.
+- **Dónde:** en el PC, en CPU (las pruebas). El código es el commit `552f2cc`, y el notebook del tronco lo usa como `COMMIT` desde el primer turno que se importe después de este cambio.
+- **Archivos:** `results/muestras_decodificacion/`, con los scripts y las salidas de ese chat. Además, `rep_tronco4_hasta_4000.txt`: su conteo, corrido otra vez aquí con el turno 9 guardado.
+- **Cómo:**
+  - `ludwig_lm/sampling.py` trae `sample_candidates` (la cadena de llama.cpp) y `rep4` (la parte de 4-gramas repetidos).
+  - `train.py` hace una segunda pasada con las mismas formas y los mismos 64 forwards en las dos GPUs, y elige cada token en la CPU, en FP32, fila por fila.
+  - Cada texto tiene su propio generador, con semilla `sample_seed × 1000 + j` (`j`, su índice en el archivo), creado de nuevo en cada evaluación. El generador global no se toca.
+  - Un cambio respecto de la especificación: los candidatos se ordenan con un sort estable, así que entre logits iguales gana el id menor, como en `argmax`. Con eso, top-k 1 da exactamente la greedy aunque haya empates.
+  - Escribe una segunda fila `samples`, con `decoding` "sampled" y sus parámetros. Las dos filas llevan el `rep4` de cada muestra y su media, `rep4_mean`. En el log, la tanda nueva va en líneas `[sampled]` con su propio encabezado.
+  - La receta gana `sample_temperature` 0.8, `sample_top_k` 40, `sample_top_p` 0.95, `sample_min_p` 0.05 y `sample_seed` 0. Al reanudar, `changed_args` no los cuenta, porque los checkpoints anteriores no los tenían.
+- **Pruebas:**
+  - `scripts/test_train_cpu.py` da PASS. Las comprobaciones nuevas:
+    - la cadena sobre p = [0.5, 0.3, 0.15, 0.05]: top-p 0.9 deja 3 tokens, min-p 0.4 deja 2 y top-k 1 deja 1;
+    - el desempate por el id menor y el cálculo de `rep4`;
+    - sin el argumento nuevo, una sola fila por evaluación;
+    - con él, la corrida es idéntica a la de A bit a bit, y la fila greedy es la de M token por token;
+    - reanudada a la mitad, escribe las mismas filas muestreadas;
+    - con top-k 1, las muestreadas son las greedy.
+  - `scripts/bench_afmoe.py --ckpt-test`, con 2 procesos en CPU: la restauración es exacta.
+- **Costo:** cada evaluación suma otra pasada como la greedy, que tardó 22 s en el turno 7 y 34 s en el 8. Con ~3 evaluaciones por turno, son 1–2 min más por turno.
+- **Siguiente:** el primer turno con el `COMMIT` nuevo. En su log, las líneas `[sampled]` son las que muestran cómo escribe el modelo.
