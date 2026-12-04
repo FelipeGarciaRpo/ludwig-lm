@@ -1898,3 +1898,11 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **El relevo:** 2 subidas (4850 y 4918), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-a2` (el 4918), y el candado se soltó al primer intento.
 - **Conclusión:** el turno entrenó bien; se perdió solo lo que mostraba el log, y el `.jsonl` lo guarda. Es el cuarto de los últimos cinco turnos que se detienen por picos (el 7 a las 3.76 h, el 9 a las 6.85 h y este a las 4.45 h; el 8, casi al final).
 - **Siguiente:** el turno 12, desde el 4918. Pipe pidió subir la parada por picos a 5 (P40).
+
+## 2026-12-04 · La parada por picos sube a 5 (P40)
+
+- **Qué:** Pipe decidió subir la parada por picos del tronco de 3 a 5 lotes saltados en 200 pasos (`spike_stop` 5 en `configs/tronco_v4.json`). Cambia la decisión del 3 de diciembre, que la dejaba en 3.
+- **Por qué:** cuatro de los últimos cinco turnos se cortaron por picos: el 7 a las 3.76 h, el 8 a las 10.73 h, el 9 a las 6.85 h y el 11 a las 4.45 h, contra ~10.8 h de un turno entero. Los picos vienen del dato. La parada no cambia la corrida, porque el turno siguiente reanuda desde su checkpoint; solo cuesta horas de turno.
+- **Lo que no cambia:** los lotes que se saltan siguen siendo los que pasan de la media + 4σ de los últimos 200 pasos, así que la corrida es la misma. Una inestabilidad de verdad junta picos seguidos, y llegaría a 5 en pocos pasos igual que a 3.
+- **Dónde:** solo cambia la receta, en el commit `d12c7f4`. El código de `train.py` es el de la P39. Se comprobó en el PC que `train.py` lee la receta con `spike_stop` 5. El notebook del tronco usa ese commit como `COMMIT` desde el primer turno que se importe después de este cambio. Al reanudar, `changed_args` va a mostrar `spike_stop` [3, 5].
+- **Siguiente:** el primer turno con el `COMMIT` nuevo. Su `.jsonl` dirá si llega al final por tiempo.
