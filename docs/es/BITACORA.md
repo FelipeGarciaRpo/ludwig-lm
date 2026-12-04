@@ -1841,3 +1841,9 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - `scripts/bench_afmoe.py --ckpt-test`, con 2 procesos en CPU: la restauración es exacta.
 - **Costo:** cada evaluación suma otra pasada como la greedy, que tardó 22 s en el turno 7 y 34 s en el 8. Con ~3 evaluaciones por turno, son 1–2 min más por turno.
 - **Siguiente:** el primer turno con el `COMMIT` nuevo. En su log, las líneas `[sampled]` son las que muestran cómo escribe el modelo.
+
+## 2026-12-03 · La parada por picos se queda en 3
+
+- **Qué:** Pipe decidió dejar `spike_stop` en 3 por ahora. Era la pregunta abierta del turno 9. La receta no cambia.
+- **Conclusión:** un turno cortado por picos sigue costando horas de turno, pero no cambia el entrenamiento: el siguiente sigue desde el paso donde se detuvo.
+- **Siguiente:** si las paradas por picos siguen cortando turnos, se vuelve a plantear.
