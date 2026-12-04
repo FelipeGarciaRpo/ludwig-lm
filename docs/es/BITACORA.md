@@ -1872,3 +1872,29 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **El relevo:** 4 subidas (4336, 4482, 4626 y 4708), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 4708), y el candado se soltó al primer intento.
 - **Conclusión:** el `tronco4` sigue sano, y la tanda muestreada muestra un modelo que ya escribe con soltura, aunque todavía sin datos correctos.
 - **Siguiente:** el turno 11, desde el 4708. En las capas MoE 1, 3 y 15 se mira si el experto más cargado en la validación pasa de 2×. En la capa 3 se mira además si el rango del sesgo sigue creciendo.
+
+## 2026-12-04 · tronco4: turno 11, pasos 4708–4918, el log de Kaggle perdió la salida de `train.py`
+
+- **Qué:** el undécimo turno del `tronco4`. Los picos de pérdida lo detuvieron a las 4.45 h. Desde las muestras greedy del paso 4750, el log del notebook ya no mostró ninguna línea de `train.py`, aunque el entrenamiento siguió.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `552f2cc`. Siguió desde el 4708 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 665 s.
+- **Archivos:** `results/tronco/tronco4/turno11_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 210 pasos en 4.45 h, a 3,518 tokens/s, con pico de 13.33 GiB. El paso mediano tomó 74.6 s.
+  - **Picos de pérdida:** se saltaron los de los pasos 4776 (+0.59 sobre la media), 4881 (+0.82) y 4917 (+0.48). Cayeron en 141 pasos, y el tercero detuvo el turno con `stopped_spikes`. Guardó en el 4918, y el relevo lo subió y lo respaldó en `ludwig2-respaldo-a2`.
+  - **Val bpb:** 0.8354 en los pasos 4708 y 4750.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.47×.
+  - **Las capas en observación:**
+    - en la MoE 1, el rango del sesgo fue 0.80 y 0.81, y el experto más cargado en la validación tuvo 1.58× y 1.47×;
+    - en la MoE 3, el rango fue 0.30 y 0.26 (24× y 21× la brecha), con 1.58× y 1.43×;
+    - en la MoE 15, 1.62× y 1.55×.
+  - **Las muestras:**
+    - La greedy tardó 33.6 s por evaluación y la muestreada 35.5 s. El `rep4` fue 0.40 y 0.45 con greedy, y 0.10 y 0.15 muestreando.
+    - La tanda muestreada del paso 4750 escribió "Bogotá, capital de Colombia…". Su palíndromo es un bucle `while` que compara caracteres, todavía con la lógica mal.
+  - **El log:**
+    - Después de las 8 líneas `[sample]` del paso 4750 (a los 4,106 s), el log no mostró ninguna línea más de `train.py`: ni las `[sampled]` de ese paso, ni las `[train]`, ni los picos, ni los `[save]`, ni el `[end]`.
+    - Las del relevo sí salieron (las subidas de los pasos 4850 y 4918, el respaldo, la entrega), y el `.jsonl` tiene todo lo que faltó. El entrenamiento no se enteró.
+    - Lo que se cortó fue la copia de la salida de `train.py`, que es otro proceso, hacia el log del notebook. Es la primera vez en 11 turnos. Si se repite, el relevo puede leer él mismo esa salida e imprimirla línea por línea, por el camino que no falló.
+  - **Condiciones de la G0:** la 1 sale ❌ porque el turno duró menos de 6 h, y porque cuenta el salto de FP16 del turno 10 (paso 4349). Ese contador viaja en el checkpoint, así que desde el turno 10 esa condición siempre lo va a mostrar. En este turno no hubo saltos nuevos.
+  - **El relevo:** 2 subidas (4850 y 4918), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-a2` (el 4918), y el candado se soltó al primer intento.
+- **Conclusión:** el turno entrenó bien; se perdió solo lo que mostraba el log, y el `.jsonl` lo guarda. Es el cuarto de los últimos cinco turnos que se detienen por picos (el 7 a las 3.76 h, el 9 a las 6.85 h y este a las 4.45 h; el 8, casi al final).
+- **Siguiente:** el turno 12, desde el 4918. Pipe pidió subir la parada por picos a 5 (P40).
