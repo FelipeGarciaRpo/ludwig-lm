@@ -485,7 +485,7 @@ Esto sigue siendo una estimación: la cifra que vale es la que mida la T0.2 (`sc
 
 | Señal | Umbral | Acción |
 |---|---|---|
-| Pico de pérdida | > media + 4σ de los últimos 200 pasos | Saltar el lote; si se repite 3 veces, volver al checkpoint anterior y bajar el LR un 20% |
+| Pico de pérdida | > media + 4σ de los últimos 200 pasos | Saltar el lote, sin actualizar los pesos. Si se saltan 3 en 200 pasos, detener y guardar (P7); en el tronco, 5 (P40) |
 | Gradientes no finitos | Más de 10 en 1,000 pasos | Alarma; revisar el escalador |
 | Escalador de pérdida | Por debajo de 1 | Alarma (desborde de FP16) |
 | Carga por experto | Máx/media > 3 durante 500 pasos | Subir el coeficiente de balanceo |
