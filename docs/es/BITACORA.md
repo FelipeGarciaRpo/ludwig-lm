@@ -1847,3 +1847,28 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **Qué:** Pipe decidió dejar `spike_stop` en 3 por ahora. Era la pregunta abierta del turno 9. La receta no cambia.
 - **Conclusión:** un turno cortado por picos sigue costando horas de turno, pero no cambia el entrenamiento: el siguiente sigue desde el paso donde se detuvo.
 - **Siguiente:** si las paradas por picos siguen cortando turnos, se vuelve a plantear.
+
+## 2026-12-04 · tronco4: turno 10, pasos 4194–4708, el primero con la tanda muestreada
+
+- **Qué:** el décimo turno del `tronco4`, el primero con las dos tandas de muestras (P39). Duró el turno entero: terminó por tiempo, no por picos.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `552f2cc`. Siguió desde el 4194 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos y sin argumentos cambiados. Leerlo tardó 663 s.
+- **Archivos:** `results/tronco/tronco4/turno10_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 514 pasos en 10.79 h, a 3,523 tokens/s, con pico de 13.33 GiB. El paso mediano tomó 74.4 s.
+  - **El primer salto de FP16 del `tronco4`:** el paso 4349 se saltó por un desborde, y la escala de pérdida bajó de 524,288 a 262,144. Es lo que hace la escala dinámica cuando prueba una escala más alta.
+  - **Picos de pérdida:** se saltaron los de los pasos 4276 y 4321 (+0.73 y +0.63 sobre la media) y los de los pasos 4526 y 4661 (+0.43 y +0.43). Nunca hubo tres en la ventana.
+  - **Val bpb:** 0.8479 en el paso 4194, 0.8504 en el 4250 y 0.8430 en el 4500. La subida del 4250 vino sobre todo del español (de 1.0372 a 1.0506), que en el 4500 ya estaba en 1.0312.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.50×; 20 de los 510 pasos entrenados pasaron de 2×. El mayor fue 6.40× en el paso 4356, un paso suelto (sus vecinos van de 1.28× a 1.79×) con una CE de 1.64, un lote inusualmente fácil.
+  - **La capa MoE 1, estable:** el sesgo más grande por paso promedió 0.722, por debajo de los turnos anteriores. El rango del sesgo de la capa fue 0.81, 0.86 y 0.77, y su experto más cargado en la validación, 1.57×, 1.66× y 1.54×.
+  - **La capa MoE 3 se parece a la 1 de antes:**
+    - El rango de su sesgo pasó de 0.24 y 0.19 a 0.41 en el paso 4500, 33× la brecha (8–11× hasta el paso 3173).
+    - El puntaje medio más alto de la capa subió de 0.12 a 0.146: el router empieza a preferir un experto.
+    - El sesgo decide el 48% de sus tokens y su experto más cargado tiene 1.52× en la validación.
+  - **La capa MoE 15:** su experto más cargado en la validación tuvo 1.63×, 1.69× y 1.73×.
+  - **Las muestras:**
+    - La tanda greedy tardó 34 s por evaluación y la muestreada 35.5 s.
+    - El `rep4` medio fue 0.586, 0.519 y 0.515 con greedy, y 0.161, 0.254 y 0.191 muestreando, como en GPT-2 y SmolLM2.
+    - Muestreando, el modelo escribe con fluidez y sin bucles, pero inventa. En el paso 4500 continuó "La capital de Colombia es" con la plantilla de los artículos de Wikipedia sobre pueblos de Estados Unidos ("…una ciudad ubicada en el condado de Colca en el estado estadounidense de Texas. En el Censo de 2010 tenía una población de 5.576 habitantes…"). El palíndromo es JavaScript bien formado, sin la lógica.
+  - **El relevo:** 4 subidas (4336, 4482, 4626 y 4708), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 4708), y el candado se soltó al primer intento.
+- **Conclusión:** el `tronco4` sigue sano, y la tanda muestreada muestra un modelo que ya escribe con soltura, aunque todavía sin datos correctos.
+- **Siguiente:** el turno 11, desde el 4708. En las capas MoE 1, 3 y 15 se mira si el experto más cargado en la validación pasa de 2×. En la capa 3 se mira además si el rango del sesgo sigue creciendo.
