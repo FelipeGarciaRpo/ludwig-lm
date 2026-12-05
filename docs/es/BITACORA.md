@@ -1969,3 +1969,18 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - Pipe pide los accesos: Nemotron se aprueba solo y Multi-SFT, a mano.
   - Pipe decide si acepta la condición de Qwen2.5-72B y con qué cuota de español queda el SFT.
   - Con acceso, se mide con el tokenizador cuánto sobrevive al filtro.
+
+## 2026-12-05 · Pendientes urgentes: los shards y los accesos del SFT
+
+- **Qué:** lo que hay que hacer pronto para que no se frene ni el tronco ni el SFT. El tronco va en el paso ~5,500 (~1.44B tokens) y entrena ~268M tokens por día con 2 turnos.
+- **1. Shards, lo más urgente:**
+  - `ludwig2-shards-1` tiene 3.76B tokens y se acaba hacia el **13–14 de diciembre**, en el paso ~11,000. Si no hay más shards, el lector vuelve a empezar los mismos datos.
+  - **La sesión 2 de la T1, antes del ~12 de diciembre.** Corre en CPU, ~11 h, con el mismo `COMMIT` (`75cd3a0`). Entra `ludwig2-shards-1` y sale `ludwig2-shards-2`, que se agrega como entrada a los turnos.
+  - **La sesión 3, antes del ~26 de diciembre.** Cada sesión suma ~3.76B tokens, unos 14 días de tronco.
+- **2. Accesos del SFT** (`results/sft_datos/`):
+  - pedir ya el de Multi-SFT, que se aprueba a mano;
+  - pedir el de Nemotron v2, que se aprueba solo y pide empresa y correo institucional.
+- **3. Decisiones de Pipe para el SFT:**
+  - si acepta la condición de Qwen2.5-72B: "Improved using Qwen" en la ficha del modelo, a cambio de 22,391 pares más en español;
+  - la cuota de español del SFT: 25–30% con la fábrica de datos (§9.3), o menos.
+- **Siguiente:** cada turno del tronco se registra como siempre. Cuando se haga cada punto, va su entrada aquí.
