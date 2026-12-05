@@ -1932,3 +1932,19 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **El relevo:** 4 subidas (5057, 5199, 5339 y 5426), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 5426). La entrega del candado falló después del aplastado, y el notebook lo soltó en su primer reintento.
 - **Conclusión:** la P40 dejó al turno llegar al final. El corte del log ya pasó en dos turnos seguidos, así que se arregla en el relevo.
 - **Siguiente:** que el relevo lea la salida de `train.py` y la imprima él mismo línea por línea (P41), y el turno 13 desde el 5426.
+
+## 2026-12-05 · El relevo imprime él mismo la salida de `train.py` (P41)
+
+- **Qué:** en los turnos 11 y 12, el log del notebook dejó de mostrar las líneas de `train.py` a mitad de una ráfaga de muestras, y ya no mostró ninguna en el resto del turno. Ahora el relevo lanza `train.py` con su salida en un tubo, y un hilo del propio notebook imprime cada línea con `print`, el mismo camino de las líneas `[relevo]`, que nunca se perdieron.
+- **Por qué:** `train.py` es otro proceso, y sus líneas llegaban al log por la copia que hace Jupyter de la salida de los subprocesos; por eso cada una salía dos veces. Esa copia es la que se cortaba. El entrenamiento seguía.
+- **Dónde:** en el PC, en CPU (las pruebas). El código es el commit `99951bf`, y el notebook del tronco lo usa como `COMMIT` desde el primer turno que se importe después de este cambio. `train.py` no cambia, así que el entrenamiento tampoco.
+- **Cómo:**
+  - `echo_lines` lee la salida línea por línea y le pasa cada una a `print`. Si imprimir falla, sigue leyendo igual, para que `train.py` nunca espere con el tubo lleno.
+  - Cuando termina el entrenamiento, el relevo espera hasta 60 s a que salgan las últimas líneas antes de sus propios eventos.
+  - Cada línea va a salir una sola vez en el log, no dos.
+  - El lanzador de las pruebas en Windows imita `torchrun` sin tubo de salida; en ese caso el relevo no crea el hilo.
+- **Pruebas:**
+  - `scripts/test_relay_cpu.py` da PASS con 47 comprobaciones. La nueva: una sesión imprime las 6,000 líneas (~0.6 MB, unas diez veces el búfer de un tubo) de su proceso, en orden y antes de sus eventos de cierre. Las 46 de antes dan lo mismo que la última vez.
+  - `scripts/test_train_cpu.py` da PASS con las mismas 82 comprobaciones y los mismos números que con la P39.
+  - `scripts/bench_afmoe.py --ckpt-test` restaura exacto.
+- **Siguiente:** el primer turno con el `COMMIT` nuevo. Sus líneas `[train]`, `[sample]` y `[sampled]` deben salir una sola vez y hasta el final.
