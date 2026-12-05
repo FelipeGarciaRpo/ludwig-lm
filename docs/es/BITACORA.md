@@ -1906,3 +1906,29 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **Lo que no cambia:** los lotes que se saltan siguen siendo los que pasan de la media + 4σ de los últimos 200 pasos, así que la corrida es la misma. Una inestabilidad de verdad junta picos seguidos, y llegaría a 5 en pocos pasos igual que a 3.
 - **Dónde:** solo cambia la receta, en el commit `d12c7f4`. El código de `train.py` es el de la P39. Se comprobó en el PC que `train.py` lee la receta con `spike_stop` 5. El notebook del tronco usa ese commit como `COMMIT` desde el primer turno que se importe después de este cambio. Al reanudar, `changed_args` va a mostrar `spike_stop` [3, 5].
 - **Siguiente:** el primer turno con el `COMMIT` nuevo. Su `.jsonl` dirá si llega al final por tiempo.
+
+## 2026-12-05 · tronco4: turno 12, pasos 4918–5426, entero gracias a la P40
+
+- **Qué:** el duodécimo turno del `tronco4`, el primero con la parada por picos en 5 (P40). Terminó por tiempo. Otra vez el log del notebook perdió la salida de `train.py`.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `d12c7f4`. Siguió desde el 4918 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. Entre los argumentos cambiados, `spike_stop` [3, 5]. Leerlo tardó 139 s.
+- **Archivos:** `results/tronco/tronco4/turno12_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 508 pasos en 10.94 h, a 3,434 tokens/s, con pico de 13.33 GiB y sin saltos de FP16 nuevos. El paso mediano tomó 76.3 s.
+  - **Picos de pérdida:** se saltaron seis.
+    - El del paso 4918, el primer lote del turno, quedó +1.91 sobre la media: el más grande del `tronco4`.
+    - Después, los de los pasos 5038, 5053 y 5062 (+0.58, +0.37 y +0.44). En el 5053 ya había 3 en la ventana y en el 5062, 4. Con la parada en 3, el turno se habría cortado en el paso 5054, a las ~3 h.
+    - El del paso 5350 (+0.38).
+  - **Val bpb:** 0.8318 en el paso 4918, 0.8319 en el 5000 y 0.8278 en el 5250.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.48×; 9 de los 502 pasos entrenados pasaron de 2× (el mayor, 2.80×).
+  - **Las capas en observación:**
+    - en la MoE 1, el sesgo más grande por paso promedió 0.696, y el rango del sesgo de la capa bajó de 0.78 a 0.73; su experto más cargado en la validación tuvo 1.46×–1.59×;
+    - en la MoE 3, el rango bajó a 0.14–0.25 (11×–20× la brecha, desde 0.41 en el paso 4500), con 1.40× y 1.41×, y ya no sale en el aviso por capa;
+    - en la MoE 15, 1.61×–1.68×.
+  - **Las muestras:** la greedy tardó 33.6 s por evaluación y la muestreada 35.3 s. El `rep4` fue 0.38–0.52 con greedy y 0.07–0.18 muestreando.
+  - **El log:**
+    - Volvió a perder la salida de `train.py`. Esta vez se cortó a la mitad de la tercera línea `[sampled]` del paso 4918, en "…en su punto más ba", unos 4 KB dentro de la ráfaga de muestras.
+    - Ahí no hay ningún carácter raro (sigue "jo, y la luz…"). Lo que falla es la copia de la salida del otro proceso hacia el log, no el texto.
+    - Las líneas del relevo siguieron saliendo, y el `.jsonl` tiene todo.
+  - **El relevo:** 4 subidas (5057, 5199, 5339 y 5426), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 5426). La entrega del candado falló después del aplastado, y el notebook lo soltó en su primer reintento.
+- **Conclusión:** la P40 dejó al turno llegar al final. El corte del log ya pasó en dos turnos seguidos, así que se arregla en el relevo.
+- **Siguiente:** que el relevo lea la salida de `train.py` y la imprima él mismo línea por línea (P41), y el turno 13 desde el 5426.
