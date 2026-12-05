@@ -1948,3 +1948,24 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - `scripts/test_train_cpu.py` da PASS con las mismas 82 comprobaciones y los mismos números que con la P39.
   - `scripts/bench_afmoe.py --ckpt-test` restaura exacto.
 - **Siguiente:** el primer turno con el `COMMIT` nuevo. Sus líneas `[train]`, `[sample]` y `[sampled]` deben salir una sola vez y hasta el final.
+
+## 2026-12-05 · Los datos del SFT general: consulta y respuesta
+
+- **Qué:** el diseño no nombra datos para el SFT general ni para las "instrucciones generales" de las ramas. El SFT de Ludwig 1 (Smol-SmolTalk) no pasa las licencias de §4.8: su núcleo se generó con Llama-3.1-405B, y trae OpenHermes, hecho con GPT-4. Se propusieron 4 candidatos y un reparto, y se pidió opinión en otro chat.
+- **Dónde:** en el PC, con fichas, metadatos y papers públicos. No se leyó ningún dataset con acceso restringido.
+- **Archivos:** `results/sft_datos/`: la consulta, la respuesta y la verificación de sus números.
+- **Resultado:**
+  - **Nemotron v2 sirve para el inglés:** su `chat` tiene 627,720 ejemplos, generados con Qwen3. Pesan 9.5 KB de media, así que falta medir cuánto queda con el filtro. **Para el español, no:** su `multilingual_es` no es chat, sino problemas de código, ciencia y matemática traducidos, con el razonamiento en inglés.
+  - **Multi-SFT** trae 86,426 pares en español, con maestros Apache 2.0, y el acceso se aprueba a mano.
+    - 22,391 de esos pares vienen de textos de Qwen2.5-72B, cuya licencia pide "Built with Qwen" o "Improved using Qwen" en la documentación del modelo (🟡). Sin ellos quedan 64,035.
+  - **SmolTalk2, fuera:** sus partes multilingües traducen prompts generados con Llama-3.1-405B y con Qwen2.5-72B.
+  - **El español escrito por personas** (OASST2 y Aya) son ~1.5M tokens. Un 25% del SFT pide 37–62M por época.
+  - **La identidad** hay que contarla en conversaciones distintas y pasadas, no en puntos: 5–10K conversaciones, vistas 2–4 veces.
+  - **Tamaño:** 1 época de 150–250M tokens con evaluación a la mitad, y una segunda solo si sigue mejorando. Texto del preentrenamiento al 5%.
+  - **Filtro:** inglés y español, los lenguajes de código del tronco, conversaciones de ≤2,048 tokens y respuestas de ≤~512, y de preferencia tareas cuya respuesta sale del prompt.
+- **Pregunta abierta:** el tronco repite OpenAssistant ~11.7 veces: el 0.1% de 22.5B tokens sobre 7,199 árboles. Va contra el "ninguna fuente pasa de ~4 pasadas" de §4.4. No se cambia, porque es el 0.1% de un tronco congelado.
+- **Conclusión:** nada decidido. El inglés alcanza. El español del SFT no alcanza, salvo con Multi-SFT más la fábrica (§9.3).
+- **Siguiente:**
+  - Pipe pide los accesos: Nemotron se aprueba solo y Multi-SFT, a mano.
+  - Pipe decide si acepta la condición de Qwen2.5-72B y con qué cuota de español queda el SFT.
+  - Con acceso, se mide con el tokenizador cuánto sobrevive al filtro.

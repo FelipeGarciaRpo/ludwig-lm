@@ -1,0 +1,58 @@
+1. nvidia/Nemotron-Post-Training-Dataset-v2
+   gated: auto, fields asked: {'Company': 'text', 'Institutional Email': 'text'}, license: cc-by-4.0
+   stem               355,000 examples    0.81 GB    2.3 KB per example
+   chat               627,720 examples    5.97 GB    9.5 KB per example
+   math               239,467 examples    0.51 GB    2.1 KB per example
+   code               175,000 examples    0.98 GB    5.6 KB per example
+   multilingual_ja    975,202 examples   18.01 GB   18.5 KB per example
+   multilingual_de  1,015,314 examples   18.89 GB   18.6 KB per example
+   multilingual_it  1,016,503 examples   18.72 GB   18.4 KB per example
+   multilingual_es    935,704 examples   16.27 GB   17.4 KB per example
+   multilingual_fr  1,001,504 examples   18.23 GB   18.2 KB per example
+
+2. License of each generator
+   deepseek-ai/DeepSeek-R1-0528                   mit                Nemotron v2: math, code, stem and the multilingual splits
+   Qwen/Qwen3-235B-A22B-Instruct-2507             apache-2.0         Nemotron v2: chat
+   Qwen/Qwen3-30B-A3B-Instruct-2507               apache-2.0         Nemotron v2: chat
+   Qwen/Qwen2.5-14B-Instruct                      apache-2.0         Nemotron v2: translation to es, fr, it, ja
+   Qwen/Qwen2.5-32B-Instruct-AWQ                  apache-2.0         Nemotron v2: translation to de
+   mistralai/Mistral-Small-3.1-24B-Instruct-2503  apache-2.0         Multi-SFT: translation, multi-dialogues
+   Qwen/Qwen3-VL-235B-A22B-Instruct               apache-2.0         Multi-SFT: regeneration
+   Qwen/Qwen3.5-122B-A10B                         apache-2.0         Multi-SFT: Multi-PersonaIF
+   Qwen/Qwen2.5-72B-Instruct                      other       qwen   SmolTalk: Smol-Constraints, Smol-Rewrite, Smol-Summarize (SmolLM2 paper)
+   meta-llama/Llama-3.1-405B-Instruct             llama3.1           SmolTalk: Smol-Magpie-Ultra (SmolLM2 paper)
+   Qwen2.5-72B-Instruct, LICENSE: b. If you use the Materials or any outputs or results therefrom to create, train, fine-tune, or improve an AI model that is distributed or made available, you shall prominently display “Built with Qwen” or “Improved using Qwen” in the related product documentation.
+
+3. Rows by language (public dataset viewer)
+   oasst1 trees, en                                     3482
+   oasst1 trees, es                                     3717
+   oasst2 trees, en                                     5126
+   oasst2 trees, es                                     4047
+   oasst2 assistant messages, en                        38529
+   oasst2 assistant messages, es                        18026
+   oasst2 assistant messages, es, written by a model    0
+   aya pairs, es                                        3854
+   aya pairs, es, written from scratch                  819
+
+4. Multi-SFT, Spanish pairs (Table 2 of arXiv 2610.22086v1)
+   all 13 datasets: 86,426; translated from Qwen2.5-72B texts ('multi-smol_rewrite', 'multi-smol_summarize'): 22,391; the rest: 64,035
+   VillanovaAI/multi_smoltalk_summarize_no_think      gated: manual  ['apache-2.0']
+   VillanovaAI/Multi-SciRIFF                          gated: manual  ['odc-by']
+   VillanovaAI/multi-dialogues                        gated: manual  ['odc-by']
+   VillanovaAI/multi-smol_rewrite                     gated: manual  ['apache-2.0']
+   VillanovaAI/Multi-FLAN-CoT                         gated: manual  ['odc-by']
+   VillanovaAI/Multi-FLAN-Flan2021                    gated: manual  ['odc-by']
+   VillanovaAI/Multi-FLAN-NIv2                        gated: manual  ['odc-by']
+   VillanovaAI/Multi-FLAN-P3                          gated: manual  ['odc-by']
+   VillanovaAI/Multi-AdvBench                         gated: manual  ['mit']
+   VillanovaAI/multi-aya_redteaming                   gated: manual  ['apache-2.0']
+   VillanovaAI/Multi-TableGPT                         gated: manual  ['mit']
+   VillanovaAI/Multi-Safety-Dataset                   gated: manual  ['odc-by']
+   VillanovaAI/Multi-Persona-IF                       gated: manual  ['odc-by']
+   VillanovaAI/multi-mentorES                         gated: manual  ['cc-by-4.0']
+   VillanovaAI/Multi-RAG-Multilingual                 gated: manual  []
+   the collection the paper links, without an account: {"error": "HTTP Error 401: Unauthorized"}
+
+5. OpenAssistant in the trunk (results/t1/build_367d680a/report_00020.json): 10,015 documents and 2,682,678 tokens in the first 20 shards, 268 tokens per document
+   oasst1 has 7,199 trees in en and es, one document per tree: 1.39 passes in 20 shards, 11.7 in the 168 of the v1 trunk
+   openmathreasoning: 51,432 solutions fit in 2K of 759,629 read (6.8%); decontamination drops 15,076 of them (29.3%), 13,809 for MATH
