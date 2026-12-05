@@ -506,6 +506,23 @@ def rows(path, tag, kind):
     return [r for r in map(json.loads, open(path)) if r["tag"] == tag and r["type"] == kind] if Path(path).exists() else []
 
 
+def test_echo():
+    print("train.py's output, printed by the relay itself (P41)", flush=True)
+    burst = "for i in range(6000):\n    print(f'line {i:05d} ' + 'x' * 90)\n"     # ~0.6 MB: ten times a pipe's buffer
+    said = []
+
+    def cmd(resume, save_dir):
+        return [sys.executable, "-c", burst]
+
+    r = Session(LocalStore(WORK / "store_echo"), None, "cuenta 6", "t", WORK / "turn-echo", cmd, WORK / "echo.jsonl",
+                lease_s=3600, renew_s=3600, poll_s=0.05, say=said.append).run()
+    lines = [x for x in said if x.startswith("line ")]
+    check(r["train_exit"] == 0 and lines == [f"line {i:05d} " + "x" * 90 for i in range(6000)]
+          and said.index(lines[-1]) < next(i for i, x in enumerate(said) if x.startswith("[relevo] squash")),
+          "the relay reads the training process's output and prints every line itself, in order and before the turn's "
+          "closing events: 6,000 lines (~0.6 MB), and the process never waits on a full pipe")
+
+
 def test_relay():
     print("relay on the tiny model (2 processes on CPU)", flush=True)
     manifest = make_shards()
@@ -608,6 +625,7 @@ def main():
     test_purge()
     test_purge_hf()
     test_purge_run()
+    test_echo()
     test_relay()
     print("\nPASS" if not FAILS else f"\nFAIL ({len(FAILS)}):\n  " + "\n  ".join(FAILS))
     return 0 if not FAILS else 1

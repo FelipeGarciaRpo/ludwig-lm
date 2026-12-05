@@ -387,11 +387,23 @@ def train_command(args: dict, resume: str | None, save_dir: str, nproc: int = 2,
     return cmd
 
 
+def echo_lines(stream, say) -> None:
+    """P41: hands each line train.py writes to ``say`` (``print`` in the notebook), so the notebook's own process
+    prints it. Kaggle's copy of a subprocess's output into the notebook's log stopped twice in the middle of a
+    burst of samples (tronco4's turns 11 and 12), while the notebook's own prints kept coming. It keeps reading
+    whatever ``say`` does, so train.py never waits on a full pipe."""
+    for line in stream:
+        try:
+            say(line.rstrip("\n"))
+        except Exception:  # noqa: BLE001
+            pass
+
+
 # ----------------------------------------------------------------------------- one session
 class Session:
     """One turn of the relay: lock, resume from the newest checkpoint, train, upload while training (purging
     what each upload rotates out), back up, squash, release. ``train_cmd(resume, save_dir)`` gives the command
-    that runs scripts/train.py."""
+    that runs scripts/train.py, whose output this process prints line by line (P41)."""
 
     def __init__(self, store, backup: KaggleBackup | None, label: str, tag: str, work, train_cmd, log_path,
                  lease_s: float = 7200, renew_s: float = 1800, poll_s: float = 60, keep: int = 2, squash: bool = True,
@@ -555,7 +567,12 @@ class Session:
         local = self.work / ("from_kaggle" if where == "kaggle" else "from_hf")
         start_dir = local if start is not None and local in start.parents else None   # a copy this turn may delete
         cmd = self.train_cmd(str(start) if start else None, str(save_dir))
-        proc = subprocess.Popen(cmd, start_new_session=True)
+        proc = subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, encoding="utf-8", errors="replace")
+        echo = None
+        if getattr(proc, "stdout", None) is not None:      # P41: this process prints train.py's lines itself
+            echo = threading.Thread(target=echo_lines, args=(proc.stdout, self.say), daemon=True)
+            echo.start()
         lost = None
         try:
             while True:
@@ -586,6 +603,8 @@ class Session:
             if proc.poll() is None:
                 os.killpg(proc.pid, signal.SIGTERM)
                 proc.wait()
+            if echo is not None:
+                echo.join(timeout=60)                       # train.py's last lines before the turn's own
         code = proc.returncode
         summary = {"session": self.session, "by": self.label, "train_exit": code, "lock_lost": lost,
                    "resumed_from": {"where": where, "step": step}}
