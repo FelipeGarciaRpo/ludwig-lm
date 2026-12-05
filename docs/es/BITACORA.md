@@ -1984,3 +1984,25 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - si acepta la condición de Qwen2.5-72B: "Improved using Qwen" en la ficha del modelo, a cambio de 22,391 pares más en español;
   - la cuota de español del SFT: 25–30% con la fábrica de datos (§9.3), o menos.
 - **Siguiente:** cada turno del tronco se registra como siempre. Cuando se haga cada punto, va su entrada aquí.
+
+## 2026-12-05 · tronco4: turno 13, pasos 5426–5930, el primero con la P41
+
+- **Qué:** el turno 13 del `tronco4`, el primero con el relevo imprimiendo la salida de `train.py` (P41). Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 5426 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 147 s.
+- **Archivos:** `results/tronco/tronco4/turno13_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 504 pasos en 10.93 h, a 3,400 tokens/s, con pico de 13.33 GiB. El paso mediano tomó 77.1 s.
+  - **El log:** en el tramo que pegó Pipe (hasta el paso 5460), cada línea salió una sola vez, y las `[train]` siguieron después de las muestras.
+  - **Picos de pérdida:** se saltaron seis, en los pasos 5436, 5504, 5681, 5792, 5809 y 5904 (entre +0.41 y +0.62 sobre la media). En el 5809 y el 5904 había 3 en la ventana: con la parada en 3, el turno se habría cortado en el paso 5810, ~2.6 h antes del final.
+  - **Un salto de FP16** en el paso 5903. La escala de pérdida bajó a 262,144, y el contador del checkpoint queda en 2.
+  - **Val bpb:** 0.8240 en el paso 5426, 0.8274 en el 5500 y 0.8206 en el 5750. La subida del 5500 vino del español (de 1.0057 a 1.0183), como la del paso 4250; en el 5750 ya estaba en 1.0086.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.49×; 22 de los 498 pasos entrenados pasaron de 2× (el mayor, 3.21×).
+  - **Las capas en observación:**
+    - **MoE 1:** el sesgo más grande por paso promedió 0.657, y el rango del sesgo de la capa bajó de 0.79 a 0.70.
+    - **MoE 3:** rango de 0.18–0.25 y 1.40×–1.43× en la validación.
+    - **MoE 15:** su experto más cargado en la validación llegó a 2.00× en el paso 5750 (1.64× y 1.73× antes), con la ventana de entrenamiento en 1.006× y el sesgo decidiendo el 32% de sus tokens. Sigue siendo especialización, no un balanceo roto. El umbral para estudiarla es ~2.5×.
+    - **MoE 2:** aparece en el aviso del paso 5750 por un rango de 20.4× la brecha; venía en 9×–18×.
+  - **Las muestras:** la greedy tardó 21.5 s por evaluación y la muestreada, 23 s. El `rep4` fue 0.43–0.58 con greedy y 0.075–0.11 muestreando.
+  - **El relevo:** 4 subidas (5564, 5704, 5843 y 5930), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-a2` (el 5930), y el candado se soltó al primer intento.
+- **Conclusión:** turno sano y entero. La P40 evitó otro corte.
+- **Siguiente:** el turno 14, desde el 5930. Los shards alcanzan hasta el ~13 de diciembre, así que la sesión 2 de la T1 tiene que estar antes del ~12.
