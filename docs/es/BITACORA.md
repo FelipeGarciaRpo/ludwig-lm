@@ -2031,3 +2031,38 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - El turno 15, desde el 6417.
   - Hacia el paso 7,630, en el turno 17, el tronco llega a 2B tokens y el lote se duplica: cada paso va a tardar ~2 veces más, con los mismos tokens por turno.
   - La sesión 2 de la T1, antes del ~12 de diciembre.
+
+## 2026-12-06 · tronco4: turno 15, pasos 6417–6883
+
+- **Qué:** el turno 15 del `tronco4`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 6417 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 626 s.
+- **Archivos:** `results/tronco/tronco4/turno15_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 466 pasos en 10.79 h, a 3,194 tokens/s, con pico de 13.33 GiB. El paso mediano tomó 82.1 s.
+  - **El turno con los pasos más lentos del `tronco4`:**
+    - El paso mediano tomó 82.1 s; en los turnos 1–14 fue de 70.1 a 78.3 s.
+    - Dentro del turno, el ritmo fue parejo: el 80% de los pasos tomó entre 81.7 y 82.4 s.
+    - Es el quinto turno seguido en que sube: desde 74.4 s en el turno 10, fue 74.6, 76.3, 77.1, 78.3 y 82.1 s.
+    - Con estos archivos no se puede saber si es la máquina que toca o algo más.
+  - **Picos de pérdida:** se saltaron cinco, en los pasos 6423, 6480, 6522, 6748 y 6865 (+0.48, +0.36, +0.81, +0.35 y +0.43 sobre la media). En el 6522 había 3 en la ventana: con la parada en 3, el turno se habría cortado en el paso 6523, ~8.3 h antes del final.
+  - **Un salto de FP16** en el paso 6420. La escala de pérdida bajó de 262,144 a 131,072, y el contador del checkpoint queda en 3.
+  - **Val bpb:** 0.8120 en el paso 6417, 0.8106 en el 6500 y 0.8086 en el 6750. El español quedó por debajo de 1 en las tres (0.9921, 0.9918 y 0.9898); en el turno 14 había bajado de 1 solo en el paso 6000.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.47×; 8 de los 460 pasos entrenados pasaron de 2× (el mayor, 3.55×).
+  - **Las capas en observación:**
+    - **MoE 1:** el rango del sesgo de la capa quedó en 0.67–0.70.
+    - **MoE 3: su rango vuelve a crecer.**
+      - Fue 0.42, 0.44 y 0.62, o sea 33×, 34× y 50× la brecha, que se mantuvo en ~0.0125. En el turno 14 era 0.24–0.32.
+      - El sesgo decide el 43–48% de sus tokens, y su experto más cargado tiene 1.38×–1.48× en la validación.
+      - La capa MoE 1 hizo lo mismo en los turnos 6–8 (hasta 0.88, 94× la brecha) y se estabilizó sola.
+    - **MoE 15:** 1.64×, 1.97× y 1.75× en la validación, con la ventana de entrenamiento en 1.007×–1.008×.
+  - **Las muestras:**
+    - La greedy tardó 34 s por evaluación y la muestreada, 35.5 s. El `rep4` fue 0.32–0.50 con greedy y 0.06–0.25 muestreando.
+    - En el paso 6417, la greedy escribió el primer Fibonacci correcto del `tronco4` (`if n < 2: return n` y la recursión). En el 6500 y el 6750 volvió a equivocarse.
+    - El planeta más grande ya no fue Júpiter: fue Plutón, Saturno, el Sol (dos veces), Mercurio y "Titan".
+  - **El relevo:** 4 subidas (6546, 6678, 6809 y 6883), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-a2` (el 6883), y el candado se soltó al primer intento.
+- **Conclusión:** turno sano y entero. La P40 evitó un corte de ~8 h.
+- **Siguiente:**
+  - El turno 16, desde el 6883.
+  - Se mira si el paso sigue por encima de los 78 s y si el rango de la MoE 3 sigue creciendo.
+  - Hacia el paso 7,630, en el turno 17, el lote se duplica.
+  - La sesión 2 de la T1, antes del ~12 de diciembre.

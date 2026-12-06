@@ -1,0 +1,153 @@
+{
+ "session": "2dcd8d82254741b4a92a6dc3c8cf6d96",
+ "by": "cuenta 1",
+ "train_exit": 0,
+ "lock_lost": null,
+ "resumed_from": {
+  "where": "kaggle",
+  "step": 6417
+ },
+ "uploaded_step": 6883,
+ "last_local": "step_006883",
+ "events": [
+  {
+   "kind": "lock",
+   "time": 1796554513.2,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "until": 1796561713
+  },
+  {
+   "kind": "resume_from",
+   "time": 1796554516.8,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "where": "kaggle",
+   "step": 6417
+  },
+  {
+   "kind": "in_place",
+   "time": 1796554516.8,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "step": 6417
+  },
+  {
+   "kind": "upload",
+   "time": 1796566219.9,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "step": 6546,
+   "GiB": 11.46,
+   "seconds": 117.3,
+   "kept": [
+    6417,
+    6546
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1796566220.1,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "step": 6341,
+   "path": "checkpoints/tronco4/step_006341",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1796577085.7,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "step": 6678,
+   "GiB": 11.46,
+   "seconds": 120.2,
+   "kept": [
+    6546,
+    6678
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1796577085.9,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "step": 6417,
+   "path": "checkpoints/tronco4/step_006417",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1796588007.3,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "step": 6809,
+   "GiB": 11.46,
+   "seconds": 118.2,
+   "kept": [
+    6678,
+    6809
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1796588007.5,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "step": 6546,
+   "path": "checkpoints/tronco4/step_006546",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1796594145.2,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "step": 6883,
+   "GiB": 11.46,
+   "seconds": 75.7,
+   "kept": [
+    6809,
+    6883
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1796594145.5,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "step": 6678,
+   "path": "checkpoints/tronco4/step_006678",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "backup",
+   "time": 1796594382.6,
+   "by": "cuenta 1",
+   "session": "2dcd8d82",
+   "dataset": "<usuario>/ludwig2-respaldo-a2",
+   "step": 6883,
+   "seconds": 236.9
+  },
+  {
+   "kind": "squash",
+   "time": 1796594383.0,
+   "by": "cuenta 1",
+   "session": "2dcd8d82"
+  },
+  {
+   "kind": "release",
+   "time": 1796594383.6,
+   "by": "cuenta 1",
+   "session": "2dcd8d82"
+  }
+ ]
+}
