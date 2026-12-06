@@ -2006,3 +2006,28 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **El relevo:** 4 subidas (5564, 5704, 5843 y 5930), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-a2` (el 5930), y el candado se soltó al primer intento.
 - **Conclusión:** turno sano y entero. La P40 evitó otro corte.
 - **Siguiente:** el turno 14, desde el 5930. Los shards alcanzan hasta el ~13 de diciembre, así que la sesión 2 de la T1 tiene que estar antes del ~12.
+
+## 2026-12-06 · tronco4: turno 14, pasos 5930–6417
+
+- **Qué:** el turno 14 del `tronco4`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 5930 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. Leerlo tardó 745 s.
+- **Archivos:** `results/tronco/tronco4/turno14_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 487 pasos en 10.76 h, a 3,347 tokens/s, con pico de 13.33 GiB y sin saltos de FP16. El paso mediano tomó 78.3 s.
+  - **Picos de pérdida:** se saltaron cuatro, en los pasos 6092, 6114, 6255 y 6366 (+0.48, +0.57, +0.30 y +1.05 sobre la media). En el 6255 había 3 en la ventana: con la parada en 3, el turno se habría cortado en el paso 6256, ~3.5 h antes del final.
+  - **Val bpb:** 0.8209 en el paso 5930, 0.8163 en el 6000 y 0.8162 en el 6250.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.46×; 11 de los 483 pasos entrenados pasaron de 2× (el mayor, 3.82×).
+  - **Las capas en observación:**
+    - **MoE 1:** el sesgo más grande por paso promedió 0.621, y el rango del sesgo de la capa quedó en 0.69–0.71.
+    - **MoE 3:** rango de 0.24–0.32 (25×–28× la brecha) y 1.40×–1.44× en la validación.
+    - **MoE 15:** 1.64×, 1.82× y 1.67× en la validación, con la ventana de entrenamiento en 1.006×–1.011×.
+  - **Las muestras:**
+    - La greedy tardó 34 s por evaluación y la muestreada, 36 s. El `rep4` fue 0.41–0.46 con greedy y 0.07–0.13 muestreando.
+    - En el paso 5930, las dos tandas contestaron por primera vez que el planeta más grande es Júpiter.
+    - Fibonacci tiene el caso `n == 0` y la recursión; solo le falta `n == 1`.
+  - **El relevo:** 4 subidas (6066, 6204, 6341 y 6417), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 6417), y el candado se soltó al primer intento.
+- **Conclusión:** turno sano y entero. La P40 evitó otro corte.
+- **Siguiente:**
+  - El turno 15, desde el 6417.
+  - Hacia el paso 7,630, en el turno 17, el tronco llega a 2B tokens y el lote se duplica: cada paso va a tardar ~2 veces más, con los mismos tokens por turno.
+  - La sesión 2 de la T1, antes del ~12 de diciembre.
