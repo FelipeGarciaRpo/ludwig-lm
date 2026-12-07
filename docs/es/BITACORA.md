@@ -2066,3 +2066,29 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - Se mira si el paso sigue por encima de los 78 s y si el rango de la MoE 3 sigue creciendo.
   - Hacia el paso 7,630, en el turno 17, el lote se duplica.
   - La sesión 2 de la T1, antes del ~12 de diciembre.
+
+## 2026-12-07 · tronco4: turno 16, pasos 6883–7129, cortado por picos a las 5.38 h
+
+- **Qué:** el turno 16 del `tronco4`. Lo cortó la parada por picos, la primera vez desde la P40.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 6883 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. Leerlo tardó 690 s.
+- **Archivos:** `results/tronco/tronco4/turno16_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 246 pasos en 5.38 h, a 3,392 tokens/s, con pico de 13.33 GiB y sin saltos de FP16. El paso mediano tomó 77.3 s: lo lento del turno 15 (82.1 s) parece haber sido la máquina.
+  - **La parada:** se saltaron cinco picos en 112 pasos, en los pasos 7016, 7026, 7032, 7087 y 7128 (+0.35, +0.30, +0.38, +0.56 y +0.59 sobre la media, entre 4.2σ y 7.7σ). Con el quinto, el turno guardó el 7129 y paró, ~5.4 h antes de su límite.
+  - **La CE de los pasos entrenados subió un poco hacia el final:** 2.375 de media en los pasos 6883–6999, 2.401 y 2.406 en los dos tramos siguientes de 40 pasos y 2.424 en los pasos 7080–7128. La norma del gradiente quedó en 0.12–0.22, salvo en el paso 7106 (0.438, con CE 2.50).
+  - **Val bpb:** 0.8087 en el paso 6883 y 0.8068 en el 7000, la mejor del tronco. El español, 0.9923 y 0.9900.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.49×; 5 de los 241 pasos entrenados pasaron de 2× (el mayor, 2.61×).
+  - **Las capas en observación:**
+    - **MoE 1:** el rango del sesgo de la capa, 0.68 y 0.65.
+    - **MoE 3: su rango sigue creciendo.** Fue 0.79 y 0.83 (61× y 66× la brecha), cerca del máximo que tuvo la MoE 1 (0.88). El sesgo decide el 45–50% de sus tokens, y su experto más cargado tiene 1.50× y 1.43× en la validación.
+    - **MoE 15:** 1.88× y 1.87× en la validación, con la ventana de entrenamiento en 1.01×.
+  - **Las muestras:** la greedy tardó 34 s por evaluación y la muestreada, 35.5 s. El `rep4` fue 0.25 y 0.41 con greedy, y 0.16 y 0.20 muestreando. En el paso 6883, la greedy resolvió el problema del tren con la fórmula y el resultado correctos (120 km / 2 h = 60 km/h).
+  - **El relevo:** 2 subidas (7020 y 7129), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 7129), y el candado se soltó al primer intento.
+- **Conclusión:**
+  - Los cinco lotes se saltaron sin tocar los pesos, y la val bpb del paso 7000 fue la mejor del tronco.
+  - La subida de la CE en los últimos pasos encaja con un tramo de datos más difícil, igual que los picos (P40). Sin una evaluación después del paso 7000 no se puede descartar otra cosa. Lo dirá la evaluación con que empieza el turno 17, en el paso 7129.
+- **Pregunta abierta:** con la parada en 5, se cortó uno de los cinco turnos desde la P40 (12–16), y ninguna parada del `tronco4` vino de una inestabilidad. Si la evaluación del 7129 sale bien, se puede subir la parada, por ejemplo a 10. Decide Pipe.
+- **Siguiente:**
+  - El turno 17, desde el 7129 y con el mismo código. Su primera evaluación debería dar ~0.807 o menos; si pasa de ~0.81, se revisa antes de seguir.
+  - El lote se duplica en el paso 7,630, al final del turno 17 o en el 18.
+  - La sesión 2 de la T1, antes del ~12 de diciembre.
