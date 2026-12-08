@@ -2092,3 +2092,37 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - El turno 17, desde el 7129 y con el mismo código. Su primera evaluación debería dar ~0.807 o menos; si pasa de ~0.81, se revisa antes de seguir.
   - El lote se duplica en el paso 7,630, al final del turno 17 o en el 18.
   - La sesión 2 de la T1, antes del ~12 de diciembre.
+
+## 2026-12-07 · tronco4: turno 17, pasos 7129–7590; lo lento es la máquina
+
+- **Qué:** el turno 17 del `tronco4`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 7129 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 295 s.
+- **Archivos:** `results/tronco/tronco4/turno17_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 461 pasos en 10.88 h, a 3,133 tokens/s, con pico de 13.33 GiB y sin saltos de FP16. El paso mediano tomó 83.7 s, el más lento del `tronco4`. La escala de pérdida volvió a 262,144 en el paso 7434.
+  - **La evaluación al reanudar descarta un problema del modelo:**
+    - La val bpb del paso 7129 fue 0.8059, mejor que la del 7000 (0.8068).
+    - La CE alta del final del turno 16 era del dato: en este turno la CE de los pasos entrenados siguió en 2.42–2.44 de media mientras la val bpb bajaba.
+  - **Val bpb:** 0.8059 en el paso 7129, 0.8060 en el 7250 y 0.8037 en el 7500, la mejor del tronco. El español, 0.9892, 0.9926 y 0.9894.
+  - **Picos de pérdida:** se saltaron cuatro, en los pasos 7145, 7248, 7276 y 7340 (+0.48, +0.41, +0.52 y +0.64 sobre la media). En el 7340 había 4 en la ventana: un pico más en los pasos 7341–7344 habría cortado el turno ~5.9 h antes del final. El `spikes_in_window` 4 de la fila `end` es ese mismo conteo, que solo se actualiza cuando llega otro pico.
+  - **Lo lento es la máquina:**
+    - La evaluación corre siempre sobre las mismas ventanas y sin optimizador, y en los 17 turnos tardó la misma fracción del paso, entre 0.60 y 0.62: 51.6 s contra 83.7 s en este turno, y 42.2 s contra 70.1 s en el 6.
+    - El turno 16, entre el 15 (82.1 s) y este, fue a 77.3 s.
+    - Lo que cambia de un turno a otro es la velocidad de las GPU de la sesión. No son los datos ni el optimizador, y tampoco parece el modelo.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.50×; 17 de los 457 pasos entrenados pasaron de 2× (el mayor, 4.44× en el paso 7401).
+  - **Las capas en observación:**
+    - **MoE 1:** el rango del sesgo de la capa bajó a 0.56–0.61.
+    - **MoE 3:** su rango llegó a 0.86 y 0.88 (65× y 61× la brecha), el máximo que tuvo la MoE 1, y en el paso 7500 bajó a 0.76 (54×). El sesgo decide el 51–54% de sus tokens, y su experto más cargado tiene 1.41×–1.48× en la validación.
+    - **MoE 15:** 1.87×, 1.88× y 1.82× en la validación, con la ventana de entrenamiento en 1.005×–1.009×.
+  - **Las muestras:**
+    - La greedy tardó 34 s por evaluación y la muestreada, 35.5 s. El `rep4` fue 0.42–0.53 con greedy y 0.11–0.16 muestreando.
+    - Júpiter volvió: lo dijeron las dos tandas en el paso 7129 y la muestreada en el 7250. En el 7500 fueron el Sol y Saturno.
+    - En el paso 7250, la greedy resolvió el problema del tren (120 km / 2 h = 60 km/h) y cerró con el token de fin. En el 7500 contestó 240 km/h.
+  - **El relevo:**
+    - 4 subidas (7256, 7386, 7514 y 7590), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-a2` (el 7590).
+    - **La entrega del candado falló después del aplastado** (`Conflict: … moved from 94d473c8`), como en el turno 9. El reintento del notebook queda en su log, que no se guardó. Si no lo soltó, el candado vence solo a las 2 h de su última renovación: a más tardar el 2026-12-08 a las 00:40 UTC.
+- **Conclusión:** turno sano y entero. El corte del turno 16 fue una falsa alarma, y este estuvo a un pico de repetirlo.
+- **Pregunta abierta, la del turno 16:** subir la parada por picos de 5 a 10. Decide Pipe.
+- **Siguiente:**
+  - El turno 18, desde el 7590. El tronco lleva 1,989,672,960 tokens, así que el lote se duplica en el paso 7630, a los 40 pasos de empezar. Desde ahí cada paso tarda ~2 veces más, con los mismos tokens por turno, y los 250 pasos entre evaluaciones son ~11 h.
+  - La sesión 2 de la T1, antes del ~12 de diciembre.
