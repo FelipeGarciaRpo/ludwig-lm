@@ -2126,3 +2126,39 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **Siguiente:**
   - El turno 18, desde el 7590. El tronco lleva 1,989,672,960 tokens, así que el lote se duplica en el paso 7630, a los 40 pasos de empezar. Desde ahí cada paso tarda ~2 veces más, con los mismos tokens por turno, y los 250 pasos entre evaluaciones son ~11 h.
   - La sesión 2 de la T1, antes del ~12 de diciembre.
+
+## 2026-12-08 · tronco4: turno 18, pasos 7590–7881; el lote se duplicó en el paso 7630
+
+- **Qué:** el turno 18 del `tronco4`, el del salto de lote de la receta: a los 2B tokens, cada paso pasa de 262,144 a 524,288 tokens. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 7590 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. Leerlo tardó 238 s.
+- **Archivos:** `results/tronco/tronco4/turno18_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 291 pasos en 10.91 h: 40 de 262,144 tokens y 251 de 524,288. Fueron 142M tokens a 3,658 tokens/s, y el tronco queda en 2.132B. No se saltó ningún paso: ni picos ni desbordes de FP16.
+  - **El salto de lote:** desde el paso 7630, cada paso acumula 16 micro-pasos en vez de 8.
+    - El paso mediano pasó de 72.6 s a 143.1 s, o sea de 3,609 a 3,663 tokens/s en la misma máquina.
+    - La memoria reservada pasó de 13.33 a 13.35 GiB.
+    - El ruido bajó como corresponde a un lote doble: la desviación de la CE por paso pasó de 0.081 a 0.055, la norma media del gradiente de 0.140 a 0.104, y el experto más cargado por paso de 1.47× a 1.36× de media.
+  - **Val bpb: 0.8029 en el paso 7590 y 0.7877 en el 7750.**
+    - Bajó 0.0153 en 160 pasos (73M tokens). Del paso 6000 al 7590 había bajado 0.0134 en 417M tokens.
+    - Bajaron todos los dominios: inglés de 1.1048 a 1.0889, español de 0.9880 a 0.9708, Python de 0.5962 a 0.5831, JavaScript de 0.5047 a 0.4916 y matemática de 0.7542 a 0.7374.
+    - **Lectura:** con el LR constante, duplicar el lote baja a la mitad el ruido del gradiente, y la pérdida baja un escalón, como cuando se baja el LR (Smith et al., 2018, "Don't Decay the Learning Rate, Increase the Batch Size"). Es una bajada de una vez: después el ritmo vuelve a ser lento.
+  - **Picos:** ninguno en los 291 pasos; antes del salto venía ~1 por cada 100 pasos. Después del salto, la CE por paso más alta fue 2.590, con media 2.403.
+  - **El balanceo:** 5 de los 291 pasos pasaron de 2× (el mayor, 3.30×).
+  - **Las capas en observación:**
+    - **MoE 1:** el rango del sesgo de la capa, 0.60 y 0.57.
+    - **MoE 3:** rango de 0.84 y 0.88, 60× la brecha las dos veces. El sesgo decide el 54% de sus tokens, y su experto más cargado tiene 1.57× y 1.40× en la validación.
+    - **MoE 15:** 1.82× y 1.93× en la validación, con la ventana de entrenamiento en 1.006×.
+    - **MoE 2:** aparece en el aviso del paso 7750 por un rango de 20.7× la brecha.
+  - **Las muestras:**
+    - La greedy tardó 34 s por evaluación y la muestreada, 35.5 s. El `rep4` fue 0.45 y 0.51 con greedy, y 0.16 y 0.28 muestreando.
+    - En el paso 7750, la greedy escribió el primer `isPalindrome` correcto del `tronco4`: `return text === text.split('').reverse().join('');`.
+    - La greedy contestó Júpiter en las dos evaluaciones, y en el paso 7590 las dos tandas resolvieron el problema del tren (60 km/h).
+  - **El relevo:**
+    - 4 subidas (7685, 7760, 7836 y 7881), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 7881).
+    - **La entrega del candado volvió a fallar después del aplastado** (`Conflict: … moved from 4d36955b`), por segundo turno seguido.
+    - El reintento del notebook funciona: este turno tomó el candado el 7 de diciembre a las 23:55 UTC, cuando el del turno 17 todavía no había vencido (vencía a las 00:36 UTC o después).
+- **Conclusión:** el salto de lote salió como en la receta: el mismo ritmo en tokens, menos ruido y una bajada de 0.015 en la val bpb en un solo turno.
+- **Pregunta abierta, la del turno 16 (parada por picos):** en el primer turno con el lote doble no hubo picos. Por ahora no hace falta subirla: se deja en 5 y se vuelve a mirar si otro turno se corta. Decide Pipe.
+- **Siguiente:**
+  - El turno 19, desde el 7881. Un turno son ahora ~250–270 pasos, y la próxima evaluación que no es de reanudación es la del paso 8000.
+  - La sesión 2 de la T1, antes del ~12 de diciembre. A `ludwig2-shards-1` le quedan 1.63B tokens: unos 12 turnos, 6 días.
