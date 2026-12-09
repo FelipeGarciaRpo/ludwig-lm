@@ -2162,3 +2162,36 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **Siguiente:**
   - El turno 19, desde el 7881. Un turno son ahora ~250–270 pasos, y la próxima evaluación que no es de reanudación es la del paso 8000.
   - La sesión 2 de la T1, antes del ~12 de diciembre. A `ludwig2-shards-1` le quedan 1.63B tokens: unos 12 turnos, 6 días.
+
+## 2026-12-08 · tronco4: turno 19, pasos 7881–8120, cortado por picos a las 9.71 h
+
+- **Qué:** el turno 19 del `tronco4`, el primero con todos los pasos de 524,288 tokens. Lo cortó la parada por picos, ~1.2 h antes de su límite.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 7881 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 737 s.
+- **Archivos:** `results/tronco/tronco4/turno19_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 239 pasos en 9.71 h, a 3,633 tokens/s, con pico de 13.35 GiB y sin saltos de FP16. El paso mediano tomó 144.3 s. El tronco queda en 2.257B tokens.
+  - **La parada:** se saltaron cinco picos, en los pasos 7967, 7979, 7995, 8019 y 8119 (+0.21, +0.21, +0.22, +0.30 y +0.26 sobre la media, entre 4.1σ y 6.0σ). Con el quinto, el turno guardó el 8120 y paró.
+  - **Con el lote doble, la regla de los picos quedó más estricta de dos maneras:**
+    - La desviación de la CE por paso bajó a ~0.05 (era ~0.08), así que la media + 4σ queda a +0.20 de la media en vez de a +0.32. Tres de los cinco picos pasaron el umbral por poco (4.1σ–4.3σ), con una CE de 2.60 contra una media de 2.39.
+    - Los 200 pasos de la ventana son ahora 105M tokens y ~8 h, casi un turno entero. Antes eran 52M tokens y ~4.3 h.
+    - Desde el salto de lote se saltaron 5 de 490 pasos (turnos 18 y 19): ~1 de cada 100, lo mismo que antes del salto.
+  - **Val bpb:** 0.7840 en el paso 7881 y 0.7799 en el 8000; en el 7590, antes del salto de lote, era 0.8029. Por dominio en el paso 8000: inglés 1.0783, español 0.9591, Python 0.5780, JavaScript 0.4890 y matemática 0.7289.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.36×; 2 de los 234 pasos entrenados pasaron de 2× (el mayor, 2.39×).
+  - **Las capas en observación:**
+    - **MoE 1:** el rango del sesgo de la capa bajó a 0.52 y 0.51.
+    - **MoE 3:** rango de 0.855 y 0.854 (60× y 58× la brecha); lleva tres turnos entre 0.76 y 0.88. El sesgo decide el 56–57% de sus tokens, y su experto más cargado tiene 1.49× y 1.43× en la validación.
+    - **MoE 15:** 1.68× en las dos evaluaciones, con la ventana de entrenamiento en 1.007×.
+    - **MoE 0:** el nivel de su router (lse) fue 3.86 y 3.79; en el paso 4194 era 1.69. El z más alto del router es ahora el de esta capa: 11.76 en el paso 7000, y 15.17 y 14.69 en este turno. Su experto más cargado tiene 1.20× y 1.29× en la validación.
+  - **Las muestras:**
+    - La greedy tardó 34 s por evaluación y la muestreada, 35.5 s. El `rep4` fue 0.48 y 0.46 con greedy, y 0.13 y 0.05 muestreando.
+    - En el paso 7881, la greedy volvió a escribir un `isPalindrome` correcto.
+    - En el paso 8000, las dos tandas contestaron Júpiter, y la muestreada dijo Bogotá y escribió el Fibonacci con sus dos casos base (`n == 0` y `n == 1`) y la recursión.
+  - **El relevo:** 4 subidas (7955, 8030, 8105 y 8120), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-a2` (el 8120), y el candado se soltó al primer intento.
+- **Conclusión:** el modelo sigue sano y mejorando. La parada por picos volvió a cortar un turno sin que hubiera una inestabilidad.
+- **Corrección de la entrada del turno 18:** ahí se propuso dejar la parada en 5 porque ese turno no tuvo picos. Un solo turno no alcanzaba para decirlo: el ritmo de picos por paso es el mismo de antes.
+- **Preguntas abiertas:**
+  - **La parada, que decide Pipe:** subirla de 5 a 10 picos en 200 pasos la deja igual que antes del salto de lote si se mide en tokens (5 por cada 52M). No cambia qué lotes se saltan.
+  - **El umbral, para el chat de diseño:** con el lote doble se saltan lotes que están a solo +0.20 de la media, que antes se entrenaban. Son ~1% de los pasos.
+- **Siguiente:**
+  - El turno 20, desde el 8120.
+  - La sesión 2 de la T1, antes del ~12 de diciembre. A `ludwig2-shards-1` le quedan 1.50B tokens: unos 11 turnos.
