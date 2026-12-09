@@ -2195,3 +2195,34 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **Siguiente:**
   - El turno 20, desde el 8120.
   - La sesión 2 de la T1, antes del ~12 de diciembre. A `ludwig2-shards-1` le quedan 1.50B tokens: unos 11 turnos.
+
+## 2026-12-09 · tronco4: turno 20, pasos 8120–8378
+
+- **Qué:** el turno 20 del `tronco4`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 8120 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. Leerlo tardó 628 s.
+- **Archivos:** `results/tronco/tronco4/turno20_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 258 pasos en 10.79 h, a 3,526 tokens/s, con pico de 13.35 GiB y sin saltos de FP16. El paso mediano tomó 148.7 s. El tronco queda en 2.392B tokens.
+  - **Picos de pérdida:** se saltaron tres, en los pasos 8129, 8268 y 8335 (+0.38, +0.29 y +0.42 sobre la media). Nunca hubo más de 2 en la ventana.
+  - **La norma del gradiente** promedió 0.104. En el paso 8237 llegó a 0.689, con una CE normal (2.486); es la más alta desde el salto de lote, y quedó por debajo del recorte (1.0).
+  - **Val bpb:** 0.7770 en el paso 8120 y 0.7752 en el 8250. Por dominio en el 8250: inglés 1.0722, español 0.9535, Python 0.5751, JavaScript 0.4822 y matemática 0.7278.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.34×; 2 de los 255 pasos entrenados pasaron de 2× (el mayor, 2.45×).
+  - **Las capas en observación:**
+    - **MoE 0: el nivel de su router sigue subiendo.** Su lse fue 4.05 y 4.14, y su z (la media de lse²) 16.77 y 17.43; en el paso 7000 eran 3.38 y 11.76. Su experto más cargado tiene 1.28× y 1.39× en la validación, y el sesgo decide el 84% de sus tokens, como en todo el `tronco4` (entre 77% y 93%). El riesgo que vigila el diseño es el contrario, un nivel bajo (P30), y para un nivel que sube no hay umbral.
+    - **MoE 1:** el rango del sesgo de la capa bajó a 0.51 y 0.43.
+    - **MoE 3:** rango de 0.83 y 0.81 (57× y 55× la brecha), bajando despacio. Su experto más cargado tiene 1.40× y 1.51× en la validación.
+    - **MoE 15:** 1.57× y 1.86× en la validación, con la ventana de entrenamiento en 1.007×.
+    - **MoE 2:** aparece en el aviso del paso 8120 por un rango de 23.8× la brecha.
+  - **Las muestras:**
+    - La greedy tardó 34 s por evaluación y la muestreada, 35.4 s. El `rep4` fue 0.47 y 0.56 con greedy, y 0.015 y 0.17 muestreando.
+    - En el paso 8120, las dos tandas resolvieron el problema del tren ("120 km / 2 hours = 60 km/h.") y cerraron con el token de fin. El planeta y la capital salieron mal en las dos evaluaciones.
+    - En el paso 8250, la muestreada escribió el Fibonacci con sus dos casos base y la recursión.
+  - **El relevo:**
+    - 4 subidas (8192, 8264, 8337 y 8378), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 8378).
+    - **La entrega del candado volvió a fallar después del aplastado** (`Conflict: … moved from b66eecfb`). Ya son 3 de los últimos 4 turnos (17, 18 y 20); el reintento del notebook se encarga.
+- **Conclusión:** turno sano y entero.
+- **Siguiente:**
+  - El turno 21, desde el 8378.
+  - Siguen abiertas la parada por picos (de 5 a 10, decide Pipe) y el umbral de los picos (chat de diseño).
+  - Se mira si el nivel del router de la MoE 0 sigue subiendo.
+  - La sesión 2 de la T1, antes del ~12 de diciembre. A `ludwig2-shards-1` le quedan 1.37B tokens: unos 10 turnos.
