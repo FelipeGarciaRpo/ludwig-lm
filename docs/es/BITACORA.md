@@ -2226,3 +2226,36 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - Siguen abiertas la parada por picos (de 5 a 10, decide Pipe) y el umbral de los picos (chat de diseño).
   - Se mira si el nivel del router de la MoE 0 sigue subiendo.
   - La sesión 2 de la T1, antes del ~12 de diciembre. A `ludwig2-shards-1` le quedan 1.37B tokens: unos 10 turnos.
+
+## 2026-12-10 · tronco4: turno 21, pasos 8378–8655
+
+- **Qué:** el turno 21 del `tronco4`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 8378 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 311 s.
+- **Archivos:** `results/tronco/tronco4/turno21_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 277 pasos en 10.86 h, a 3,756 tokens/s, con pico de 13.35 GiB y sin saltos de FP16. El tronco queda en 2.538B tokens.
+  - **La máquina fue la más rápida desde el salto de lote:** el paso mediano tomó 139.6 s (143.1, 144.3 y 148.7 s en los turnos 18 a 20). Por eso es también el turno con más pasos desde entonces.
+  - **Picos de pérdida:** ninguno, como en el turno 18.
+  - **La norma del gradiente** promedió 0.104, con un máximo de 0.239 en el paso 8510.
+  - **Val bpb:** 0.7725 en el paso 8378 (la evaluación al reanudar) y 0.7707 en el 8500. Por dominio en el 8500: inglés 1.0671, español 0.9502, Python 0.5695, JavaScript 0.4795 y matemática 0.7218. Los cinco bajaron frente al 8250.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.37×; 3 de los 277 pasos pasaron de 2× (el mayor, 2.19×).
+  - **Las capas en observación:** el aviso de las dos evaluaciones nombró a las MoE 0, 1 y 3.
+    - **MoE 0: el nivel de su router sigue subiendo,** unos 0.15 de lse cada 250 pasos desde el paso 7000. Su lse fue 4.12 y 4.29, y su z 17.31 y 18.68; en el paso 7000 eran 3.38 y 11.76. Su experto más cargado tiene 1.23× y 1.26× en la validación, y el sesgo decide el 82% y el 84% de sus tokens.
+    - **MoE 1:** el rango del sesgo de la capa volvió a 0.54 y 0.51 (fue 0.43 en el paso 8250). Es 26.3× y 25.5× la brecha; en el paso 6883 era 40.6×.
+    - **MoE 3:** rango de 0.82 y 0.78 (53.5× y 50.1× la brecha), bajando despacio. Su experto más cargado tiene 1.47× y 1.49× en la validación.
+    - **MoE 15:** 1.83× y 1.81× en la validación, con la ventana de entrenamiento en 1.006×.
+  - **Las muestras:**
+    - La greedy tardó 21.5 s por evaluación y la muestreada, 23.2 s (34 y 35.4 s en el turno 20). El `rep4` fue 0.40 y 0.50 con greedy, y 0.17 y 0.09 muestreando. Ninguna muestra cerró con el token de fin.
+    - **La capital:** en el paso 8500, las dos tandas dijeron Bogotá. En el 8378, la greedy también empezó por Bogotá, pero la puso en Antioquia.
+    - **El planeta:** Júpiter en la greedy del 8378 y en la muestreada del 8500; las otras dos dijeron la Tierra y Mercurio.
+    - **El tren:** solo la muestreada del 8378 llegó a los 60 km/h.
+    - **El Fibonacci:** en el 8500, la greedy escribió la recursión, pero con un caso base equivocado (`if n < 0`).
+  - **El relevo:**
+    - 4 subidas (8455, 8532, 8610 y 8655), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-a2` (el 8655).
+    - **La entrega del candado volvió a fallar después del aplastado** (`Conflict: … moved from 234a6acc`). Ya son 4 de los últimos 5 turnos (17, 18, 20 y 21). El `.relevo.json` no dice si el reintento del notebook lo soltó; si no, el candado venció solo, 2 h después de su última renovación.
+- **Conclusión:** turno sano y entero, sin picos y con la máquina más rápida desde el salto de lote.
+- **Siguiente:**
+  - El turno 22, desde el 8655 del respaldo `ludwig2-respaldo-a2`.
+  - Siguen abiertas la parada por picos (de 5 a 10, decide Pipe) y el umbral de los picos (chat de diseño).
+  - Se mira si el nivel del router de la MoE 0 sigue subiendo.
+  - **La sesión 2 de la T1 ya es urgente.** A `ludwig2-shards-1` le quedan 1.22B tokens, unos 8 o 9 turnos: a dos turnos por día, se acaban el ~14 de diciembre. Si se acaban, el lector vuelve a empezar los mismos datos.
