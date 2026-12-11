@@ -2259,3 +2259,39 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - Siguen abiertas la parada por picos (de 5 a 10, decide Pipe) y el umbral de los picos (chat de diseño).
   - Se mira si el nivel del router de la MoE 0 sigue subiendo.
   - **La sesión 2 de la T1 ya es urgente.** A `ludwig2-shards-1` le quedan 1.22B tokens, unos 8 o 9 turnos: a dos turnos por día, se acaban el ~14 de diciembre. Si se acaban, el lector vuelve a empezar los mismos datos.
+
+## 2026-12-11 · tronco4: turno 22, pasos 8655–8849, cortado por picos a las 7.76 h
+
+- **Qué:** el turno 22 del `tronco4`. Lo cortó la parada por picos, ~3.1 h antes de su límite.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 8655 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. Leerlo tardó 681 s.
+- **Archivos:** `results/tronco/tronco4/turno22_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 194 pasos en 7.76 h, a 3,688 tokens/s, con pico de 13.35 GiB y sin saltos de FP16. El paso mediano tomó 141.3 s. El tronco queda en 2.639B tokens.
+  - **La parada:** se saltaron cinco picos en 103 pasos, en los pasos 8746, 8749, 8795, 8835 y 8848. Quedaron a +0.36, +0.29, +0.26, +0.29 y +0.31 de la media, entre 4.7σ y 6.5σ; esta vez ninguno pasó el umbral por poco. Con el quinto, el turno guardó el 8849 y paró. Se perdieron ~79 pasos.
+  - **El ritmo de picos no cambió:** desde el salto de lote se saltaron 13 de 1,219 pasos (turnos 18 a 22), ~1 de cada 100. La parada ya cortó tres turnos (16, 19 y 22), todos con el modelo sano.
+  - **La norma del gradiente** promedió 0.104, con un máximo de 0.196 en el paso 8757.
+  - **Val bpb:** 0.7700 en el paso 8655 (la evaluación al reanudar) y 0.7698 en el 8750. Por dominio en el 8750: inglés 1.0634, español 0.9552, Python 0.5666, JavaScript 0.4775 y matemática 0.7206.
+    - **El español subió dos evaluaciones seguidas:** 0.9502 en el 8500, 0.9519 en el 8655 y 0.9552 en el 8750. Los otros cuatro dominios bajaron en el mismo tramo. Con tres puntos no alcanza para decir que es una tendencia; se mira en el turno 23.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.38×; 5 de los 189 pasos entrenados pasaron de 2× (el mayor, 2.26×).
+  - **Las capas en observación:** el aviso de las dos evaluaciones nombró a las MoE 0, 1 y 3.
+    - **MoE 0:** su lse fue 4.28 y 4.35, y su z 18.70 y 19.22; sigue subiendo. Su experto más cargado tiene 1.22× y 1.19× en la validación, y el sesgo decide el 83% y el 84% de sus tokens.
+    - **MoE 1:** rango de 0.52 en las dos evaluaciones (25.5× y 23.8× la brecha).
+    - **MoE 3:** rango de 0.81 y 0.78 (53.9× y 49.0× la brecha). Su experto más cargado tiene 1.54× y 1.41× en la validación.
+    - **MoE 15:** 1.90× y 1.75× en la validación, con la ventana de entrenamiento en 1.007×.
+  - **Las muestras:**
+    - La greedy tardó 21.6 s por evaluación y la muestreada, 23.3 s. El `rep4` fue 0.47 y 0.36 con greedy, y 0.17 y 0.12 muestreando.
+    - **En el paso 8655:**
+      - Las dos tandas dijeron Bogotá y Júpiter, y la muestreada cerró la del planeta con el token de fin.
+      - El Fibonacci de la muestreada funciona, aunque empieza en 1; al de la greedy le falta el caso base del 1.
+      - La muestreada le puso a un `isPalindrome` un comentario en chino, `// 测试代码` ("código de prueba"), justo antes de una función `test()`. En el tokenizador, 测试 y 代码 son un token cada uno.
+    - **En el paso 8750:** la greedy dijo Júpiter y cerró con el token de fin; la muestreada dijo Neptuno. La capital solo salió en la muestreada (Bogotá).
+  - **El relevo:** 3 subidas (8731, 8807 y 8849), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 8849), y el candado se soltó al primer intento.
+- **Conclusión:** el modelo sigue sano. La parada por picos volvió a cortar un turno sin que hubiera una inestabilidad.
+- **Corrección de las entradas del 2026-12-05 (pendientes urgentes) y del turno 21:** decían que, si se acaban los shards, el lector vuelve a empezar los mismos datos. Es falso.
+  - `train.py` para el turno en orden: guarda con el motivo `out_of_data`, registra la alarma `out_of_data` y avisa que hay que adjuntar los shards siguientes. El relevo sube y respalda ese checkpoint.
+  - No se repite nada, pero el tronco queda parado hasta que se adjunte `ludwig2-shards-2`.
+- **Preguntas abiertas:** siguen las del turno 19. La parada por picos, de 5 a 10, la decide Pipe; con 10, este turno habría seguido. El umbral de los picos es para el chat de diseño.
+- **Siguiente:**
+  - El turno 23, que ya corre desde el 8849 del respaldo `ludwig2-respaldo-b`.
+  - La sesión 2 de la T1, que Pipe lanza hoy. A `ludwig2-shards-1` le quedan 1.12B tokens, unos 8 turnos enteros.
+  - Se mira si el español sigue subiendo en la validación.
