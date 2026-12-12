@@ -2295,3 +2295,37 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - El turno 23, que ya corre desde el 8849 del respaldo `ludwig2-respaldo-b`.
   - La sesión 2 de la T1, que Pipe lanza hoy. A `ludwig2-shards-1` le quedan 1.12B tokens, unos 8 turnos enteros.
   - Se mira si el español sigue subiendo en la validación.
+
+## 2026-12-12 · tronco4: turno 23, pasos 8849–9116
+
+- **Qué:** el turno 23 del `tronco4`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 8849 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 196 s. Corrió al mismo tiempo que la sesión 2 de la T1, que es de CPU.
+- **Archivos:** `results/tronco/tronco4/turno23_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 267 pasos en 10.92 h, a 3,604 tokens/s, con pico de 13.35 GiB y sin saltos de FP16. El paso mediano tomó 145.4 s. El tronco queda en 2.779B tokens.
+  - **Picos de pérdida:** uno, en el paso 8887 (+0.40 sobre la media, 7.0σ).
+  - **La norma del gradiente** promedió 0.104, con un máximo de 0.263 en el paso 8888, el siguiente al pico.
+  - **Val bpb:** 0.7682 en el paso 8849 (la evaluación al reanudar) y 0.7657 en el 9000. Por dominio en el 9000: inglés 1.0610, español 0.9449, Python 0.5641, JavaScript 0.4748 y matemática 0.7184.
+    - **El español volvió a bajar:** 0.9552 en el 8750, 0.9501 en el 8849 y 0.9449 en el 9000. La subida del turno 22 fue pasajera.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.36×; 4 de los 266 pasos entrenados pasaron de 2×.
+    - El mayor fue 3.15×, en el paso 9070, un paso aislado: sus vecinos quedaron entre 1.26× y 1.57×.
+    - En el `tronco4` ya hubo pasos sueltos así, como 6.40× en el turno 10 y 4.44× en el 17. La parada por balanceo pide más de 3× en el 80% de 50 pasos.
+  - **Las capas en observación:** el aviso de las dos evaluaciones nombró a las MoE 0, 1 y 3.
+    - **MoE 0:** su lse fue 4.33 y 4.41, y su z 19.07 y 19.83; sigue subiendo. Su experto más cargado tiene 1.26× y 1.28× en la validación, y el sesgo decide el 84% de sus tokens.
+    - **MoE 1:** rango de 0.47 y 0.51 (22.7× y 24.0× la brecha).
+    - **MoE 3:** rango de 0.83 y 0.81 (53.5× y 51.6× la brecha). Su experto más cargado tiene 1.38× y 1.53× en la validación.
+    - **MoE 15:** 1.77× y 1.85× en la validación, con la ventana de entrenamiento en 1.008×.
+  - **Las muestras:**
+    - La greedy tardó 34.1 s por evaluación y la muestreada, 35.7 s. El `rep4` fue 0.53 y 0.42 con greedy, y 0.13 y 0.10 muestreando.
+    - **La capital:** en el paso 8849, las dos tandas dijeron Bogotá. En el 9000, la greedy empezó por Bogotá y después dijo que la capital era Medellín.
+    - **El planeta** salió mal en las cuatro muestras: el Sol, un número, Mercurio y Plutón.
+    - Los Fibonacci de la muestreada funcionan en las dos evaluaciones (`n < 2` y `n <= 1`, empezando en 1). A los de la greedy les falta el caso base del 1.
+  - **El relevo:**
+    - 4 subidas (8923, 8998, 9072 y 9116), cada una seguida de la purga del checkpoint que rotaba. El candado se soltó al primer intento.
+    - El respaldo fue a `ludwig2-respaldo-a2` (el 9116) y tardó 646 s, más del triple que en los turnos 21 y 22 (155 y 204 s).
+- **Conclusión:** turno sano y entero.
+- **Siguiente:**
+  - El turno 24, desde el 9116 del respaldo `ludwig2-respaldo-a2`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Al arrancar tiene que tomar el manifiesto de 49 shards y dar el primer lote idéntico.
+  - La sesión 2 de la T1 ya terminó; su entrada va cuando lleguen sus archivos.
+  - A `ludwig2-shards-1` le quedan 0.98B tokens, unos 7 turnos; contando `ludwig2-shards-2`, 3.80B, unos 27.
+  - Sigue abierta la parada por picos (de 5 a 10, decide Pipe).
