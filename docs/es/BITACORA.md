@@ -2359,3 +2359,39 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
 - **Siguiente:**
   - La sesión 3 de la T1, con el mismo `COMMIT` y `ludwig2-shards-2` como entrada. Su salida va a un dataset nuevo, `ludwig2-shards-3`.
   - El turno 24 ya arrancó con este manifiesto (`shards: 49 en …ludwig2-shards-2/t1/manifest.json`). Su entrada va cuando lleguen sus archivos.
+
+## 2026-12-12 · tronco4: turno 24, pasos 9116–9384, el primero con 49 shards
+
+- **Qué:** el turno 24 del `tronco4`, el primero con `ludwig2-shards-2`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 9116 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. Leerlo tardó 681 s (196 s en el turno 23).
+- **Archivos:** `results/tronco/tronco4/turno24_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Los datos:** el turno tomó el manifiesto de 49 shards (build `386755d60af32507`, 6,576,668,672 tokens) y empezó en el token 2,779,250,688, donde terminó el turno 23. Que el primer lote saliera idéntico era lo esperado: ese lote está en el shard 20, y los primeros 28 shards son los mismos en los dos manifiestos.
+- **Resultado:**
+  - 268 pasos en 10.77 h, a 3,663 tokens/s, con pico de 13.35 GiB y sin saltos de FP16. El paso mediano tomó 144.4 s. El tronco queda en 2.920B tokens.
+  - **Picos de pérdida:** cuatro, en los pasos 9171 (+0.28 sobre la media, 5.4σ), 9190 (+0.50, 9.4σ), 9216 (+0.26, 4.9σ) y 9377 (+0.22, 4.0σ).
+    - Los tres primeros cayeron en 45 pasos. La parada pide 5 en 200 pasos, y llegaron a 3.
+  - **La norma del gradiente** promedió 0.105. Su máximo fue 0.784 en el paso 9357, sin pico de pérdida (CE 2.363); el paso anterior tuvo 0.352 y el siguiente, 0.097. Es el máximo más alto desde el turno 15 (1.021).
+  - **Val bpb:** 0.7640 en el paso 9116 (la evaluación al reanudar) y 0.7630 en el 9250. Por dominio en el 9250: inglés 1.0590, español 0.9400, Python 0.5624, JavaScript 0.4740 y matemática 0.7148. Los cinco bajaron desde el 9000.
+    - **El español sigue bajando:** 0.9449 en el 9000, 0.9421 en el 9116 y 0.9400 en el 9250.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.34×; ninguno de los 264 pasos entrenados pasó de 2× (el máximo fue 1.99×).
+  - **Las capas en observación:** el aviso del 9116 nombró a las MoE 0, 1 y 3, y el del 9250, a las MoE 0, 2 y 3.
+    - **MoE 0:** su lse fue 4.41 y 4.63, y su z 19.77 y 21.81; sigue subiendo. Su experto más cargado tiene 1.31× y 1.20× en la validación, y el sesgo decide el 81% y el 82% de sus tokens.
+    - **MoE 1:** rango de 0.44 y 0.41 (20.9× y 19.9× la brecha). Bajó, y en el 9250 salió del aviso.
+    - **MoE 2:** volvió al aviso en el 9250, como en los pasos 5750, 7750 y 8120. Su rango fue 0.34 y 0.45 (16.4× y 20.8× la brecha), su experto más cargado tiene 1.46× y 1.59× en la validación, y el sesgo decide el 57% y el 63% de sus tokens.
+    - **MoE 3:** rango de 0.80 y 0.82 (48.8× y 50.1× la brecha). Su experto más cargado tiene 1.43× y 1.51× en la validación.
+    - **MoE 15:** 1.91× en las dos validaciones (1.77× y 1.85× en el turno 23), con la ventana de entrenamiento en 1.005× en el 9250.
+  - **Las muestras:**
+    - La greedy tardó 21.4 y 21.8 s por evaluación, y la muestreada, 23.0 y 23.8 s (34.1 y 35.7 s en el turno 23). El `rep4` fue 0.22 y 0.39 con greedy, y 0.10 y 0.10 muestreando.
+    - **La capital:** en el 9116, la greedy dijo Medellín y después Bogotá, y la muestreada, Bogotá. En el 9250 dijeron Medellín (greedy) y Manizales (muestreada).
+    - **El planeta:** Júpiter en tres de las cuatro muestras, con datos inventados; la muestreada del 9250 dijo Venus. En el turno 23 había salido mal en las cuatro.
+    - **Fibonacci:** solo funciona la greedy del 9250, con los casos base 0 y 1. A las otras tres les falta el caso base del 1, y la muestreada del 9116 suma `fibonacci(n - 1)` dos veces.
+  - **El relevo:**
+    - 4 subidas (9191, 9267, 9343 y 9384), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-b` (el 9384) y tardó 182 s, de vuelta a lo normal (646 s en el turno 23).
+    - **La entrega del candado volvió a fallar después del aplastado** (`Conflict: … moved from ccb7e385`). Ya son 5 de los últimos 8 turnos (17, 18, 20, 21 y 24). Si el reintento del notebook no lo soltó, el candado vence solo 2 h después de su última renovación: a más tardar el 2026-12-12 a las 18:28 UTC.
+- **Conclusión:** turno sano y entero, el primero con los shards de la sesión 2 de la T1.
+- **Siguiente:**
+  - El turno 25, desde el 9384 del respaldo `ludwig2-respaldo-b`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas.
+  - A `ludwig2-shards-1` le quedan 0.84B tokens, unos 6 turnos; contando `ludwig2-shards-2`, 3.66B, unos 26.
+  - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
+  - Sigue abierta la parada por picos (de 5 a 10, decide Pipe). Este turno llegó a 3 de 5.
