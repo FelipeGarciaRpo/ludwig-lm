@@ -2329,3 +2329,33 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - La sesión 2 de la T1 ya terminó; su entrada va cuando lleguen sus archivos.
   - A `ludwig2-shards-1` le quedan 0.98B tokens, unos 7 turnos; contando `ludwig2-shards-2`, 3.80B, unos 27.
   - Sigue abierta la parada por picos (de 5 a 10, decide Pipe).
+
+## 2026-12-12 · T1, sesión 2: 21 shards más, 49 en total
+
+- **Qué:** la sesión 2 de la T1 (`FASE = "construir"`), con el mismo `COMMIT` (`75cd3a0`) y `ludwig2-shards-1` como entrada. Su salida es el dataset `ludwig2-shards-2`.
+- **Dónde:** Kaggle CPU (4 núcleos, 31 GB), con pyarrow 23.0.1. Duró 10.45 h y paró por el tope de horas (10.7 h), no por `SHARDS = 56`. Corrió al mismo tiempo que el turno 23 del tronco.
+- **Archivos:**
+  - `results/t1/sesion2_salida_kaggle.txt`: el log entero (216 líneas), del visor de Kaggle. Se enmascaró el usuario de Kaggle en la ruta de la línea 18.
+  - `results/t1/build_386755d6/sesion2/`: `manifest.json`, `report_00049.json` y `muestras.txt`, en su propia carpeta para no pisar los de la sesión 1, que se llaman igual.
+    - Llegaron copiados a mano, con CRLF y sin salto final, y se restauraron como los escribe el constructor. Cada JSON coincide byte a byte con lo que el constructor escribe para su contenido. Las muestras no se pueden comprobar así.
+- **Resultado:**
+  - **Siguió donde iba la sesión 1,** sin rehacer `prepare` ni la validación. El manifiesto es el de la sesión 1 con 21 shards más: los primeros 28 (nombre, tokens, sha256 y documentos) y los demás campos (build, receta, tokenizador, fuentes, validación y descontaminación) son idénticos.
+  - 21 shards (00028–00048): 49 en total, 6,576,668,672 tokens (6.58B), y 6.8 GB de salida.
+  - Las 29 fuentes quedaron en su peso, a 0.001 puntos o menos; la que más se aleja es DCLM. El reporte cuenta los 49 shards, no solo los de esta sesión.
+  - **Más lenta que la sesión 1:** 29.79 min por shard, contra 22.25.
+    - El primer shard tardó 65.0 min. Al seguir, cada una de las 29 fuentes vuelve a abrir el archivo por el que iba y avanza hasta su cursor. En los primeros 40 min el log muestra la bajada a 2.9–4.4 MB/s con la CPU en 13–17%: 8.0 GB bajados antes de que la CPU subiera.
+    - Los otros 20 tardaron 26.5–33.1 min (mediana 27.8; 67–84K tokens/s), con la bajada en 1.1–2.2 MB/s y la CPU en 23–33%. La media de la sesión 1 (22.25 min) incluía además `prepare` y la validación.
+    - El log no alcanza para saber si la diferencia fue la red o la CPU de esta máquina.
+  - **TransWeb:** a las 7.8 h, dos timeouts seguidos al bajar `es_chunk26.jsonl` de `britllm/TransWeb-Edu-Spanish`. Los resolvió el reintento de `huggingface_hub` (a 1 s y a 2 s), y el shard 00043 tardó lo normal (27.9 min).
+  - **Comparado con la sesión 1:**
+    - OpenMathReasoning sigue descartando unas 20 trazas largas por cada una que entra: 714,555 contra 35,937 en esta sesión. Ya está anotado como pregunta abierta.
+    - Sus documentos excluidos por estar en la validación pasan de 0 a 666. Es lo esperable: la validación son los primeros documentos del último archivo de cada fuente, el lector recorre los archivos en un orden barajado, y en esta sesión llegó a ese archivo.
+  - **Las muestras:** 87, 3 por fuente, todas del shard 48, el más nuevo.
+    - Las de StackExchange son de `dba.stackexchange.com`.
+    - Las 3 de OpenMathReasoning traen `<think>`, y las 3 de OASST, `<|im_end|>`. La de Python que lleva FIM trae sus marcas.
+    - Los encabezados (etiqueta MeCo, FIM, chat y URL) salen como en la sesión 1.
+- **Conclusión:** la sesión sirve. El tronco tiene 49 de los 168 shards que necesita.
+- **La cuenta de sesiones:** faltan 119 shards; a 21–28 por sesión, son 5 o 6 sesiones más.
+- **Siguiente:**
+  - La sesión 3 de la T1, con el mismo `COMMIT` y `ludwig2-shards-2` como entrada. Su salida va a un dataset nuevo, `ludwig2-shards-3`.
+  - El turno 24 ya arrancó con este manifiesto (`shards: 49 en …ludwig2-shards-2/t1/manifest.json`). Su entrada va cuando lleguen sus archivos.
