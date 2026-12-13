@@ -2395,3 +2395,39 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - A `ludwig2-shards-1` le quedan 0.84B tokens, unos 6 turnos; contando `ludwig2-shards-2`, 3.66B, unos 26.
   - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
   - Sigue abierta la parada por picos (de 5 a 10, decide Pipe). Este turno llegó a 3 de 5.
+
+## 2026-12-12 · tronco4: turno 25, pasos 9384–9651
+
+- **Qué:** el turno 25 del `tronco4`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 9384 del respaldo `ludwig2-respaldo-b`, con el manifiesto de 49 shards y el estado y el primer lote idénticos. Leerlo tardó 631 s.
+- **Archivos:** `results/tronco/tronco4/turno25_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 267 pasos en 10.79 h, a 3,642 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 143.9 s. El tronco queda en 3.060B tokens.
+  - **Un salto de FP16,** en el paso 9473: la escala había subido a 1,048,576 en el 9452 y volvió a 524,288. Es el ajuste normal de la escala.
+  - **Picos de pérdida:** tres, en los pasos 9458 (+0.27 sobre la media, 5.2σ), 9575 (+0.25, 4.6σ) y 9631 (+0.27, 4.8σ).
+    - Los tres cayeron en 173 pasos, dentro de la misma ventana: el turno terminó con 3 de los 5 que lo cortan.
+  - **La norma del gradiente** promedió 0.102, con un máximo de 0.161 en el paso 9562.
+  - **Val bpb:** 0.7617 en el paso 9384 (la evaluación al reanudar) y 0.7591 en el 9500. Por dominio en el 9500: inglés 1.0475, español 0.9398, Python 0.5602, JavaScript 0.4714 y matemática 0.7124.
+    - **El español se quedó quieto:** 0.9400 en el 9250, 0.9398 en el 9384 y 0.9398 en el 9500. El inglés, en cambio, bajó de 1.0590 a 1.0475.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.37×; 4 de los 264 pasos entrenados pasaron de 2×. El mayor fue 2.64×, en el paso 9562, el de la norma del gradiente más alta.
+  - **Las capas en observación:** el aviso del 9384 nombró a las MoE 0 y 3, y el del 9500, a las MoE 0, 2 y 3.
+    - **MoE 0 se frenó:** su lse fue 4.62 y 4.64 (4.63 en el 9250), y su z 21.67 y 21.94 (21.81 en el 9250). En el turno 24 había subido de 19.77 a 21.81. Su experto más cargado tiene 1.20× y 1.21× en la validación, y el sesgo decide el 83% y el 85% de sus tokens.
+    - **MoE 1:** rango de 0.38 y 0.40 (17.5× y 18.9× la brecha). Ya no sale en el aviso.
+    - **MoE 2:** rango de 0.38 y 0.50 (17.5× y 21.0× la brecha); entró al aviso en el 9500, como en el 9250. Su experto más cargado tiene 1.58× y 1.55× en la validación, y el sesgo decide el 60% y el 67% de sus tokens.
+    - **MoE 3:** rango de 0.79 y 0.82 (48.1× y 49.3× la brecha). Su experto más cargado tiene 1.52× y 1.45× en la validación.
+    - **MoE 15:** 1.91× y 1.80× en la validación, con la ventana de entrenamiento en 1.008× en el 9500.
+  - **Las muestras:**
+    - La greedy tardó 21.4 y 22.7 s por evaluación, y la muestreada, 23.0 y 24.5 s. El `rep4` fue 0.47 y 0.44 con greedy, y 0.21 y 0.09 muestreando.
+    - **La capital:** ninguna dijo Bogotá. Tres no nombraron ciudad, y la muestreada del 9500 dijo Medellín.
+    - **El planeta:** Júpiter en las cuatro, aunque las greedy repiten la frase y la muestreada del 9500 se contradice (lo pone después de Saturno).
+    - **Fibonacci:** ninguna funciona. Las greedy solo tienen el caso base del 0; la muestreada del 9384 multiplica (`n * fibonacci(n - 1)`) y la del 9500 devuelve 0 para `n <= 1`.
+  - **El relevo:**
+    - 4 subidas (9459, 9534, 9609 y 9651), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-a2` (el 9651) y tardó 216 s. El candado se soltó al primer intento.
+    - Este turno tomó el candado a las 16:52 UTC, 24 min después de que el turno 24 no pudiera soltarlo y antes de que venciera. Lo soltó el reintento del notebook.
+- **Conclusión:** turno sano y entero.
+- **Siguiente:**
+  - El turno 26, desde el 9651 del respaldo `ludwig2-respaldo-a2`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas.
+  - A `ludwig2-shards-1` le quedan 0.70B tokens, unos 5 turnos; contando `ludwig2-shards-2`, 3.52B, unos 25.
+  - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
+  - Sigue abierta la parada por picos (de 5 a 10, decide Pipe). Este turno también llegó a 3 de 5.
