@@ -2431,3 +2431,40 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - A `ludwig2-shards-1` le quedan 0.70B tokens, unos 5 turnos; contando `ludwig2-shards-2`, 3.52B, unos 25.
   - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
   - Sigue abierta la parada por picos (de 5 a 10, decide Pipe). Este turno también llegó a 3 de 5.
+
+## 2026-12-13 · tronco4: turno 26, pasos 9651–9907
+
+- **Qué:** el turno 26 del `tronco4`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 9651 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. Leerlo tardó 701 s.
+- **Archivos:** `results/tronco/tronco4/turno26_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 256 pasos en 10.76 h, a 3,505 tokens/s, con pico de 13.35 GiB y sin saltos de FP16. El tronco queda en 3.194B tokens.
+    - El paso mediano tomó 149.6 s, contra 144.4 y 143.9 s en los turnos 24 y 25: la máquina fue más lenta.
+  - **Picos de pérdida:** uno, en el 9651, el primer paso del turno (+0.43 sobre la media, 7.4σ).
+  - **La norma del gradiente** promedió 0.106, con un máximo de 0.234 en el paso 9759.
+  - **Val bpb:** 0.7584 en el paso 9651 (la evaluación al reanudar) y 0.7583 en el 9750: casi no se movió. Por dominio en el 9750: inglés 1.0461, español 0.9418, Python 0.5591, JavaScript 0.4698 y matemática 0.7101.
+    - **El español no baja desde el 9250:** 0.9400, 0.9398, 0.9398, 0.9402 y 0.9418. En ese mismo tramo, el inglés bajó de 1.0590 a 1.0461.
+    - En el turno 22 pasó algo parecido (0.9502 en el 8500 y 0.9552 en el 8750) y fue pasajero. Se vigila.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.38×; 5 de los 255 pasos entrenados pasaron de 2×. El mayor fue 2.81×, en el paso 9755.
+  - **Las capas en observación:** los dos avisos nombraron a las MoE 0 y 3.
+    - **MoE 0:** su lse fue 4.87 y 4.75, y su z 24.11 y 23.02. El sesgo decide el 85% y el 86% de sus tokens, y su experto más cargado tiene 1.38× y 1.26× en la validación.
+      - **Corrección:** la entrada del turno 25 dijo que la MoE 0 se había frenado. No era así. Entre el 9500 y el 9651, al final de ese turno, su z subió de 21.94 a 24.11 y su lse, de 4.64 a 4.87. En el 9750 bajaron un poco.
+    - **MoE 1:** rango de 0.23 y 0.31 (12.6× y 14.7× la brecha); sigue bajando (17.5× y 18.9× en el turno 25).
+    - **MoE 2:** rango de 0.35 y 0.37 (17.0× y 17.4× la brecha); no salió en el aviso. Su experto más cargado tiene 1.62× y 1.54× en la validación.
+    - **MoE 3:** rango de 0.74 y 0.84 (44.4× y 51.1× la brecha). Su experto más cargado tiene 1.50× y 1.47× en la validación.
+    - **MoE 15:** 1.90× y 1.75× en la validación, con la ventana de entrenamiento en 1.007× en el 9750.
+  - **Las muestras:**
+    - La greedy tardó 21.4 s en las dos evaluaciones, y la muestreada, 23.1 y 23.2 s. El `rep4` fue 0.37 y 0.38 con greedy, y 0.16 y 0.15 muestreando.
+    - **La capital:** Bogotá en dos de las cuatro, la muestreada del 9651 y la greedy del 9750. La muestreada del 9750 dijo Medellín, y la greedy del 9651 no nombró ciudad.
+    - **El planeta:** Júpiter en las dos greedy. Las muestreadas dijeron Urano (y después Plutón, Tritón y Eris) y Neptuno.
+    - **Fibonacci:** funcionan las dos muestreadas, la del 9651 empezando en 1. La greedy del 9651 enumera casos (`n == 2: return 2`, `n == 3: return 3`…), y la del 9750 devuelve 0 para `n <= 1`.
+  - **El relevo:**
+    - 4 subidas (9723, 9795, 9868 y 9907), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-b` (el 9907) y tardó 229 s.
+    - **La entrega del candado volvió a fallar después del aplastado** (`Conflict: … moved from e2e2e7a4`). Ya son 6 de los últimos 10 turnos (17, 18, 20, 21, 24 y 26). Si el reintento del notebook no lo soltó, el candado vence solo 2 h después de su última renovación: a más tardar el 2026-12-13 a las 20:03 UTC.
+- **Conclusión:** turno sano y entero. Queda por vigilar el español, que lleva cinco evaluaciones sin bajar, y la MoE 0.
+- **Siguiente:**
+  - El turno 27, desde el 9907 del respaldo `ludwig2-respaldo-b`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas.
+  - A `ludwig2-shards-1` le quedan 0.56B tokens, unos 4 turnos; contando `ludwig2-shards-2`, 3.38B, unos 25.
+  - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
+  - Sigue abierta la parada por picos (de 5 a 10, decide Pipe).
