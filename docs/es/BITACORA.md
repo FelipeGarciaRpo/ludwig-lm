@@ -2468,3 +2468,38 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - A `ludwig2-shards-1` le quedan 0.56B tokens, unos 4 turnos; contando `ludwig2-shards-2`, 3.38B, unos 25.
   - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
   - Sigue abierta la parada por picos (de 5 a 10, decide Pipe).
+
+## 2026-12-14 · tronco4: turno 27, pasos 9907–10175
+
+- **Qué:** el turno 27 del `tronco4`. Terminó por tiempo, y el tronco pasó el paso 10,000.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Siguió desde el 9907 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leerlo tardó 1,084 s, contra 196–737 s en los nueve turnos anteriores.
+- **Archivos:** `results/tronco/tronco4/turno27_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 268 pasos en 10.67 h, a 3,697 tokens/s, con pico de 13.35 GiB y sin saltos de FP16. El paso mediano tomó 141.8 s. El tronco queda en 3.334B tokens.
+  - **Picos de pérdida:** tres, en los pasos 10003 (+0.43 sobre la media, 6.4σ), 10039 (+0.33, 4.7σ) y 10088 (+0.30, 4.6σ). Cayeron en 85 pasos: otra vez 3 de los 5 que cortan un turno.
+  - **La norma del gradiente** promedió 0.103, con un máximo de 0.246 en el paso 10030.
+  - **Val bpb:** 0.7560 en el paso 9907 (la evaluación al reanudar) y 0.7565 en el 10000. Por dominio en el 10000: inglés 1.0452, español 0.9379, Python 0.5562, JavaScript 0.4689 y matemática 0.7102.
+    - **El español volvió a bajar:** 0.9418 en el 9750, 0.9328 en el 9907 y 0.9379 en el 10000. Las cinco evaluaciones sin bajar fueron pasajeras, como en el turno 22.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.36×; 3 de los 265 pasos entrenados pasaron de 2×. El mayor fue 2.32×, en el paso 9971.
+  - **Las capas en observación:** los dos avisos nombraron a las MoE 0 y 3.
+    - **MoE 0: el nivel de su router sigue subiendo.** Su lse fue 4.91 y 5.02, y su z 24.59 y 25.70, los más altos del `tronco4`. Sube sin pausa desde el paso ~4700, cuando eran 1.97 y 4.22. El sesgo decide el 82% y el 83% de sus tokens, y su experto más cargado tiene 1.19× y 1.37× en la validación.
+    - **MoE 1:** rango de 0.31 y 0.27 (14.0× y 12.9× la brecha).
+    - **MoE 2:** rango de 0.42 y 0.44 (19.3× y 18.5× la brecha); no salió en el aviso. Su experto más cargado tiene 1.47× y 1.50× en la validación.
+    - **MoE 3:** rango de 0.79 y 0.80 (48.8× y 49.5× la brecha). Su experto más cargado tiene 1.49× y 1.47× en la validación.
+    - **MoE 15:** 1.88× y 1.79× en la validación, con la ventana de entrenamiento en 1.007× en el 10000.
+  - **Las muestras:**
+    - La greedy tardó 21.3 s en las dos evaluaciones, y la muestreada, 22.8 s. El `rep4` fue 0.38 y 0.28 con greedy, y 0.16 y 0.05 muestreando.
+    - **La capital:** Bogotá en tres de las cuatro, aunque con datos inventados (la greedy del 10000 le da playas). La muestreada del 10000 dijo Cartagena.
+    - **El planeta:** Júpiter en las dos del 9907, que después se contradicen (la greedy lo pone detrás de Saturno y de Neptuno). En el 10000 dijeron la Tierra (greedy) y Próxima b (muestreada).
+    - **Fibonacci:** funcionan tres de las cuatro, la muestreada del 9907 con `n < 2: return n` y las dos greedy empezando en 1. La muestreada del 10000 lanza un error para `n < 2` y enumera casos.
+  - **El relevo:**
+    - 4 subidas (9983, 10059, 10136 y 10175), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-a2` (el 10175) y tardó 228 s. El candado se soltó al primer intento.
+    - Este turno tomó el candado el 13 a las 18:18 UTC, 15 min después de que el turno 26 no pudiera soltarlo y antes de que venciera. Otra vez lo soltó el reintento del notebook.
+- **Pregunta abierta para el chat de diseño:** el nivel del router de la MoE 0 sube sin pausa desde el paso ~4700 (lse de 1.97 a 5.02, z de 4.22 a 25.70), mientras el sesgo decide el 81–86% de sus tokens. El piso de la P33/P34 actúa sobre un nivel que baja, no sobre uno que sube. ¿Es inofensivo mientras la pérdida y el balanceo sigan bien, o hay que hacer algo? Decide Pipe con el chat de diseño.
+- **Conclusión:** turno sano y entero.
+- **Siguiente:**
+  - El turno 28, desde el 10175 del respaldo `ludwig2-respaldo-a2`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas.
+  - A `ludwig2-shards-1` le quedan 0.42B tokens, unos 3 turnos; contando `ludwig2-shards-2`, 3.24B, unos 23.
+  - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
+  - Siguen abiertas la parada por picos (de 5 a 10) y la pregunta de la MoE 0.
