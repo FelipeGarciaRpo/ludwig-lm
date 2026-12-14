@@ -1,0 +1,111 @@
+turn first steps stop status hours | spikes (step, ce-mean, std, z, in_window, z of steps -2,-1,+1,+2)
+ 1 0  540 stop=3 paused 10.964 h | 0 spikes
+ 2 540  502 stop=3 paused 10.911 h | 1 spikes
+ 3 1042  542 stop=3 paused 10.927 h | 2 spikes
+ 4 1584  513 stop=3 paused 10.61 h | 2 spikes
+ 5 2097  527 stop=3 paused 10.918 h | 4 spikes
+ 6 2624  549 stop=3 paused 10.802 h | 3 spikes
+ 7 3173  175 stop=3 stopped_spikes 3.755 h | 3 spikes
+ 8 3348  527 stop=3 stopped_spikes 10.733 h | 3 spikes
+ 9 3875  319 stop=3 stopped_spikes 6.849 h | 5 spikes
+10 4194  514 stop=3 paused 10.791 h | 4 spikes
+11 4708  210 stop=3 stopped_spikes 4.447 h | 3 spikes
+12 4918  508 stop=5 paused 10.937 h | 5 spikes
+      (4918, 1.915, 0.094, 20.4, 1) neighbours [None, None, -0.4, -0.0]
+      (5038, 0.577, 0.092, 6.2, 2) neighbours [1.8, -1.2, 1.1, 1.2]
+      (5053, 0.373, 0.089, 4.2, 3) neighbours [0.5, 0.8, -0.7, -1.2]
+      (5062, 0.44, 0.09, 4.9, 4) neighbours [0.0, -0.1, 0.3, -1.7]
+      (5350, 0.378, 0.081, 4.7, 1) neighbours [1.6, -0.8, -2.0, -2.1]
+13 5426  504 stop=5 paused 10.934 h | 6 spikes
+      (5436, 0.409, 0.08, 5.1, 1) neighbours [0.4, 0.3, -2.1, -2.4]
+      (5504, 0.535, 0.081, 6.6, 2) neighbours [0.6, -1.1, -2.1, -1.9]
+      (5681, 0.428, 0.094, 4.6, 2) neighbours [0.1, 2.0, 2.8, -1.9]
+      (5792, 0.47, 0.099, 4.7, 2) neighbours [-0.2, -0.0, -0.1, 1.5]
+      (5809, 0.539, 0.101, 5.4, 3) neighbours [1.4, -1.8, 2.0, -4.2]
+      (5904, 0.616, 0.104, 5.9, 3) neighbours [-1.2, 3.1, -0.1, -0.2]
+14 5930  487 stop=5 paused 10.76 h | 4 spikes
+      (6092, 0.484, 0.08, 6.0, 1) neighbours [0.5, -1.2, -1.6, -2.1]
+      (6114, 0.571, 0.071, 8.1, 2) neighbours [0.4, -0.8, -0.1, -0.2]
+      (6255, 0.297, 0.073, 4.1, 3) neighbours [-1.4, -0.3, 0.2, -2.5]
+      (6366, 1.046, 0.081, 12.9, 2) neighbours [-1.5, -0.5, -0.4, -1.8]
+15 6417  466 stop=5 paused 10.792 h | 5 spikes
+      (6423, 0.484, 0.083, 5.9, 1) neighbours [-0.6, 0.2, 1.2, -3.0]
+      (6480, 0.355, 0.078, 4.5, 2) neighbours [-1.1, 0.3, -1.5, -1.4]
+      (6522, 0.81, 0.077, 10.5, 3) neighbours [-0.2, -1.3, -0.5, -0.8]
+      (6748, 0.346, 0.078, 4.4, 1) neighbours [-0.8, -0.2, -2.1, -2.1]
+      (6865, 0.427, 0.082, 5.2, 2) neighbours [-0.3, -0.3, 1.8, -1.3]
+16 6883  246 stop=5 stopped_spikes 5.381 h | 5 spikes
+      (7016, 0.346, 0.071, 4.9, 1) neighbours [1.0, 0.6, -0.1, -0.3]
+      (7026, 0.303, 0.072, 4.2, 2) neighbours [0.6, 0.5, 2.2, -2.0]
+      (7032, 0.38, 0.073, 5.2, 3) neighbours [0.4, 0.2, 0.9, -0.9]
+      (7087, 0.557, 0.073, 7.6, 4) neighbours [0.8, -0.7, -1.2, -1.4]
+      (7128, 0.591, 0.077, 7.7, 5) neighbours [1.2, 0.2, None, None]
+17 7129  461 stop=5 paused 10.881 h | 4 spikes
+      (7145, 0.484, 0.078, 6.2, 1) neighbours [-1.3, 0.7, -1.3, -2.2]
+      (7248, 0.413, 0.091, 4.5, 2) neighbours [0.2, -0.7, 1.3, 1.3]
+      (7276, 0.52, 0.095, 5.4, 3) neighbours [-0.4, 0.4, -1.8, -0.4]
+      (7340, 0.642, 0.097, 6.6, 4) neighbours [0.7, 3.1, -1.2, -1.5]
+18 7590  291 stop=5 paused 10.912 h | 0 spikes
+19 7881  239 stop=5 stopped_spikes 9.713 h | 5 spikes
+      (7967, 0.209, 0.051, 4.1, 1) neighbours [-0.3, 0.0, -1.0, -0.4]
+      (7979, 0.211, 0.049, 4.3, 2) neighbours [-0.2, -0.4, 1.2, 0.0]
+      (7995, 0.218, 0.05, 4.3, 3) neighbours [-0.2, -1.4, -2.1, 2.4]
+      (8019, 0.303, 0.051, 6.0, 4) neighbours [1.4, -0.3, -1.2, -1.4]
+      (8119, 0.26, 0.051, 5.1, 5) neighbours [-2.0, -1.4, None, None]
+20 8120  258 stop=5 paused 10.787 h | 3 spikes
+      (8129, 0.376, 0.052, 7.3, 1) neighbours [-0.7, -2.2, -2.1, -1.7]
+      (8268, 0.286, 0.052, 5.5, 2) neighbours [-0.8, 0.6, -1.1, -0.6]
+      (8335, 0.417, 0.051, 8.1, 2) neighbours [-0.2, -0.5, 0.0, 0.4]
+21 8378  277 stop=5 paused 10.856 h | 0 spikes
+22 8655  194 stop=5 stopped_spikes 7.763 h | 5 spikes
+      (8746, 0.357, 0.055, 6.5, 1) neighbours [0.5, 0.5, -1.3, -0.3]
+      (8749, 0.287, 0.055, 5.2, 2) neighbours [-1.3, -0.3, -0.7, -0.3]
+      (8795, 0.257, 0.055, 4.7, 3) neighbours [0.3, 0.2, -0.5, 2.0]
+      (8835, 0.29, 0.058, 5.0, 4) neighbours [-0.3, -0.3, -0.8, 1.7]
+      (8848, 0.314, 0.059, 5.3, 5) neighbours [-0.7, -1.6, None, None]
+23 8849  267 stop=5 paused 10.92 h | 1 spikes
+      (8887, 0.399, 0.057, 7.0, 1) neighbours [0.3, 0.9, 4.0, -2.2]
+24 9116  268 stop=5 paused 10.774 h | 4 spikes
+      (9171, 0.284, 0.052, 5.4, 1) neighbours [-0.4, -0.3, -0.3, -1.3]
+      (9190, 0.503, 0.054, 9.4, 2) neighbours [-1.0, -0.3, -1.7, 0.8]
+      (9216, 0.262, 0.054, 4.9, 3) neighbours [0.3, -1.5, -2.6, -2.0]
+      (9377, 0.216, 0.053, 4.0, 3) neighbours [-0.7, -1.1, -2.7, 0.0]
+25 9384  267 stop=5 paused 10.794 h | 3 spikes
+      (9458, 0.266, 0.051, 5.2, 1) neighbours [0.5, 0.4, -2.7, -1.0]
+      (9575, 0.254, 0.055, 4.6, 2) neighbours [1.8, 0.4, -1.0, 1.2]
+      (9631, 0.273, 0.056, 4.8, 3) neighbours [-0.7, -0.6, -2.1, -0.1]
+26 9651  256 stop=5 paused 10.755 h | 1 spikes
+      (9651, 0.428, 0.058, 7.4, 1) neighbours [None, None, -4.4, -0.4]
+27 9907  268 stop=5 paused 10.674 h | 3 spikes
+      (10003, 0.434, 0.068, 6.4, 1) neighbours [0.3, 0.7, -0.7, -0.2]
+      (10039, 0.325, 0.07, 4.7, 2) neighbours [0.9, 0.1, -1.5, 0.7]
+      (10088, 0.302, 0.066, 4.6, 3) neighbours [1.8, -0.9, -1.6, -0.1]
+
+what each rule does with the spikes of turns 12-27 (cut = the turn would stop there)
+  5 in 200  : cuts in turns [(16, 7128), (19, 8119), (22, 8848)]
+  10 in 200 : cuts in turns []
+  5 in 100  : cuts in turns []
+  4 in 50   : cuts in turns []
+  3 in 20   : cuts in turns [(16, 7032)]
+  3 in 10   : cuts in turns []
+  2 in 5    : cuts in turns [(22, 8749)]
+
+turns 12-27: 54 spikes; z min 4.0 median 5.2 max 20.4; ce-mean min 0.209 median 0.379 max 1.915
+neighbour steps (2 before, 2 after): 206 values, above 4 sigma: 0, above 3: 3, above 2: 6; median -0.30
+gaps between consecutive spikes inside a turn: n 40, min 3, <=5: 1, <=10: 4, <=20: 10, median 52
+turns 12-18 (262K-token steps until 7630): 29 spikes in 2963 steps = 1 per 102; std at the spikes median 0.081
+turns 19-27 (524K-token steps): 25 spikes in 2294 steps = 1 per 92; std at the spikes median 0.054
+
+turns 12-27 as one run: steps 4918 to 10174, 54 skipped
+  the most skipped steps in any 10 steps in a row: 2
+  the most skipped steps in any 20 steps in a row: 3
+  the most skipped steps in any 50 steps in a row: 3
+  the most skipped steps in any 100 steps in a row: 4
+  the most skipped steps in any 200 steps in a row: 6
+  the longest run of skipped steps one after another: 1
+
+if the skipped steps came at random at the measured rate (1.03 per 100 steps), the chance that a given stretch of 200 steps holds
+  at 1x the rate (2.05 expected): 5 or more 5.77%, 10 or more 0.0058%
+  at 2x the rate (4.11 expected): 5 or more 39.24%, 10 or more 0.9673%
+  at 3x the rate (6.16 expected): 5 or more 73.62%, 10 or more 9.5617%
+  a whole turn (268 steps, 2.75 expected): 5 or more 14.5%, 10 or more 0.058%
