@@ -2503,3 +2503,35 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - A `ludwig2-shards-1` le quedan 0.42B tokens, unos 3 turnos; contando `ludwig2-shards-2`, 3.24B, unos 23.
   - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
   - Siguen abiertas la parada por picos (de 5 a 10) y la pregunta de la MoE 0.
+
+## 2026-12-14 · La parada por picos sube a 10 (P42), y la MoE 0 queda vigilada
+
+- **Qué:** Pipe le llevó al chat de diseño el estado del `tronco4` en el turno 27, con dos preguntas: subir la parada por picos de 5 a 10, y el nivel del router de la MoE 0. Con la respuesta, Pipe decidió subir la parada a 10 lotes saltados en 200 pasos (P42, `spike_stop` 10 en `configs/tronco_v4.json`). La MoE 0 no cambia: queda vigilada, con umbrales para avisar.
+- **Dónde:** en el PC, sin GPU. El chat de diseño midió sobre los `.jsonl` y `.relevo.json` de `results/tronco/tronco4/` con tres scripts, que quedan con su salida en `results/tronco/tronco4/analisis_paso10175/`. `t4_picos.py` y `t4_moe0.py` se volvieron a correr en el PC, y su salida salió idéntica byte a byte. `moe0_nivel.py` es un modelo de una capa del router, no una medición, y no se volvió a correr.
+- **La parada por picos (P42):**
+  - **Por qué:** con 5, otros tres turnos sanos se cortaron por picos después de la P40: el 16 a las 5.38 h, el 19 a las 9.71 h y el 22 a las 7.76 h. De los turnos 12 al 27 (pasos 4918 a 10174) se saltaron 54 pasos, 1.03 por cada 100, y nunca dos seguidos: como mucho 2 en 10 pasos, 4 en 100 y 6 en 200. A ese ritmo, el azar junta 5 o más en un turno de 268 pasos el 14.5% de las veces, y 10 o más, el 0.058% (`t4_picos.txt`).
+  - **Lo que no cambia:** se saltan los mismos lotes, los que pasan de la media + 4σ de los últimos 200 pasos, así que la corrida es la misma. Si el modelo se rompe de verdad, se saltan todos los pasos siguientes, y la parada llega 10 pasos después en vez de 5: unos 24 min en vez de 12.
+  - **Lo que se descartó:** 5 en 100 pasos. `--spike-window` es también la historia que da la media y la σ, así que con 100 se saltarían otros lotes.
+  - **Lo que cambia en la práctica:** un `stopped_spikes` ya no se espera por azar. Si aparece, se lee el log antes de lanzar el turno siguiente. Si los saltos van seguidos, se rompió el modelo o los datos. Si van sueltos, subió el ritmo de picos, y la regla se revisa si pasa de ~3 por cada 100 pasos.
+  - **Dónde:** el commit `d7043ab` cambia la receta, `DECISIONS.md` (la fila P42 y los avisos de las filas P7 y P40) y `DISENO.md`. El código de `train.py` es el de la P41. Se comprobó en el PC que `train.py` lee la receta con `spike_stop` 10 y la ventana de 200. El notebook del tronco usa `d7043ab` como `COMMIT` desde el primer turno que se importe después de este cambio, y al reanudar, `changed_args` va a mostrar `spike_stop` [5, 10].
+- **La MoE 0 (la pregunta abierta del turno 27):**
+  - **Lo que sube** es el nivel común de los logits de la capa, no las diferencias entre expertos. El sesgo solo compara expertos, así que no lo frena, y a quién elige el router no cambia con el nivel. Lo que cambia son los gates: la MoE 0 ya casi promedia a sus 4 expertos en vez de ponderarlos (`moe0_nivel.txt`).
+  - **Nada lo frena:** el piso de la P33/P34 actúa por debajo de 1.5, `router_z` vale 0, la P35 deja libre el nivel a propósito, y las filas del router van por AdamW, con un lr constante de 0.0005. El lse subió 0.63 por cada 1,000 pasos entre el 6000 y el 8000, y 0.51 entre el 8000 y el 10000 (`t4_moe0.txt`).
+  - **El límite es numérico:** justo debajo de 1.0, dos números FP32 vecinos distan 6e-8. En el modelo de la capa, el top-k empieza a elegir entre scores idénticos desde lse ~13 (0.5% de los tokens), y el balanceo se rompe entre 18 y 20 (el más cargado, 2.69× en 20). Si la subida sigue a 0.5–0.6 por cada 1,000 pasos, el lse llegaría a 8 hacia el paso ~15,000–16,000 y a 13 hacia el ~23,300–26,000. El tronco termina en el 46,800.
+  - **Hoy no se cambia nada:** la pérdida baja y el balanceo de la capa está bien.
+  - **En cada entrada de turno:** el lse de la MoE 0, su brecha (`router_margin[0]`) y cuánto subió el lse en los últimos 2,000 pasos. Desde el paso 4708, entre dos evaluaciones seguidas, el lse llegó a saltar 0.43, así que la subida se mide en tramos largos.
+  - **Se le avisa al chat de diseño con lo primero que pase de esto:**
+    1. `router_lse[0]` llega a 8, o `router_margin[0]` baja de 0.001. En el paso 10000 valían 5.02 y 0.0118.
+    2. El experto más cargado de la MoE 0 pasa de 2.0× en la validación.
+    3. Otra capa pasa de lse 3.0. En el paso 10000, la más alta era la MoE 22, con 2.39.
+    4. El lse de la MoE 0 sube más de 2.5 en 2,000 pasos. Del 8000 al 10000 subió 1.2, y lo más que había subido en ~2,000 pasos era 1.6, del 5500 al 7590.
+  - **Si sube menos de 0.4 en 2,000 pasos,** se está frenando sola: se anota y se sigue mirando.
+  - **La línea dura:** el freno tiene que estar en la corrida antes de que `router_margin[0]` baje de 1e-4 (lse ~10).
+  - **El freno sería la P43,** si hace falta: un techo espejo del piso de la P33, `router_ceiling × relu(lse.mean() − router_ceiling_lse)²` por capa, por ejemplo con el techo en 8 y el peso del piso (0.01). Vale cero mientras la capa esté debajo. Antes de entrar al tronco necesita el laboratorio de CPU y las pruebas de siempre, y conviene tenerlo probado antes del paso ~14,000. Todavía no está decidido.
+  - **Un efecto lateral:** `z_router` es la media de la z de las 23 capas. Cuando la z de la MoE 0 pase de 34.5 (lse ~5.9, en unos 1,500 pasos), ella sola mantendrá la media sobre 1.5, y `z_router_below_alarm` ya no podrá saltar. No se cambia nada: la línea `[eval] router: … lowest in MoE layer` sigue mostrando si alguna capa se hunde.
+- **El candado:** no se toca. `release_failed` salió en 13 de los 27 turnos, siempre con el mismo `Conflict … moved from` justo después del aplastado, y el reintento del notebook ya lo resuelve. Si un día se cambia, sería un reintento dentro de `Session.run`, con la misma guarda que el notebook.
+- **Conclusión:** la parada por picos sube a 10 desde el próximo turno que se importe. La MoE 0 sube sin dañar nada todavía, y queda vigilada con umbrales.
+- **Siguiente:**
+  - El primer turno con `d7043ab`: su fila `resume` tiene que traer `spike_stop` [5, 10] en `changed_args`, y nada más.
+  - En cada turno, la MoE 0 contra los umbrales.
+  - La prueba del techo (P43) en el laboratorio de CPU, cuando Pipe se la pida al chat de diseño.

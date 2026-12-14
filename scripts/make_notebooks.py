@@ -684,7 +684,7 @@ Un turno: toma el candado en Hugging Face, sigue desde el checkpoint más nuevo 
 | `prueba-arreglo` | Sigue 26 pasos desde un checkpoint de Hugging Face con el arreglo de la P35, sin guardar ni subir nada, y dice si el balanceo vuelve y la pérdida sigue su curva | ~40 min |"""),
     code(r'''MODO = "tronco"          # tronco · sonda · prueba-arreglo · prueba-relevo · prueba-respaldo · g0-16k
 CUENTA = "cuenta 1"      # tu etiqueta en el relevo: nunca el usuario de Kaggle ni el correo
-COMMIT = "99951bfeadf8b4647b984a37fd64d1abdfe777e2"  # el del tronco4 con el relevo imprimiendo la salida de train.py (P41); antes d12c7f4 (P40), 552f2cc (P39), 3c22be6 (P38), 0db2b46 (P37) y, en el turno 1, d3822be
+COMMIT = "d7043ab9e7ec58eac4d364438017061e67da5819"  # el del tronco4 con la parada por picos en 10 (P42); antes 99951bf (P41), d12c7f4 (P40), 552f2cc (P39), 3c22be6 (P38), 0db2b46 (P37) y, en el turno 1, d3822be
 REPO_URL = "https://github.com/FelipeGarciaRpo/ludwig-lm"
 HF_REPO = "ludwig-v2-lm/ludwig-v2-lm-1"                       # privado, de la organización
 HF_REPO_PRUEBA = "ludwig-v2-lm/ludwig-v2-lm-1-relevo-prueba"  # privado: solo para prueba-relevo
