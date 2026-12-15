@@ -2535,3 +2535,36 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - El primer turno con `d7043ab`: su fila `resume` tiene que traer `spike_stop` [5, 10] en `changed_args`, y nada más.
   - En cada turno, la MoE 0 contra los umbrales.
   - La prueba del techo (P43) en el laboratorio de CPU, cuando Pipe se la pida al chat de diseño.
+
+## 2026-12-14 · tronco4: turno 28, pasos 10175–10450
+
+- **Qué:** el turno 28 del `tronco4`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `99951bf`. Arrancó antes de la P42, así que todavía paraba con 5 picos. Siguió desde el 10175 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos y sin `changed_args`. Leerlo tardó 1,124 s, la segunda lectura más lenta del `tronco4` después de la del turno 4 (1,279 s); la del turno 27 tardó 1,084 s.
+- **Archivos:** `results/tronco/tronco4/turno28_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 275 pasos en 10.67 h, a 3,796 tokens/s, con pico de 13.35 GiB y sin saltos de FP16. El paso mediano tomó 138.1 s. El tronco queda en 3.479B tokens.
+  - **Picos de pérdida:** uno, en el paso 10308 (+0.29 sobre la media, 5.7σ).
+  - **La norma del gradiente** promedió 0.101, con un máximo de 0.238 en el paso 10304.
+  - **Val bpb:** 0.7540 en el paso 10175 (la evaluación al reanudar) y 0.7531 en el 10250. Por dominio en el 10250: inglés 1.0424, español 0.9292, Python 0.5557, JavaScript 0.4679 y matemática 0.7066.
+    - **El español sigue bajando:** 0.9379 en el 10000, 0.9323 en el 10175 y 0.9292 en el 10250.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.35×; 1 de los 274 pasos entrenados pasó de 2× (2.16×, en el paso 10424).
+  - **Las capas en observación:** el aviso del 10175 nombró a la MoE 3, y el del 10250, a las MoE 0 y 3.
+    - **MoE 0, contra los umbrales del 14 de diciembre:** su lse fue 4.92 y 5.09, su brecha (`router_margin[0]`) 0.0124 y 0.0102, y su z 24.71 y 26.42. Del paso 8250 al 10250, el lse subió 0.95. Su experto más cargado tiene 1.16× y 1.29× en la validación, y la capa de lse más alto después de ella es la MoE 22, con 2.37 y 2.38. No cruza ningún umbral, y tampoco se está frenando sola (eso sería subir menos de 0.4).
+    - **MoE 1:** rango de 0.36 y 0.26 (18.0× y 12.4× la brecha).
+    - **MoE 2:** rango de 0.46 y 0.40 (19.7× y 17.7× la brecha). Su experto más cargado tiene 1.55× y 1.49× en la validación.
+    - **MoE 3:** rango de 0.79 y 0.81 (45.5× y 47.3× la brecha). Su experto más cargado tiene 1.50× y 1.38× en la validación.
+    - **MoE 15:** 1.71× y 1.79× en la validación, con la ventana de entrenamiento en 1.008× en el 10250.
+  - **Las muestras:**
+    - La greedy tardó 21.4 y 21.3 s, y la muestreada, 23.2 y 23.0 s. El `rep4` fue 0.36 en las dos greedy, y 0.12 y 0.10 muestreando.
+    - **La capital:** Bogotá en tres de las cuatro, aunque dos le inventan datos (la greedy del 10175 la hace capital de Antioquia). La muestreada del 10175 dijo Cali.
+    - **El planeta:** Júpiter en las dos greedy. La muestreada del 10175 dice primero Saturno y después Júpiter; la del 10250, Marte.
+    - **Fibonacci:** funcionan dos de las cuatro, la muestreada del 10250 con `n < 2: return n` y la greedy del 10250 empezando en 1. La muestreada del 10175 devuelve 2 para `n = 2`, y la greedy del 10175 enumera casos.
+    - **El tren:** las dos del 10250 dan 60 km/h y terminan ahí. No es nuevo (las dos del 9250 también lo resolvieron), y va y viene.
+  - **El relevo:**
+    - 4 subidas (10252, 10331, 10410 y 10450), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-b` (el 10450) y tardó 225 s. El candado se soltó al primer intento.
+- **Conclusión:** turno sano y entero. La MoE 0 sigue subiendo, lejos de los umbrales.
+- **Siguiente:**
+  - El turno 29, desde el 10450 del respaldo `ludwig2-respaldo-b`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Es el primero con el código `d7043ab` (P42): al reanudar, `changed_args` tiene que mostrar `spike_stop` [5, 10].
+  - A `ludwig2-shards-1` le quedan 0.28B tokens, unos 2 turnos; contando `ludwig2-shards-2`, 3.10B, unos 21.
+  - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
