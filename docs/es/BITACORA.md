@@ -2640,3 +2640,45 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **Es el que pasa a los datos de la sesión 2 de la T1.** A `ludwig2-shards-1` le quedan 31 pasos, y el shard 28 empieza en el paso 10983. Si el archivo no coincide con el manifiesto, el lector lanza un error y el turno se corta ahí, así que conviene mirar el log cuando pase ese paso.
   - Quedan 2.84B tokens, entre 20 y 22 turnos.
   - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
+
+## 2026-12-16 · tronco4: turno 31, pasos 10952–11215, el primero con los datos de la sesión 2 de la T1
+
+- **Qué:** el turno 31 del `tronco4`. Terminó por tiempo. En el paso 10983 empezó a leer `ludwig2-shards-2`, sin errores.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `d7043ab`. Siguió desde el 10952 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos y sin `changed_args`. Leer el checkpoint tardó 293 s.
+- **Archivos:** `results/tronco/tronco4/turno31_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 263 pasos en 10.87 h, a 3,567 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 147.0 s. Con el mismo código volvió al ritmo de los turnos 18 a 28, así que la lentitud del 29 y el 30 era de la máquina. El tronco queda en 3.880B tokens.
+  - **El cambio de datos:** el primer paso del shard 28 (el 10983) es como los de antes, con CE 2.29, norma del gradiente 0.10 y el experto más cargado en 1.33×.
+  - **Val bpb:** 0.7491 en el paso 10952 (la evaluación al reanudar) y 0.7486 en el 11000. Por dominio en el 11000: inglés 1.0413, español 0.9217, Python 0.5522, JavaScript 0.4631 y matemática 0.7008.
+  - **El final del turno, en observación:**
+    - **Tres saltos de FP16 en 50 pasos:** 11128, 11156 y 11177. La escala bajó de 1,048,576 a 131,072. En los 10,952 pasos anteriores hubo 4 (4349, 5903, 6420 y 9473). Un salto descarta el lote y no toca los pesos. La alarma del diseño (`non_finite_gradients`) pide más de 10 en 1,000 pasos.
+    - **Picos de gradiente:** la norma llegó a 0.42 en el paso 11146, 0.38 en el 11183 y 0.48 en el 11213. Desde el lote doble (paso 7630), solo otros tres pasos habían pasado de 0.35: 8237, 9356 y 9357. El recorte (`clip` 1.0) no actuó.
+    - **`z_out` cambió de rumbo.** Es la media del logsumexp al cuadrado de los logits de salida. Venía bajando desde el paso ~1600, de ~193 a 11.1 (pasos 11150–11159), y subió a 14.1 en los pasos 11205–11214.
+    - **Lo que sigue normal:** la CE de entrenamiento (2.27–2.31 por bloques de 50 pasos), la mediana de la norma del gradiente (~0.10) y el balanceo. Todavía no hay una evaluación posterior al paso 11000.
+    - **Ya hubo episodios parecidos,** con el lote a la mitad, alrededor de los saltos de los pasos 4349, 5903 y 6420: la norma llegó a 0.92, 1.26 y 1.02, y `z_out` dejó de bajar entre 100 y 250 pasos. Se calmaron solos, y la validación siguió bajando. Lo nuevo es que sean tres saltos tan juntos y el tamaño de la subida de `z_out`.
+  - **Picos de pérdida:** uno, en el paso 11202 (+0.26 sobre la media, 5.0σ).
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.37×; 4 de los 259 pasos entrenados pasaron de 2×. El mayor fue 2.98×, en el paso 11085.
+  - **Las capas en observación:** los dos avisos nombraron a las MoE 0 y 3.
+    - **MoE 0, contra los umbrales del 14 de diciembre:** su lse fue 5.31 y 5.36, su brecha (`router_margin[0]`) 0.0087 y 0.0085, y su z 28.84 y 29.39. El sesgo decide el 79% y el 82% de sus tokens. Del paso 9000 al 11000, el lse subió 0.95. Las últimas cinco medidas de esa subida fueron 1.23, 0.95, 0.88, 0.82 y 0.95: **la desaceleración que anotaron los turnos 29 y 30 no se sostuvo.** Su experto más cargado tiene 1.17× y 1.19× en la validación, y la capa de lse más alto después de ella es la MoE 22, con 2.39 en las dos. No cruza ningún umbral.
+    - **MoE 1:** rango de 0.22 y 0.25 (11.6× y 11.8× la brecha).
+    - **MoE 2:** rango de 0.36 y 0.33 (17.2× y 15.4× la brecha). Su experto más cargado tiene 1.43× y 1.58× en la validación.
+    - **MoE 3:** rango de 0.77 y 0.80 (45.6× y 47.3× la brecha). Su experto más cargado tiene 1.54× y 1.53× en la validación.
+    - **MoE 15:** 1.94× y 1.89× en la validación, con la ventana de entrenamiento en 1.010× en el 11000.
+  - **Las muestras** (de los pasos 10952 y 11000, antes de los saltos):
+    - La greedy tardó 33.9 s en las dos evaluaciones, y la muestreada, 35.5 y 35.6 s. El `rep4` fue 0.52 y 0.33 con greedy, y 0.07 y 0.19 muestreando.
+    - **La capital:** Bogotá en tres de las cuatro. La muestreada del 11000 dijo Medellín.
+    - **El planeta:** ninguna dijo Júpiter (la Tierra, el Planeta Nueve, Venus y Neptuno).
+    - **Fibonacci:** funcionan las cuatro, la muestreada del 11000 empezando en 1.
+    - **El tren:** solo la greedy del 11000 da 60 km/h.
+  - **El relevo:**
+    - 4 subidas (11024, 11098, 11172 y 11215), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-a2` (el 11215) y tardó 205 s.
+    - **El candado no se soltó al primer intento:** `release_failed`, con `Conflict … moved from 98314bb7`. Va en 15 de los 31 turnos. El del turno 30 lo soltó el reintento del notebook: este turno tomó el candado a las 01:31 UTC, 44 min después de ese fallo y antes de que venciera. Si el reintento de este turno también falló, el candado vence a más tardar a las 14:34 UTC.
+- **Pregunta abierta para el chat de diseño:** ¿los saltos de FP16, los picos de gradiente y la subida de `z_out` de los pasos 11128–11214 vienen del texto del shard 28 o del modelo? Los logs no lo distinguen, porque no dicen qué parámetro desborda ni qué documentos trae cada lote. Se le lleva si el turno 32 sigue igual.
+- **Conclusión:** turno entero, y el cambio de datos salió bien. El final del turno queda en observación.
+- **Siguiente:**
+  - **Guardar una copia del checkpoint 10952,** el último anterior a los saltos. Está en `ludwig2-respaldo-b`, y el respaldo del turno 32 lo reemplaza, porque sube la versión nueva con `-d` (borra las viejas). La copia se hace en un notebook de CPU, como `checkpoint.tar` y `checkpoint.json`, que es lo que el relevo sabe leer. La celda se probó en el PC con un respaldo simulado: `KaggleBackup` la reconoce y la restaura idéntica.
+  - El turno 32, desde el 11215 del respaldo `ludwig2-respaldo-a2`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Su primera evaluación, la de reanudar, mide el final de este turno. Desde el paso 3000, la validación nunca subió más de 0.0034 entre dos evaluaciones seguidas: si esa da más de 0.755, se para el turno.
+  - En el turno 32, mirar los saltos de FP16, la norma del gradiente y `z_out`.
+  - Quedan 2.70B tokens, entre 19 y 21 turnos.
+  - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
