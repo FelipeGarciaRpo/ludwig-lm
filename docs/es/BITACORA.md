@@ -2603,3 +2603,40 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **El tronco está por terminar `ludwig2-shards-1`:** le quedan 0.146B tokens, 278 pasos. El shard 28, el primero de `ludwig2-shards-2`, empieza en el paso 10983, al final del turno 30 o al comienzo del 31. El lector abre cada shard cuando lo necesita, y ahí comprueba su tamaño y su sha256. Según el manifiesto, su mezcla de fuentes es la del shard 27: la que más cambia es `notebooks-scripts`, un 2.7%.
   - Contando `ludwig2-shards-2`, quedan 2.96B tokens, entre 20 y 22 turnos.
   - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
+
+## 2026-12-15 · tronco4: turno 30, pasos 10705–10952
+
+- **Qué:** el turno 30 del `tronco4`. Terminó por tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `d7043ab`. Siguió desde el 10705 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos y sin `changed_args`. Leer el checkpoint tardó 166 s.
+- **Archivos:** `results/tronco/tronco4/turno30_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 247 pasos en 10.91 h, a 3,338 tokens/s, con pico de 13.35 GiB y sin saltos de FP16. El paso mediano tomó 157.0 s. El tronco queda en 3.742B tokens.
+    - **Es el segundo turno lento seguido:** el 29 fue a 3,444 tokens/s, y los turnos 18 a 28, a 3,505–3,796. Los dos son los primeros con `d7043ab`, pero `ludwig_lm/` y `scripts/train.py` son idénticos a los de `99951bf`; de la corrida solo cambió `spike_stop`. También tardaron más las evaluaciones (48 s, contra 42–43 s en el turno 28) y las muestras (34 s la greedy, contra 21 s). Todo apunta a la máquina.
+  - **La escala de FP16** siguió en 1,048,576 todo el turno: van 472 pasos sin saltos.
+  - **Picos de pérdida:** uno, en el paso 10875 (+0.23 sobre la media, 4.2σ).
+  - **La norma del gradiente** promedió 0.102, con un máximo de 0.293 en el paso 10834.
+  - **Val bpb:** 0.7506 en el paso 10705 (la evaluación al reanudar) y 0.7495 en el 10750. Por dominio en el 10750: inglés 1.0410, español 0.9221, Python 0.5537, JavaScript 0.4645 y matemática 0.7026.
+    - **La ola de la CE del turno 29 fue pasajera:** la validación siguió bajando desde el 0.7520 del paso 10500, y la CE de entrenamiento pasó de 2.33 en los primeros 50 pasos entrenados a 2.31 en los últimos 50.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.37×; 5 de los 246 pasos entrenados pasaron de 2×. El mayor fue 2.75×, en el paso 10865, con 1.32× en el anterior y 1.43× en el siguiente: un paso aislado. Los turnos 23 y 26 llegaron a 3.15× y 2.81×.
+  - **Las capas en observación:** los dos avisos nombraron a las MoE 0 y 3.
+    - **MoE 0, contra los umbrales del 14 de diciembre:** su lse fue 5.16 y 5.17, su brecha (`router_margin[0]`) 0.0104 y 0.0099, y su z 27.20 y 27.23. El sesgo decide el 83% y el 81% de sus tokens. Del paso 8750 al 10750, el lse subió 0.82. Las cuatro últimas medidas de esa subida en 2,000 pasos fueron 1.23, 0.95, 0.88 y 0.82: va a menos, pero todavía no baja del 0.4 que diría que se frena sola. Su experto más cargado tiene 1.34× y 1.19× en la validación, y la capa de lse más alto después de ella es la MoE 22, con 2.37 y 2.40. No cruza ningún umbral.
+    - **MoE 1:** rango de 0.34 y 0.32 (14.3× y 14.1× la brecha).
+    - **MoE 2:** rango de 0.36 y 0.39 (15.9× y 17.9× la brecha). Su experto más cargado tiene 1.52× y 1.39× en la validación.
+    - **MoE 3:** rango de 0.79 en las dos (46.9× y 48.3× la brecha). Su experto más cargado tiene 1.41× y 1.53× en la validación.
+    - **MoE 15:** 1.99× y 1.74× en la validación, con la ventana de entrenamiento en 1.011× en el 10750.
+  - **Las muestras:**
+    - La greedy tardó 33.7 s en las dos evaluaciones, y la muestreada, 35.4 y 35.6 s. El `rep4` fue 0.38 y 0.42 con greedy, y 0.07 y 0.12 muestreando.
+    - **La capital:** Bogotá en las cuatro, con datos inventados (la muestreada del 10750 le pone 23 departamentos).
+    - **El planeta:** Júpiter en tres de las cuatro. La muestreada del 10750 dijo Neptuno y después Plutón.
+    - **Fibonacci:** funcionan tres de las cuatro, la muestreada del 10750 empezando en 1. La greedy del 10750 devuelve siempre 0 (`n <= 1: return 0`).
+    - **El tren:** tres de las cuatro llegan a 60 km/h; la muestreada del 10705 se corta antes.
+  - **El relevo:**
+    - 4 subidas (10773, 10842, 10911 y 10952), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-b` (el 10952) y tardó 213 s.
+    - **El candado no se soltó al primer intento:** `release_failed`, con `Conflict … moved from 0373a618`, justo después del aplastado. Va en 14 de los 30 turnos. El resultado del reintento del notebook no queda en el `.relevo.json`; si también falló, el candado vence a más tardar a las 02:48 UTC del 16.
+- **Conclusión:** turno sano y entero, en una máquina lenta.
+- **Siguiente:**
+  - El turno 31, desde el 10952 del respaldo `ludwig2-respaldo-b`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas.
+  - **Es el que pasa a los datos de la sesión 2 de la T1.** A `ludwig2-shards-1` le quedan 31 pasos, y el shard 28 empieza en el paso 10983. Si el archivo no coincide con el manifiesto, el lector lanza un error y el turno se corta ahí, así que conviene mirar el log cuando pase ese paso.
+  - Quedan 2.84B tokens, entre 20 y 22 turnos.
+  - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
