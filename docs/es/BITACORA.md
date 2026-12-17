@@ -2729,3 +2729,44 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **La prueba en CPU del techo del router (P43),** que el chat de diseño quería antes del paso ~14,000: faltan ~2,500 pasos, unos 9 turnos.
   - Quedan 2.56B tokens, entre 18 y 20 turnos.
   - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
+
+## 2026-12-17 · tronco4: turno 33, pasos 11483–11749
+
+- **Qué:** el turno 33 del `tronco4`, entero: terminó por tiempo. Sin picos de pérdida ni saltos de FP16.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `d7043ab`. Siguió desde el 11483 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos y sin `changed_args`. Leer el checkpoint tardó 1,144 s.
+- **Archivos:** `results/tronco/tronco4/turno33_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 266 pasos en 10.66 h, a 3,673 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 142.7 s. El tronco queda en 4.160B tokens, el 18.5% de los 22.54B.
+  - **`z_out` dejó de subir:** 15.9 en los últimos 50 pasos, por debajo del 16.4 que puso el turno 32. En el turno subió 0.02 cada 100 pasos (±0.04), contra 0.31 en el anterior. Se quedó en el nivel nuevo: antes del episodio estaba en 11.2.
+  - **Val bpb:** 0.7483 en el paso 11483 (la evaluación al reanudar) y 0.7480 en el 11500. Por dominio en el 11500: inglés 1.0398, español 0.9263, Python 0.5501, JavaScript 0.4614 y matemática 0.6973.
+    - **La validación casi se frenó.** Del 11000 al 11500 bajó 0.0007, la menor bajada en 500 pasos desde el paso 3000. Las anteriores fueron 0.0036 (hasta el 10750), 0.0034 (11000) y 0.0013 (11250). Pasa el límite de 0.748 del turno 32 por 0.00004.
+    - **Tres cuartos del freno son del español:** subió de 0.9217 a 0.9263 en esos 500 pasos, y los otros cuatro siguieron bajando. Los otros cuatro bajaron la media 0.0017, contra 0.0020–0.0023 en los tres tramos de 500 pasos del 9500 al 11000.
+    - **Ya tuvo rachas así,** y pasaron solas: subió 0.0050 del 8500 al 8750, y no mejoró del 9500 al 9907. Esta ya dura 500 pasos, tanto como la más larga desde el paso 3000 (504, del 5426 al 5930).
+  - **Otra medida que cambió de ritmo:** `qk_gain_max` (el mayor producto de las ganancias de las normas de Q y K, que acota los logits de la atención) subió 0.20 del 11000 al 11500, de 4.07 a 4.27. No subía tan rápido desde el paso ~3000; en los 500 pasos anteriores subió 0.03.
+  - **La norma del gradiente** promedió 0.102. Un solo paso pasó de 0.35: 0.461, en el 11549. La CE de entrenamiento bajó de 2.32 en los primeros 50 pasos a 2.28 en los últimos 50. La escala de FP16 siguió en 131,072.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.38×; 3 de los 266 pasos pasaron de 2×. El mayor fue 3.66×, en el paso 11686, con 1.21× en el anterior y 1.40× en el siguiente: un paso aislado. Es el mayor desde el lote doble del paso 7630.
+  - **Las capas en observación:** los dos avisos nombraron a las MoE 0 y 3.
+    - **MoE 0, contra los umbrales del 14 de diciembre:** su lse fue 5.56 y 5.72, su brecha (`router_margin[0]`) 0.0071 y 0.0063, y su z 31.57 y 33.44. La brecha del 11500 es la más baja del tronco. El sesgo decide el 82% de sus tokens en las dos. Del paso 9500 al 11500, el lse subió 1.08; las tres medidas anteriores fueron 0.82, 0.95 y 0.99, así que va un poco más rápido. Su experto más cargado tiene 1.148× y 1.211× en la validación, y la capa de lse más alto después de ella es la MoE 22, con 2.42 en las dos. No cruza ningún umbral.
+      - **El plazo:** al ritmo de los últimos 2,000 pasos llega a lse 8 hacia el paso 15,700; al de los últimos 500, hacia el 14,700.
+      - Su z todavía no pasa de 34.5. La capa de z más baja es la MoE 15, con 3.51, lejos del 1.5 de la alarma.
+    - **MoE 1:** rango de 0.27 y 0.34 (12.5× y 15.4× la brecha).
+    - **MoE 2:** rango de 0.44 y 0.40 (19.0× y 17.8× la brecha). Su experto más cargado tiene 1.52× y 1.55× en la validación.
+    - **MoE 3:** rango de 0.78 y 0.81 (44.0× y 45.6× la brecha). Su experto más cargado tiene 1.39× y 1.51× en la validación.
+    - **MoE 15:** 1.861× y 1.839× en la validación, con la ventana de entrenamiento en 1.039× en el 11500.
+  - **Las muestras:**
+    - La greedy tardó 21.4 s en las dos evaluaciones, y la muestreada, 23.2 s. El `rep4` fue 0.40 y 0.46 con greedy, y 0.13 y 0.18 muestreando.
+    - **La capital:** Bogotá en las cuatro.
+    - **El planeta:** ninguna respondió Júpiter (Neptuno dos veces, la Tierra y Urano). Van doce seguidas, desde el paso 10952.
+    - **Fibonacci:** no funciona ninguna, porque falta o falla un caso base. Con el turno 32 son 1 de 8; en los turnos 29 a 31 fueron 11 de 12. La validación de Python sí sigue bajando (0.5522 en el 11000, 0.5501 en el 11500).
+    - **El tren:** las cuatro llegan a 60 km/h.
+  - **El relevo:**
+    - 4 subidas (11558, 11634, 11710 y 11749), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-a2` (el 11749) y tardó 196 s. El candado se soltó al primer intento: 15 `release_failed` en 33 turnos.
+- **Pregunta abierta para el chat de diseño:** desde el episodio de los pasos 11128–11213 cambiaron casi a la vez el nivel de `z_out`, el ritmo de `qk_gain_max`, la validación de español y las respuestas de Fibonacci. ¿Es una racha más o el modelo quedó distinto? La pérdida y el balanceo siguen bien, y los otros cuatro dominios siguen bajando.
+- **Conclusión:** turno sano y entero. `z_out` se estabilizó. Lo que queda en observación es la validación de español.
+- **Siguiente:**
+  - El turno 34, desde el 11749 del respaldo `ludwig2-respaldo-a2`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Si su primera evaluación da más de 0.755, se para.
+  - Sus evaluaciones del 11750 y el 12000 dicen si el freno pasa. Si en el 12000 el español no ha bajado de 0.9217, serán 1,000 pasos sin un mínimo nuevo, el doble de la racha más larga desde el 3000, y se le lleva al chat de diseño.
+  - **La prueba en CPU del techo del router (P43):** faltan ~2,250 pasos para el 14,000, unos 8 turnos.
+  - Quedan 2.42B tokens, entre 17 y 19 turnos.
+  - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
