@@ -2770,3 +2770,49 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **La prueba en CPU del techo del router (P43):** faltan ~2,250 pasos para el 14,000, unos 8 turnos.
   - Quedan 2.42B tokens, entre 17 y 19 turnos.
   - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
+
+## 2026-12-17 · tronco4: turno 34, pasos 11749–11903, un turno corto
+
+- **Qué:** el turno 34 del `tronco4`, corto: a la cuenta le quedaban menos de 8 h de cuota de GPU, así que Pipe bajó el tope del turno a 7 h. Terminó por ese tope.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `d7043ab`. Siguió desde el 11749 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos y sin `changed_args`. Leer el checkpoint tardó 1,120 s.
+  - **Cómo se acorta un turno:** en la copia del notebook de ese turno se cambia el `11.0` de `horas = round(11.0 - …)` por las horas disponibles menos media hora. `max_hours` no cuenta en `changed_args`, así que la corrida es la misma: solo para antes, y guarda, sube, respalda y suelta el candado como siempre.
+- **Archivos:** `results/tronco/tronco4/turno34_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 154 pasos en 6.63 h, a 3,441 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 152.4 s: una máquina lenta, como las de los turnos 29 y 30. El tronco queda en 4.240B tokens, el 18.8% de los 22.54B.
+  - **Val bpb:** 0.7446 en el paso 11749 (la evaluación al reanudar) y en el 11750. Por dominio en el 11750: inglés 1.0374, español 0.9175, Python 0.5485, JavaScript 0.4599 y matemática 0.6955. Por corto, el turno no llegó a la evaluación del 12000.
+    - **El freno de los turnos 32 y 33 pasó solo.** Del 11500 al 11750 la validación bajó 0.0034, la mayor bajada en 250 pasos desde el 10250. Bajaron los cinco dominios, y el español marcó un mínimo nuevo: 0.9174, contra 0.9217 en el 11000. Su racha sin mejorar duró 749 pasos, la más larga desde el paso 3000.
+  - **`z_out`** siguió quieto, entre 15.3 y 16.0 por bloques de 50 pasos.
+  - **`qk_gain_max`** fue 4.45 en las dos evaluaciones. Sigue subiendo rápido: 0.06, 0.14 y 0.18 en los últimos tres tramos de 250 pasos, contra 0.03 en los 500 pasos anteriores al 11000.
+  - **Picos de pérdida:** uno, en el paso 11833 (+0.34 sobre la media, 5.0σ). Sin saltos de FP16: la escala sigue en 131,072.
+  - **La norma del gradiente** promedió 0.100, con un máximo de 0.254 en el paso 11856. La CE de entrenamiento bajó de 2.26 en los primeros 50 pasos entrenados a 2.23 en los últimos 50.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.36×; 2 de los 153 pasos entrenados pasaron de 2×. El mayor fue 2.46×, en el paso 11900.
+  - **Las capas en observación:** los dos avisos nombraron a las MoE 0 y 3.
+    - **MoE 0, contra los umbrales del 14 de diciembre:** su lse fue 5.58 y 5.59, su brecha (`router_margin[0]`) 0.0074 y 0.0073, y su z 31.89 y 31.98. El sesgo decide el 82% y el 83% de sus tokens. Del paso 9750 al 11750, el lse subió 0.84, contra 1.08 en la medida anterior. Entre dos evaluaciones a 250 pasos, su lse sube o baja hasta ~0.15 (del 11500 al 11750 bajó 0.13), así que la lectura no cambia: sigue subiendo ~0.5 por cada 1,000 pasos. Su experto más cargado tiene 1.36× en la validación en las dos, y la capa de lse más alto después de ella es la MoE 22, con 2.43 y 2.44. No cruza ningún umbral.
+    - **MoE 1:** rango de 0.27 en las dos (12.5× y 12.7× la brecha).
+    - **MoE 2:** rango de 0.46 en las dos (19.0× y 18.9× la brecha). Su experto más cargado tiene 1.60× y 1.59× en la validación.
+    - **MoE 3:** rango de 0.81 en las dos (44.6× y 44.7× la brecha). Su experto más cargado tiene 1.46× y 1.47× en la validación.
+    - **MoE 15:** 1.708× y 1.808× en la validación. Su ventana de entrenamiento del 11750 (1.119×) cubre un solo paso, porque es justo después de reanudar.
+  - **Las muestras:**
+    - La greedy tardó 33.9 y 33.7 s, y la muestreada, 35.6 y 35.3 s. El `rep4` fue 0.18 y 0.34 con greedy, y 0.14 y 0.11 muestreando.
+    - **La capital:** Bogotá en las cuatro. **El planeta:** Júpiter en las cuatro, con datos inventados. **Fibonacci:** no funciona ninguna. **El tren:** ninguna llega a 60 km/h.
+    - **En todo el tronco,** contando las cuatro preguntas que se pueden calificar (Bogotá o Júpiter en la primera frase, el código de Fibonacci da la serie para n = 1 a 8, y el tren llega a «60 km/h»), con greedy y muestreadas juntas:
+
+      | Turnos | Aciertos |
+      |---|---|
+      | 1 a 20 | 23–25% |
+      | 21 a 25 | 42% |
+      | 26 a 28 | 52% |
+      | 29 a 31 | 71% |
+      | 32 a 34 | 46% |
+
+    - **Bajaron desde los turnos 29 a 31, sobre todo Fibonacci** (11 de 12, y ahora 1 de 12), y quedaron como en los turnos 26 a 28. Valen menos de lo que parece, porque dos evaluaciones seguidas dan casi las mismas respuestas (las greedy del 11749 y el 11750 son iguales). La validación de Python, con miles de documentos, siguió bajando: 0.5522 en el 11000 y 0.5485 en el 11750.
+  - **El relevo:**
+    - 3 subidas (11819, 11890 y 11903), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-b` (el 11903) y tardó 228 s. El candado se soltó al primer intento: 15 `release_failed` en 34 turnos.
+- **Conclusión:** turno corto y sano. La validación volvió a bajar en los cinco dominios. La pregunta abierta del turno 33 queda respondida: fue otra racha del español. Sigue en observación `qk_gain_max`.
+- **Siguiente:**
+  - El turno 35, desde el 11903 del respaldo `ludwig2-respaldo-b`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Si su primera evaluación da más de 0.755, se para.
+  - La escala de FP16 se duplica después de 1,000 pasos buenos desde el último salto, hacia el paso 12,185: en el turno 35 o el 36. Ahí se mira si vuelven los saltos.
+  - **La prueba en CPU del techo del router (P43):** faltan ~2,100 pasos para el 14,000, unos 8 turnos enteros. El mensaje para el chat de diseño la pide.
+  - Quedan 2.34B tokens, unos 17 turnos enteros.
+  - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.

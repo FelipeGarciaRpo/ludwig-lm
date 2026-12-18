@@ -1,0 +1,129 @@
+{
+ "session": "99f9324e75ef4656b896be039c275b1e",
+ "by": "cuenta 1",
+ "train_exit": 0,
+ "lock_lost": null,
+ "resumed_from": {
+  "where": "kaggle",
+  "step": 11749
+ },
+ "uploaded_step": 11903,
+ "last_local": "step_011903",
+ "events": [
+  {
+   "kind": "lock",
+   "time": 1797534538.4,
+   "by": "cuenta 1",
+   "session": "99f9324e",
+   "until": 1797541738
+  },
+  {
+   "kind": "resume_from",
+   "time": 1797534544.0,
+   "by": "cuenta 1",
+   "session": "99f9324e",
+   "where": "kaggle",
+   "step": 11749
+  },
+  {
+   "kind": "in_place",
+   "time": 1797534544.0,
+   "by": "cuenta 1",
+   "session": "99f9324e",
+   "step": 11749
+  },
+  {
+   "kind": "upload",
+   "time": 1797546782.6,
+   "by": "cuenta 1",
+   "session": "99f9324e",
+   "step": 11819,
+   "GiB": 11.46,
+   "seconds": 112.6,
+   "kept": [
+    11749,
+    11819
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1797546782.9,
+   "by": "cuenta 1",
+   "session": "99f9324e",
+   "step": 11710,
+   "path": "checkpoints/tronco4/step_011710",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1797557699.0,
+   "by": "cuenta 1",
+   "session": "99f9324e",
+   "step": 11890,
+   "GiB": 11.46,
+   "seconds": 112.2,
+   "kept": [
+    11819,
+    11890
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1797557699.4,
+   "by": "cuenta 1",
+   "session": "99f9324e",
+   "step": 11749,
+   "path": "checkpoints/tronco4/step_011749",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1797559693.5,
+   "by": "cuenta 1",
+   "session": "99f9324e",
+   "step": 11903,
+   "GiB": 11.46,
+   "seconds": 73.3,
+   "kept": [
+    11890,
+    11903
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1797559693.8,
+   "by": "cuenta 1",
+   "session": "99f9324e",
+   "step": 11819,
+   "path": "checkpoints/tronco4/step_011819",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "backup",
+   "time": 1797559922.5,
+   "by": "cuenta 1",
+   "session": "99f9324e",
+   "dataset": "<usuario>/ludwig2-respaldo-b",
+   "step": 11903,
+   "seconds": 228.3
+  },
+  {
+   "kind": "squash",
+   "time": 1797559922.9,
+   "by": "cuenta 1",
+   "session": "99f9324e"
+  },
+  {
+   "kind": "release",
+   "time": 1797559923.7,
+   "by": "cuenta 1",
+   "session": "99f9324e"
+  }
+ ]
+}
