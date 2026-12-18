@@ -1,0 +1,130 @@
+{
+ "session": "2501d303f0214022a592a8e63563efa2",
+ "by": "cuenta 1",
+ "train_exit": 0,
+ "lock_lost": null,
+ "resumed_from": {
+  "where": "kaggle",
+  "step": 11903
+ },
+ "uploaded_step": 12065,
+ "last_local": "step_012065",
+ "events": [
+  {
+   "kind": "lock",
+   "time": 1797569656.9,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "until": 1797576857
+  },
+  {
+   "kind": "resume_from",
+   "time": 1797569663.9,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "where": "kaggle",
+   "step": 11903
+  },
+  {
+   "kind": "in_place",
+   "time": 1797569663.9,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "step": 11903
+  },
+  {
+   "kind": "upload",
+   "time": 1797581477.6,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "step": 11976,
+   "GiB": 11.46,
+   "seconds": 110.3,
+   "kept": [
+    11903,
+    11976
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1797581477.8,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "step": 11890,
+   "path": "checkpoints/tronco4/step_011890",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1797592458.6,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "step": 12049,
+   "GiB": 11.46,
+   "seconds": 117.3,
+   "kept": [
+    11976,
+    12049
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1797592458.8,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "step": 11903,
+   "path": "checkpoints/tronco4/step_011903",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1797594814.2,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "step": 12065,
+   "GiB": 11.46,
+   "seconds": 74.7,
+   "kept": [
+    12049,
+    12065
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1797594814.4,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "step": 11976,
+   "path": "checkpoints/tronco4/step_011976",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "backup",
+   "time": 1797595032.6,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "dataset": "<usuario>/ludwig2-respaldo-a2",
+   "step": 12065,
+   "seconds": 217.1
+  },
+  {
+   "kind": "squash",
+   "time": 1797595033.1,
+   "by": "cuenta 1",
+   "session": "2501d303"
+  },
+  {
+   "kind": "release_failed",
+   "time": 1797595033.6,
+   "by": "cuenta 1",
+   "session": "2501d303",
+   "error": "Conflict: ludwig-v2-lm/ludwig-v2-lm-1 moved from 4e5ae57f"
+  }
+ ]
+}

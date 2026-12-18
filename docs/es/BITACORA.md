@@ -2816,3 +2816,36 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **La prueba en CPU del techo del router (P43):** faltan ~2,100 pasos para el 14,000, unos 8 turnos enteros. El mensaje para el chat de diseño la pide.
   - Quedan 2.34B tokens, unos 17 turnos enteros.
   - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
+
+## 2026-12-18 · tronco4: turno 35, pasos 11903–12065, otro turno corto
+
+- **Qué:** el turno 35 del `tronco4`, corto (6.76 h). Terminó por su tope de tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `d7043ab`. Siguió desde el 11903 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos y sin `changed_args`. Leer el checkpoint tardó 710 s.
+- **Archivos:** `results/tronco/tronco4/turno35_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 162 pasos a 3,553 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 147.5 s. El tronco queda en 4.325B tokens, el 19.2% de los 22.54B.
+  - **Val bpb:** 0.7443 en el paso 11903 (la evaluación al reanudar) y 0.7420 en el 12000. Por dominio en el 12000: inglés 1.0349, español 0.9162, Python 0.5471, JavaScript 0.4568 y matemática 0.6902. Los cinco son mínimos nuevos. Del 11750 al 12000 bajó 0.0027.
+  - **`z_out`** siguió quieto (15.8–15.9 por bloques de 50 pasos). **`qk_gain_max`** sigue subiendo: 4.55 y 4.62; del 11750 al 12000 subió 0.17.
+  - **Picos de pérdida:** uno, en el paso 11926 (+0.34 sobre la media, 5.8σ). Sin saltos de FP16, con la escala en 131,072.
+  - **La norma del gradiente** promedió 0.102; un solo paso pasó de 0.35 (0.460, en el 12037). La CE de entrenamiento fue 2.27 en los primeros 50 pasos entrenados y 2.25 en los últimos 50.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.37×; 1 de los 161 pasos entrenados pasó de 2× (2.37×, en el 11953).
+  - **Las capas en observación:** el aviso del 11903 nombró a las MoE 0 y 3, y el del 12000, a las MoE 0, 2, 3 y 15.
+    - **MoE 0, contra los umbrales del 14 de diciembre:** su lse fue 5.48 y 5.58, su brecha (`router_margin[0]`) 0.0077 y 0.0078, y su z 30.76 y 31.92. El sesgo decide el 83% y el 84% de sus tokens. Del paso 10000 al 12000, el lse subió 0.56, la menor de las últimas nueve medidas; las dos anteriores fueron 1.08 y 0.84. Desde el máximo del 11500 (5.72) no ha vuelto a subir. Puede estar frenándose, pero todavía no baja del 0.4 que lo diría. Su experto más cargado tiene 1.19× y 1.26× en la validación, y la capa que le sigue en lse es la MoE 22, con 2.39 y 2.41. No cruza ningún umbral.
+    - **MoE 1:** rango de 0.27 y 0.21 (12.3× y 9.6× la brecha).
+    - **MoE 2:** rango de 0.31 y 0.49 (14.4× y 20.2× la brecha, apenas sobre el 20 del aviso). Su experto más cargado tiene 1.46× y 1.54× en la validación.
+    - **MoE 3:** rango de 0.82 y 0.79 (49.5× y 45.9× la brecha). Su experto más cargado tiene 1.37× y 1.48× en la validación.
+    - **MoE 15:** 1.654× y 2.054× en la validación. Por pasar de 2× salió en el aviso. Su ventana de entrenamiento está en 1.006×, así que en el entrenamiento sigue pareja. El máximo del tronco es 2.10× (paso 3750), y el umbral para estudiarla, ~2.5×.
+  - **Las muestras:**
+    - La greedy tardó 33.7 y 33.9 s, y la muestreada, 35.4 y 35.3 s. El `rep4` fue 0.27 y 0.48 con greedy, y 0.10 en las dos muestreadas.
+    - **La capital:** Bogotá en las cuatro. **El planeta:** Júpiter en las dos greedy; las muestreadas dijeron Saturno y la Tierra. **Fibonacci:** funcionan tres de las cuatro. **El tren:** solo la muestreada del 12000 da 60 km/h. Son 10 aciertos de 16, contra el 46% de los turnos 32 a 34.
+  - **El relevo:**
+    - 3 subidas (11976, 12049 y 12065), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-a2` (el 12065) y tardó 217 s.
+    - **El candado no se soltó al primer intento:** `release_failed`, con `Conflict … moved from 4e5ae57f`. Va en 16 de los 35 turnos. Si el reintento del notebook también falló, venció a más tardar a las 13:58 UTC del 18.
+- **Conclusión:** turno sano. La validación sigue bajando en los cinco dominios, y Fibonacci volvió.
+- **Siguiente:**
+  - El turno 36, desde el 12065 del respaldo `ludwig2-respaldo-a2`, con `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Si su primera evaluación da más de 0.755, se para.
+  - **En el turno 36 se duplica la escala de FP16,** hacia el paso 12,185 (van 880 pasos buenos de 1,000). Un salto suelto ahí es normal; se mira si vienen varios juntos, como en el turno 31.
+  - La prueba en CPU del techo del router (P43): faltan ~1,900 pasos para el 14,000, unos 7 turnos enteros.
+  - Quedan 2.25B tokens, unos 16 turnos enteros.
+  - La sesión 3 de la T1, con `ludwig2-shards-2` como entrada.
