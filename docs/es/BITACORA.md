@@ -2870,3 +2870,35 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **El relevo:** 3 subidas (12142, 12220 y 12241), cada una seguida de la purga del checkpoint que rotaba. El respaldo fue a `ludwig2-respaldo-b` (el 12241) y tardó 362 s. El candado se soltó al primer intento.
 - **Conclusión:** turno corto y sano. La escala de FP16 se duplicó sin saltos.
 - **Siguiente:** el turno 37, desde el 12241 del respaldo `ludwig2-respaldo-b`. Ya corrió: es la entrada siguiente.
+
+## 2026-12-22 · tronco4: turno 37, pasos 12241–12492
+
+- **Qué:** el turno 37 del `tronco4`, entero (10.73 h). Terminó por su tope de tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `d7043ab`. Siguió desde el 12241 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos y sin `changed_args`. Leer el checkpoint tardó 758 s.
+- **Archivos:** `results/tronco/tronco4/turno37_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 251 pasos a 3,443 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 152.4 s: una máquina lenta, como la del turno 34. El tronco queda en 4.549B tokens, el 20.2% de los 22.54B.
+  - **Val bpb:** 0.7414 en el paso 12241 (la evaluación al reanudar) y 0.7412 en el 12250. Por dominio en el 12250: inglés 1.0325, español 0.9158, Python 0.5463, JavaScript 0.4571 y matemática 0.6901. Inglés, español y matemática marcan mínimos nuevos, y Python lo marcó en el 12241 (0.5463). El inglés ya borró la subida del 12065.
+  - **`z_out`** siguió bajando: de 13.4 a 12.9 por bloques de 50 pasos. **`qk_gain_max`:** 4.78 y 4.79. Del 12000 al 12250 subió 0.17.
+  - **Picos de pérdida:** cinco, la mayor cantidad en un turno desde el 22: 12331 (6.8σ), 12369 (4.0σ), 12375 (5.0σ), 12403 (+1.60 sobre la media, 28.0σ) y 12404 (+0.82, 14.3σ).
+    - El del 12403 es el segundo más grande del tronco, después del 11377 (29.9σ). Con el 12404 forman el cuarto par de picos seguidos; los otros fueron 1158–1159, 3873–3874 y 4917–4918.
+    - En un paso saltado no se actualiza nada, así que el modelo del 12405 es el mismo del 12403, y en el 12405 la CE ya estaba en 2.24. Lo raro eran esos dos lotes, no el modelo.
+    - El turno terminó con 5 picos en la ventana de 200 pasos, la mitad del tope de `spike_stop`.
+  - **FP16:** sin saltos, con la escala en 262,144.
+  - **La norma del gradiente** promedió 0.099, con un máximo de 0.233 en el paso 12246. La CE de entrenamiento bajó de 2.30 en los primeros 50 pasos entrenados a 2.27 en los últimos 50.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.38×; 3 de los 246 pasos entrenados pasaron de 2×. El mayor fue 2.94×, en el paso 12422.
+  - **Las capas en observación:** los dos avisos nombraron a las MoE 0, 2 y 3.
+    - **MoE 0:** lse 5.80 y 5.76, brecha 0.0058 y 0.0061, y z 34.47 y 34.04. El 5.80 y el 0.0058, de la evaluación al reanudar, son el lse más alto y la brecha más baja del tronco. El sesgo decide el 78% de sus tokens. Del paso 10250 al 12250, el lse subió 0.67. Su experto más cargado tiene 1.21× y 1.17× en la validación, y la capa que le sigue en lse es la MoE 22, con 2.41. No cruza ningún umbral. Su z quedó a 0.03 del 34.5 desde el que `z_router_below_alarm` ya no puede saltar.
+    - **MoE 1:** rango de 0.23 y 0.26 (10.5× y 11.9× la brecha).
+    - **MoE 2:** rango de 0.50 y 0.49 (20.6× y 21.5× la brecha, sobre el 20 del aviso). Su experto más cargado tiene 1.49× y 1.65× en la validación.
+    - **MoE 3:** rango de 0.84 y 0.80 (47.1× y 46.4× la brecha). Su experto más cargado tiene 1.53× y 1.48× en la validación.
+    - **MoE 15:** 1.82× y 1.76× en la validación, y 1.04× en su ventana de entrenamiento.
+  - **Las muestras:**
+    - La greedy tardó 21.6 y 21.5 s, y la muestreada, 23.3 y 23.4 s. El `rep4` fue 0.25 y 0.36 con greedy, y 0.20 y 0.21 muestreando.
+    - **La capital:** Bogotá en las dos greedy. **El planeta:** Mercurio en las cuatro. **Fibonacci:** solo funciona la greedy del 12250. **El tren:** ninguna llega a 60 km/h. Son 3 aciertos de 16.
+  - **El relevo:**
+    - 4 subidas (12311, 12382, 12454 y 12492), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-a2` (el 12492) y tardó 219 s.
+    - **El candado no se soltó al primer intento:** `release_failed`, con `Conflict … moved from 0066d4d4`. Va en 17 de los 37 turnos. El turno 38 tomó el candado una hora después.
+- **Conclusión:** turno sano. Se saltaron los dos picos seguidos del 12403, y la pérdida siguió como antes.
+- **Siguiente:** el turno 38, desde el 12492 del respaldo `ludwig2-respaldo-a2`. Ya corrió: es la entrada siguiente.
