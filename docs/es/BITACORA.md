@@ -2902,3 +2902,32 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
     - **El candado no se soltó al primer intento:** `release_failed`, con `Conflict … moved from 0066d4d4`. Va en 17 de los 37 turnos. El turno 38 tomó el candado una hora después.
 - **Conclusión:** turno sano. Se saltaron los dos picos seguidos del 12403, y la pérdida siguió como antes.
 - **Siguiente:** el turno 38, desde el 12492 del respaldo `ludwig2-respaldo-a2`. Ya corrió: es la entrada siguiente.
+
+## 2026-12-22 · tronco4: turno 38, pasos 12492–12749
+
+- **Qué:** el turno 38 del `tronco4`, entero (10.79 h). Terminó por su tope de tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `d7043ab`. Siguió desde el 12492 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos y sin `changed_args`. Leer el checkpoint tardó 646 s.
+- **Archivos:** `results/tronco/tronco4/turno38_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 257 pasos a 3,505 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 149.6 s. El tronco queda en 4.684B tokens, el 20.8% de los 22.54B.
+  - **Val bpb:** 0.7401 en el paso 12492 (la evaluación al reanudar) y en el 12500. El 0.74006 del 12500 es el mínimo del tronco. Por dominio en el 12500: inglés 1.0329, español 0.9130, Python 0.5449, JavaScript 0.4559 y matemática 0.6893. Español y Python marcan mínimos nuevos, y JavaScript y la matemática los marcaron en el 12492 (0.4556 y 0.6891). Del 12250 al 12500 bajó 0.0012.
+  - **`z_out`** siguió bajando: de 12.8 a 12.3 por bloques de 50 pasos. **`qk_gain_max`:** 4.90 en las dos. Del 12250 al 12500 subió 0.12.
+  - **Picos de pérdida:** dos, en los pasos 12520 (4.7σ) y 12743 (4.8σ). La ventana de `spike_stop` se vacía al reanudar, así que el 12520 contó como el primero. Con los cinco del turno 37 habrían sido 6 de 10.
+  - **FP16:** sin saltos, con la escala en 262,144.
+  - **La norma del gradiente** promedió 0.100, con un máximo de 0.206 en el paso 12693. La CE de entrenamiento fue 2.283 en los primeros 50 pasos entrenados y 2.275 en los últimos 50.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.36×; 5 de los 255 pasos entrenados pasaron de 2×. El mayor fue 2.36×, en el paso 12653.
+  - **Las capas en observación:** el aviso del 12492 nombró a las MoE 0 y 3, y el del 12500, a las MoE 0, 3 y 15.
+    - **MoE 0:** lse 5.75 y 5.71, brecha 0.0064 y 0.0067, y z 33.96 y 33.45. El sesgo decide el 78% de sus tokens. Del paso 10500 al 12500, el lse subió 0.55. Su experto más cargado tiene 1.32× y 1.16× en la validación, y la capa que le sigue en lse es la MoE 22, con 2.40 y 2.39. No cruza ningún umbral.
+    - **MoE 1:** rango de 0.20 y 0.19 (8.7× y 8.2× la brecha).
+    - **MoE 2:** rango de 0.37 y 0.39 (16.0× y 17.5× la brecha). Su experto más cargado tiene 1.62× y 1.54× en la validación.
+    - **MoE 3:** rango de 0.74 y 0.73 (39.9× y 39.8× la brecha). Su experto más cargado tiene 1.53× y 1.51× en la validación.
+    - **MoE 15:** 1.67× y 2.128× en la validación. El 2.128× es su máximo del tronco, fuera del 3.01× del paso 0; el anterior era 2.104×, en el paso 3750. En su ventana de entrenamiento tiene 1.05×, y el umbral para estudiarla es ~2.5×.
+  - **Las muestras:**
+    - La greedy tardó 21.4 s en las dos, y la muestreada, 23.0 y 22.9 s. El `rep4` fue 0.47 y 0.35 con greedy, y 0.09 y 0.10 muestreando.
+    - **La capital:** Bogotá en las cuatro. **El planeta:** Júpiter solo en la greedy del 12500; las otras dicen Mercurio o Neptuno. **Fibonacci** y **el tren:** ninguna. Son 5 aciertos de 16.
+  - **El relevo:**
+    - 4 subidas (12564, 12637, 12710 y 12749), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-b` (el 12749) y tardó 224 s.
+    - **El candado no se soltó al primer intento:** `release_failed`, con `Conflict … moved from c06ad3b4`. Va en 18 de los 38 turnos.
+- **Conclusión:** turno sano, con el mínimo nuevo de la validación. La MoE 15 marcó su máximo en la validación, lejos del umbral.
+- **Siguiente:** el turno 39, desde el 12749 del respaldo `ludwig2-respaldo-b`. Ya corrió: es la entrada siguiente.
