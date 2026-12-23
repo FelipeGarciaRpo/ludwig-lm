@@ -684,7 +684,7 @@ Un turno: toma el candado en Hugging Face, sigue desde el checkpoint más nuevo 
 | `prueba-arreglo` | Sigue 26 pasos desde un checkpoint de Hugging Face con el arreglo de la P35, sin guardar ni subir nada, y dice si el balanceo vuelve y la pérdida sigue su curva | ~40 min |"""),
     code(r'''MODO = "tronco"          # tronco · sonda · prueba-arreglo · prueba-relevo · prueba-respaldo · g0-16k
 CUENTA = "cuenta 1"      # tu etiqueta en el relevo: nunca el usuario de Kaggle ni el correo
-COMMIT = "d7043ab9e7ec58eac4d364438017061e67da5819"  # el del tronco4 con la parada por picos en 10 (P42); antes 99951bf (P41), d12c7f4 (P40), 552f2cc (P39), 3c22be6 (P38), 0db2b46 (P37) y, en el turno 1, d3822be
+COMMIT = "b00aaa9137e4964add6d1b4372e27870ead738fd"  # el del tronco4 con el techo del router (P43); antes d7043ab (P42), 99951bf (P41), d12c7f4 (P40), 552f2cc (P39), 3c22be6 (P38), 0db2b46 (P37) y, en el turno 1, d3822be
 REPO_URL = "https://github.com/FelipeGarciaRpo/ludwig-lm"
 HF_REPO = "ludwig-v2-lm/ludwig-v2-lm-1"                       # privado, de la organización
 HF_REPO_PRUEBA = "ludwig-v2-lm/ludwig-v2-lm-1-relevo-prueba"  # privado: solo para prueba-relevo
@@ -1007,7 +1007,7 @@ En `/tmp` nunca hay más de dos checkpoints a la vez (~23 GiB). El de partida se
 **Qué mirar mientras corre** (P35). Si pasa alguna de estas cosas, avisa por WhatsApp; el turno sigue solo:
 - **`load max/mean`** en cada línea `[train]`: después de los primeros pasos debería rondar 1.4–1.6 y saltar de un paso al otro como ruido. Las dos señales de que el balanceo se está yendo son que suba varios pasos seguidos (olas, como en el `tronco3` desde su paso 500) o que alterne arriba y abajo en cada paso (zig-zag, como en el primer tronco). Si se rompe, el turno se detiene solo y guarda (`stopped_balance`): no lo relances.
 - **`[alarm] … expert_bias_differs_between_gpus`:** las dos GPUs dejaron de tener el mismo sesgo. No debería pasar nunca: avisa y no relances.
-- **`[eval] watch: MoE layer …`**, en las evaluaciones (cada 250 pasos): en esa capa el sesgo decide más del 80% de los tokens, su rango pasa de 20× la brecha o el experto más cargado pasa de 2×. En el `tronco4` sale en las capas MoE 0 y 1 desde el paso ~1750, y están en observación (bitácora, turnos 5 y 6): avisa si sale en otra capa, o si en la 0 o la 1 el experto más cargado pasa de 2×. En el `tronco3` salía en las 23 capas desde el paso 250.
+- **`[eval] watch: MoE layer …`**, en las evaluaciones (cada 250 pasos): en esa capa el sesgo decide más del 80% de los tokens, su rango pasa de 20× la brecha o el experto más cargado pasa de 2×. En el `tronco4` sale en las capas MoE 0 y 1 desde el paso ~1750, y están en observación (bitácora, turnos 5 y 6): avisa si sale en otra capa, o si en la 0 o la 1 el experto más cargado pasa de 2×. En el `tronco3` salía en las 23 capas desde el paso 250. Desde la P43 también salta en una capa cuyo nivel (lse) pase de 6, a menos de 1 del techo, o cuyo nivel más 3 dispersiones entre los tokens pase de 13. Lo primero se espera pronto en la MoE 0 y solo dice que se acerca al techo, que la frena solo; lo segundo, avísalo.
 - **`z_router`**, el nivel del router: va a seguir bajando hasta que el piso (P34) sostenga cada capa en lse ~1.5, y con la regla por cuantiles eso ya no amenaza el balanceo. `[alarm] … z_router_below_alarm` quiere decir que el piso no sostiene: avisa, pero no es urgente.
 
 **Las muestras** (P38, P39): después de cada evaluación, el modelo continúa dos veces los 8 textos de `configs/muestras_v1.json`, 64 tokens cada vez.

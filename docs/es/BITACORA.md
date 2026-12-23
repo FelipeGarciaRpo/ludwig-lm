@@ -3005,3 +3005,66 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - El turno 41, desde el 13179 del respaldo `ludwig2-respaldo-b`, con el código de la P43 (la entrada siguiente) y `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Si su primera evaluación da más de 0.755, se para. Sus evaluaciones son la del 13179 y la del 13250.
   - La escala de FP16 se duplica en el turno 41, hacia el paso ~13,200.
   - Quedan 1.667B tokens, unos 12 turnos enteros. La sesión 3 de la T1 (`ludwig2-shards-3`) tiene que estar antes.
+
+## 2026-12-23 · El techo del nivel del router (P43) entra en el turno 41
+
+- **Qué:** el techo del nivel del router (P43), el espejo del piso de la P33/P34, con peso 0.05 y τ = 7 (`router_ceiling` y `router_ceiling_lse` en `configs/tronco_v4.json`), y dos avisos nuevos en la vigilancia de cada evaluación. Lo decidió Pipe el 23 de diciembre de 2026, después del laboratorio de CPU y de una segunda opinión de Gemini. Entra en el turno 41.
+  - Desde el 22 de diciembre ya no hay chat de diseño. Cada propuesta pasa antes por el laboratorio de CPU, con sus criterios escritos antes de correrla; las grandes llevan además una segunda opinión de otra familia de modelos, y decide Pipe.
+- **Dónde:** en el PC, en CPU (torch 2.15.0, transformers 5.22.2). El laboratorio es el AFMoE de 7M de `results/diagnostico_moe/moe_lab.py`, con el router, el balanceador y el piso del repo. Las pruebas de `train.py` corrieron con los 2 procesos lanzados a mano, porque en Windows `torchrun` necesita libuv; el script y sus comprobaciones son los mismos.
+- **Archivos:** en `results/diagnostico_moe/`:
+  - `runs/P43_*`: las 5 corridas del laboratorio;
+  - `p43_tabla.py` → `p43_tabla.txt`, `p43_cruce.py` → `p43_cruce.txt` y `p43_tronco.py` → `p43_tronco.txt`;
+  - `p43_revision/`: el resumen que se le mandó a Gemini y su respuesta.
+
+  Las dos rutas locales de las filas de config de las corridas quedan como `<repo con la P43>` y `<datos>`, y las de `p43_cruce.txt`, como `<old>` y `<new>`. En la respuesta de Gemini, un nombre queda como `<autor>`.
+- **Por qué:** el lse de la MoE 0 pasó de 4.41 en el paso 9000 a 5.95 en el 13000. Subió 0.59 en 2,000 pasos, más que el 0.4 que diría que frena sola (la entrada anterior). Nada lo frena: `router_z` vale 0 (P30), y solo el weight decay del router tira hacia abajo. Las otras 22 capas MoE estaban en 1.59–2.44 en el 13000 (`p43_tronco.txt` y `turno40_cuenta-1.jsonl`).
+- **El cambio:**
+  - **El término:** `router_ceiling × relu(lse.mean() − router_ceiling_lse)²` por capa MoE, sumado y dividido entre las 23 capas, igual que el piso. Vale exactamente 0 mientras ninguna capa pase de τ.
+  - **El código:** `moe_losses` devuelve también el término del techo, en una tupla de 9 en vez de 8; tiene una sola llamada, en `afmoe.py`. `train.py` tiene `--router-ceiling` (0 por defecto: apagado) y `--router-ceiling-lse` (8 por defecto).
+  - **Los registros:**
+    - cada paso escribe el término del techo con 3 cifras significativas (`router_ceiling`), así que solo vale 0 mientras no actúa;
+    - al reanudar, la fila `resume` trae `new_args`, los argumentos que el código del checkpoint no tenía.
+  - **La vigilancia de cada evaluación** (P30, P31) avisa también de dos cosas:
+    - una capa a menos de 1 del techo (sobre 6);
+    - una capa cuyo nivel más 3 dispersiones entre los tokens, √(z − lse²), pase de 13. En el `tronco4`, hasta el paso 13000, lo más alto fue 10.06 (la MoE 3, en el 6750), y lo de la MoE 0, 8.88 (en el 13000).
+
+    La fila `router_layer_watch` trae ahora la dispersión de cada capa nombrada. Solo avisa: no detiene la corrida.
+- **El laboratorio** (`p43_tabla.txt`):
+  - **Cómo:** 600 pasos por corrida, 250 de calentamiento. La capa 0 recibe un empuje hacia arriba, `−0.003 × lse.mean()` en la pérdida, y el techo va en τ 4.5.
+  - **Los criterios, escritos antes de correrlo:** (1) que frene una capa que sube, (2) que no toque las otras capas ni la pérdida y (3) que no cambie ni un bit mientras no actúa.
+  - **Sin techo,** la capa empujada pasó de 3.92 de media en los pasos 0–49 a 26.03 en el paso 600.
+    - Su brecha valió exactamente 0 por primera vez en el paso 348 (lse 12.18), y en todos los pasos desde el 370 (lse 12.97).
+    - Su experto más cargado, en promedio de 50 pasos, pasó de 2× en lse 16.59 y de 5× en 19.12. El de las corridas base estuvo en 1.42–1.56.
+  - **Criterio 1, cumplido:** con techo, la capa empujada se quedó un poco por debajo del exceso de equilibrio δ = empuje × n / (2w), sin rebotar.
+    - Con el peso que equivale por capa a 0.046 en el tronco, quedó 0.66 sobre τ (predicho 0.75).
+    - Con el que equivale a 0.01, quedó 3.24 sobre τ (predicho 3.45).
+    - El weight decay también tira hacia abajo, así que la cuenta es una cota. Los dos techos actuaron por primera vez en el paso 108.
+  - **Criterio 2, cumplido:** el nivel de las otras capas y la carga de todas quedaron como en las corridas sin empuje. La validación del paso 500 fue 3.1456 y 3.1461 con techo, 3.1366–3.1425 sin empuje y 3.1571 con el empuje solo.
+  - **Criterio 3, cumplido,** con la suite (C, C0 y CR en `scripts/test_train_cpu.py`: PASS) y con `p43_cruce.txt`.
+    - Un checkpoint escrito por el código de `d7043ab` se reanudó con el código nuevo y el techo prendido en 0.05 y τ 7, sobre el nivel.
+    - El estado y el primer lote salieron idénticos, y los pasos 3–7 y las evaluaciones, iguales bit a bit a los de la corrida del código viejo.
+    - `new_args` muestra los dos argumentos nuevos.
+- **La segunda opinión de Gemini** (`p43_revision/`), sobre el resumen del 22 de diciembre, que proponía peso 0.01 y τ = 8:
+  - **Se aceptó:**
+    - **La estimación de un exceso de ~0.03 en el tronco no vale:** con AdamW, la velocidad de subida no mide la fuerza del empuje. Con un empuje como el del laboratorio, el peso 0.01 dejaría a la MoE 0 3.45 sobre τ, y 0.05, 0.69. El techo vale 0 mientras no actúa, así que un peso mayor no cuesta nada hasta que hace falta.
+    - **τ = 7 en vez de 8:** con todos los logits en un mismo nivel, la pendiente de la sigmoide es ~3× menor en lse 7 que en 5.7, y ~8× menor en 8 (su tabla). 7 queda 1.05 sobre el lse más alto de la MoE 0.
+    - **Registrar más:** los argumentos nuevos al reanudar (`new_args`) y el término del techo con más resolución. Con 6 decimales, un exceso de 0.003 o menos se registraba como 0.
+    - **Mirar la cola de los tokens y no solo la media:** de ahí sale el aviso del nivel más 3 dispersiones.
+    - **Dejar escrito que el techo no protege de una degradación lenta por debajo de τ.**
+  - **No se aceptó:**
+    - **Una prueba bit a bit en T4 con FP16:** en GPU, dos corridas iguales ya no salen iguales bit a bit (P28), así que no hay con qué comparar. El argumento sigue en pie allí: un término que vale exactamente 0 suma exactamente 0 a la pérdida y a cada gradiente.
+    - **El cambio de la tupla de `moe_losses`:** tiene una sola llamada.
+    - **`seq_aux` como causa principal de la subida.** El signo está bien: con puntajes normalizados, su derivada respecto al nivel común empuja hacia arriba. Pero en el laboratorio, con el mismo `seq_aux` (4.6 veces el del tronco por capa) y sin empuje, el nivel de las 5 capas bajó de 3.90–4.00 de media en los pasos 0–49 a 3.55–3.72 en los 550–599. Y en el tronco, las otras 22 capas, con el mismo `seq_aux`, están en 1.59–2.44.
+    - **La vida media del weight decay del router (~13,860 pasos) como explicación de por qué la MoE 0 se quedó quieta desde el ~11,250:** el weight decay actúa igual desde el fin del calentamiento (paso 2000), y en el turno 40 la MoE 0 volvió a subir.
+  - **Queda abierto:**
+    - medir, sobre un checkpoint, el empuje de `seq_aux` sobre el nivel de la MoE 0 contra el de la CE;
+    - su medida lse − (media de los logits + ln 44), que separa el nivel común de un experto que se dispara: con un experto disparado, el techo le cargaría casi todo el empuje a él. Hoy lo que sube es el nivel común (P42), y se mira si la vigilancia nombra a la MoE 0 por el techo.
+- **Una corrección:** el resumen para Gemini y el mensaje a Pipe del 22 de diciembre decían que, sin techo, la brecha llegaba a cero exacto "desde lse ~15". Es ~13: por primera vez en 12.18, y en todos los pasos desde 12.97 (`p43_tabla.txt`), como había calculado el modelo de una capa de la P42. Los archivos de `p43_revision/` quedan como se mandaron.
+- **Los commits:** `b00aaa9` tiene el código, la receta, `DECISIONS.md` (la fila P43 y el aviso en la P30), `DISENO.md` (la nota del 23 de diciembre y la fila de la vigilancia en la tabla de alarmas) y los archivos del laboratorio. El commit de esta entrada pone `b00aaa9` como `COMMIT` del notebook del tronco, y agrega los dos avisos nuevos a lo que el notebook dice que hay que mirar mientras corre.
+- **Conclusión:** el techo entra en el turno 41. Mientras la MoE 0 siga bajo 7, el entrenamiento no cambia. Si pasa de 7, el techo la empuja de vuelta solo, a cualquier hora.
+- **Siguiente, en el turno 41:**
+  - la fila `resume`: `state_exact` true, `changed_args` vacío y `new_args` con `router_ceiling` 0.05 y `router_ceiling_lse` 7.0;
+  - `router_ceiling` en 0.0 en todos los pasos, mientras la MoE 0 siga bajo 7;
+  - si el lse de la MoE 0 pasa de 6.0, la vigilancia la nombra: es el aviso de que se acerca al techo, no una alarma;
+  - la escala de FP16 se duplica hacia el paso ~13,200;
+  - las evaluaciones del 13179 y del 13250.
