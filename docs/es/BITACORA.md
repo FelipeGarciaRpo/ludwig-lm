@@ -2968,3 +2968,40 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - La escala de FP16 se duplica hacia el paso ~13,200: al final del turno 40 o en el 41.
   - **La prueba en CPU del techo del router (P43):** faltan 1,088 pasos para el 14,000, unos 4 turnos enteros.
   - Quedan 1.81B tokens, unos 13 turnos enteros. La sesión 3 de la T1 (`ludwig2-shards-3`) tiene que estar antes.
+
+## 2026-12-23 · tronco4: turno 40, pasos 12912–13179: mínimos de la validación, y la MoE 0 vuelve a subir
+
+- **Qué:** el turno 40 del `tronco4`, entero (10.75 h). Terminó por su tope de tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `d7043ab`. Siguió desde el 12912 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos y sin `changed_args`. Leer el checkpoint tardó 672 s.
+- **Archivos:** `results/tronco/tronco4/turno40_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 267 pasos a 3,661 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 143.2 s. El tronco queda en 4.909B tokens, el 21.8% de los 22.54B.
+  - **Val bpb:** 0.7387 en el paso 12912 (la evaluación al reanudar) y 0.7386 en el 13000, los mínimos del tronco (el anterior era 0.7401, en el 12500). Por dominio en el 13000: inglés 1.0309, español 0.9130, Python 0.5434, JavaScript 0.4540 y matemática 0.6870. Los cinco marcan mínimos nuevos: el español en el 12912 (0.9108) y los otros cuatro en el 13000.
+    - Del 12750 al 12912 bajó 0.0016, con el español de 0.9154 a 0.9108: la racha del turno 39 se deshizo. Del 12912 al 13000, el español volvió a 0.9130 y los otros cuatro bajaron.
+  - **`z_out`** siguió bajando: de 12.05 a 11.80 por bloques de 50 pasos. Desde el turno 36 bajó de 15.8 a 11.8.
+  - **`qk_gain_max`:** 5.10 y 5.15. Sigue subiendo: 0.12 del 12750 al 13000, como en los tres tramos anteriores (0.17, 0.12 y 0.13).
+  - **Picos de pérdida:** cuatro. El 13010 (5.7σ) y el 13011 (4.7σ) van seguidos: es el quinto par seguido del tronco, después del 1158–1159, el 3873–3874, el 4917–4918 y el 12403–12404. Los otros dos, el 13019 (4.2σ) y el 13105 (4.8σ). El turno terminó con 4 en la ventana de 200 pasos; la parada es a los 10.
+  - **FP16:** sin saltos. Desde la duplicación del 12184 van 979 pasos buenos: la siguiente llega ~21 pasos entrenados después del 13179, en el turno 41.
+  - **La norma del gradiente** promedió 0.098, con un máximo de 0.247 en el paso 13037, dentro de los máximos de los turnos 34 a 39 (0.16–0.46). La CE de entrenamiento fue 2.257 en los primeros 50 pasos entrenados y 2.275 en los últimos 50.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.36×; 1 de los 263 pasos entrenados pasó de 2× (2.03×, en el 13037). No hubo expertos muertos en ningún paso.
+  - **Las capas en observación:** los dos avisos nombraron solo a la MoE 3.
+    - **MoE 0:** lse 5.69 y 5.95, brecha 0.0067 y 0.0056, y z 33.26 y 36.34. El sesgo decide el 78% de sus tokens en las dos. Su experto más cargado tiene 1.22× y 1.24× en la validación, y la capa que le sigue en lse es la MoE 22, con 2.40 y 2.44. No cruza ningún umbral.
+      - **Lectura: volvió a subir.** El 5.95 del 13000 es su lse más alto del tronco (antes, el 5.80 de la evaluación al reanudar del 12241), y su brecha, la más baja. Subió 0.26 del 12750 al 13000, tanto como del 11000 al 11250, y 0.59 del 11000 al 13000: más que el 0.4 que diría que frena sola. Por eso el techo de la P43 entra en el turno 41 (la entrada siguiente).
+      - **Su dispersión por token,** √(z − lse²), fue 0.92 y 0.98, y su nivel más 3 dispersiones, 8.46 y 8.88. El aviso nuevo de la P43 salta en 13.
+    - **MoE 1:** rango de 0.24 y 0.35 (10.3× y 14.6× la brecha).
+    - **MoE 2:** rango de 0.37 y 0.43 (17.0× y 18.8× la brecha). Su experto más cargado tiene 1.48× y 1.52× en la validación.
+    - **MoE 3:** rango de 0.81 y 0.73 (48.0× y 41.1× la brecha). Sale en el aviso en todas las evaluaciones desde el paso 6250. Su experto más cargado tiene 1.36× y 1.47× en la validación.
+    - **MoE 15:** 1.91× y 1.73× en la validación, la más cargada en las dos, y 1.01× en su ventana de entrenamiento en el 13000.
+  - **Las muestras:**
+    - La greedy tardó 34.1 y 34.0 s, y la muestreada, 35.8 s en las dos. El `rep4` fue 0.46 y 0.44 con greedy, y 0.04 y 0.11 muestreando.
+    - **La capital:** Bogotá en las dos greedy. **El planeta:** Mercurio una vez y la Tierra tres. **Fibonacci:** bien en la greedy del 13000. **El tren:** 60 km/h en la muestreada del 12912. Son 4 aciertos de 16, contados a mano y con `fib_hist.py`.
+    - **En los turnos 37 a 40:** 14 aciertos de 64 (22%). La validación, en cambio, marcó mínimos en los cinco dominios.
+  - **El relevo:**
+    - 4 subidas (12987, 13062, 13138 y 13179), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-b` (el 13179) y tardó 162 s.
+    - **El candado no se soltó al primer intento:** `release_failed`, con `Conflict … moved from 9a5368dc`. Va en 19 de los 40 turnos.
+- **Conclusión:** turno entero y sano, con la validación en mínimos en los cinco dominios. La MoE 0 volvió a subir y no frena sola: el techo de la P43 entra en el turno 41.
+- **Siguiente:**
+  - El turno 41, desde el 13179 del respaldo `ludwig2-respaldo-b`, con el código de la P43 (la entrada siguiente) y `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Si su primera evaluación da más de 0.755, se para. Sus evaluaciones son la del 13179 y la del 13250.
+  - La escala de FP16 se duplica en el turno 41, hacia el paso ~13,200.
+  - Quedan 1.667B tokens, unos 12 turnos enteros. La sesión 3 de la T1 (`ludwig2-shards-3`) tiene que estar antes.
