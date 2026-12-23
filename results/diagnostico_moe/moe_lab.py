@@ -66,6 +66,12 @@ def args_():
     a("--router-z", type=float, default=0.0)
     a("--router-floor", type=float, default=0.0)
     a("--router-floor-lse", type=float, default=1.5)
+    a("--router-ceiling", type=float, default=0.0, help="P43: weight of the ceiling for each MoE layer's level")
+    a("--router-ceiling-lse", type=float, default=8.0)
+    a("--push", type=float, default=0.0,
+      help="P43's test: adds -push × the mean lse of MoE layer --push-layer to the loss, a steady upward force on "
+           "that layer's level, like the one the trunk's MoE 0 shows")
+    a("--push-layer", type=int, default=0)
     a("--offsets", default="free", choices=["free", "nodiff", "none"],
       help="free: the recipe. nodiff: after each step, equalise the experts' offsets along the mean input "
            "direction (the level may still move). none: every router row orthogonal to that direction")
@@ -169,8 +175,9 @@ def main():
                                sample=a.q_tokens, offsets="equal" if a.offsets == "nodiff" else "free",
                                offsets_rate=a.offsets_rate)
         first = balancer
+    ceiling = {"router_ceiling": a.router_ceiling, "router_ceiling_lse": a.router_ceiling_lse} if a.router_ceiling else {}
     weights = LossWeights(output_z=1e-4, seq_aux=a.seq_aux, router_z=a.router_z, router_floor=a.router_floor,
-                          router_floor_lse=a.router_floor_lse)
+                          router_floor_lse=a.router_floor_lse, **ceiling)
     ce_only = LossWeights(output_z=0.0, seq_aux=0.0, router_z=0.0, router_floor=0.0)
 
     train = np.load(Path(a.data) / "train_4096.npy")    # ids sorted by frequency: a smaller V keeps the top ones
@@ -308,6 +315,8 @@ def main():
         loss, mets = model(ids, weights, ce_chunk=1 << 20)
         cap["on"] = False
         items = cap["items"]
+        if a.push:
+            loss = loss - a.push * torch.logsumexp(items[a.push_layer][1].float(), -1).mean()
         loss.backward()
         if a.impl == "repo":
             balancer = fixed if step >= a.balance_from else first
@@ -375,7 +384,9 @@ def main():
              "lse": [round(float(v), 3) for v in mets["router_lse_layers"]],
              "decides": [round(float(v), 3) for v in mets["bias_decides"]],
              "margin": [round(float(v), 5) for v in mets["router_margin"]],
-             "entropy": round(float(mets["router_entropy"]), 4)}
+             "entropy": round(float(mets["router_entropy"]), 4),
+             "floor": round(float(mets["router_floor"]), 6),
+             "ceiling": round(float(mets.get("router_ceiling", 0.0)), 6)}
         if a.val_every and step % a.val_every == 0:
             model.eval()
             with torch.no_grad():

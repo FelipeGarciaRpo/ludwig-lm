@@ -54,6 +54,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # P31: an evaluation flags an MoE layer near the first trunk's broken ones (its probe: the healthy layers
 # reached 66%, 17x and 1.85x; the broken ones started at 92%, 22x and 4.49x)
 WATCH_DECIDES, WATCH_RANGE_OVER_GAP, WATCH_BUSIEST = 0.8, 20.0, 2.0
+# P43: a level within WATCH_BELOW_CEILING of the ceiling, and a tail of tokens that reaches WATCH_TAIL_LSE, where
+# the top-k starts to pick between equal FP32 scores (level + 3 spreads over the tokens: at most 10.06 in the
+# tronco4 up to step 13000, MoE 3 at 6750; MoE 0's highest 8.88, at 13000)
+WATCH_BELOW_CEILING, WATCH_TAIL_LSE = 1.0, 13.0
 sys.path.insert(0, str(ROOT))
 import ludwig_lm  # noqa: E402
 from ludwig_lm import checkpoint as ckpt  # noqa: E402
@@ -147,6 +151,11 @@ def parse(argv=None):
                    help="P33, plan B: weight of a floor for each MoE layer's level, (τ − mean lse)² below τ (0: off)")
     g.add_argument("--router-floor-lse", type=float, default=1.2,
                    help="τ of --router-floor, in signed lse: 1.2 ≈ the z_router alarm's 1.5 (1.2² ≈ 1.5)")
+    g.add_argument("--router-ceiling", type=float, default=0.0,
+                   help="P43: weight of a ceiling for each MoE layer's level, (mean lse − τ)² above τ (0: off)")
+    g.add_argument("--router-ceiling-lse", type=float, default=8.0,
+                   help="τ of --router-ceiling, in signed lse: 8, well below the ~13 where the top-k starts to "
+                        "choose between equal FP32 scores")
     g.add_argument("--output-z", type=float, default=1e-4)
     g = ap.add_argument_group("evaluation and alarms")
     g.add_argument("--eval-every", type=int, default=50, help="0: only at the start, before the decay and at the end")
@@ -367,7 +376,8 @@ class Trainer:
                                        sample=a.balance_sample, offsets=a.router_offsets,
                                        offsets_rate=a.router_offsets_rate)
         self.weights = LossWeights(output_z=a.output_z, seq_aux=a.seq_aux, router_z=a.router_z,
-                                   router_floor=a.router_floor, router_floor_lse=a.router_floor_lse)
+                                   router_floor=a.router_floor, router_floor_lse=a.router_floor_lse,
+                                   router_ceiling=a.router_ceiling, router_ceiling_lse=a.router_ceiling_lse)
         self.amp_dtype = torch.float16 if self.use_cuda else torch.bfloat16   # bf16 only exercises the CPU path
 
         if a.shards:
@@ -427,7 +437,7 @@ class Trainer:
         self.balancer.accumulate(mets["chosen"], mets["router_logits"], mets["router_xsum"])
         self.health += torch.stack([mets["router_margin"], mets["bias_decides"]])
         return torch.stack([mets["ce"], mets["z_out"], mets["seq_aux"], mets["z_router"], mets["router_entropy"],
-                            mets["router_floor"]])
+                            mets["router_floor"], mets["router_ceiling"]])
 
     def lam_at(self, step):
         a = self.args
@@ -581,16 +591,25 @@ class Trainer:
                          f"{max(cor):+.2f}")
             # P31's thresholds, from the probe of the first trunk: healthy layers reached 66%, 17× and 1.85×,
             # the broken ones started at 92%, 22× and 4.49×. A layer near them is worth a look before the stop.
+            # P43 adds two: a level within WATCH_BELOW_CEILING of the ceiling, before it acts; and the tail of the
+            # tokens, the level plus 3 spreads over the tokens (sqrt(z - lse²)): the ceiling sees the mean, which a
+            # tail far above it would barely move.
+            spread = [max(0.0, zl[i] - lse[i] ** 2) ** 0.5 for i in range(n_moe)]
+            tail = [lse[i] + 3 * spread[i] for i in range(n_moe)]
+            near = a.router_ceiling_lse - WATCH_BELOW_CEILING if a.router_ceiling > 0 else float("inf")
             watch = [i for i in range(n_moe) if dec[i] > WATCH_DECIDES or over[i] > WATCH_RANGE_OVER_GAP
-                     or busy[i] > WATCH_BUSIEST] if step >= a.balance_min_step else []
+                     or busy[i] > WATCH_BUSIEST or lse[i] > near or tail[i] > WATCH_TAIL_LSE] \
+                if step >= a.balance_min_step else []
             for i in watch:
                 self.log.say(f"[eval] watch: MoE layer {i}: the bias decides {dec[i]:.0%} of tokens (> "
                              f"{WATCH_DECIDES:.0%}?), bias range {over[i]:.0f}× the gap (> {WATCH_RANGE_OVER_GAP:.0f}?), "
-                             f"busiest expert {busy[i]:.2f}× the mean (> {WATCH_BUSIEST}?), level {lse[i]:.2f}")
+                             f"busiest expert {busy[i]:.2f}× the mean (> {WATCH_BUSIEST}?), level {lse[i]:.2f} (> "
+                             f"{near:.1f}?), level + 3 spreads over the tokens {tail[i]:.2f} (> {WATCH_TAIL_LSE:.0f}?)")
             if watch:
                 self.log.row("alarm", step=step, alarm="router_layer_watch", layers=watch,
                              bias_decides=[dec[i] for i in watch], range_over_gap=[round(over[i], 1) for i in watch],
-                             busiest=[busy[i] for i in watch], lse=[lse[i] for i in watch])
+                             busiest=[busy[i] for i in watch], lse=[lse[i] for i in watch],
+                             lse_spread=[round(spread[i], 3) for i in watch])
         self.sample(step, tokens)
         return row
 
@@ -759,7 +778,9 @@ class Trainer:
         info = {"path": str(path), "step": meta["step"], "tokens": meta["tokens"], "from_tag": meta.get("tag"),
                 "reason": meta.get("reason"), "state_exact": bool(ok.item()), "seconds": round(time.time() - t, 1),
                 "changed_args": {k: [then[k], v] for k, v in now.items() if k in then and then[k] != v
-                                 and k not in ("resume", "out", "tag", "max_hours", "save_dir")}}
+                                 and k not in ("resume", "out", "tag", "max_hours", "save_dir")},
+                # P43: arguments the checkpoint's code did not have, with their value in this run
+                "new_args": {k: v for k, v in now.items() if k not in then}}
         self.log.row("resume", **info)
         self.log.say(f"[resume] {path} at step {meta['step']}: state bit-exact = {info['state_exact']} "
                      f"({info['seconds']:.0f} s)")
@@ -867,7 +888,7 @@ class Trainer:
             tps_now, ga = self.tokens_per_step(tokens)
             mult = lr_factor(step, a.warmup, a.steps, a.decay_steps) * a.lr_mult
             t0 = time.time()
-            acc = torch.zeros(6, device=self.device)
+            acc = torch.zeros(7, device=self.device)
             self.health = torch.zeros(2, len(self.balancer.blocks), device=self.device)
             self.balancer.lam = self.lam_at(step)
             self.balancer.at_step = step                   # the quantile rule's sample follows the step, not chance
@@ -924,6 +945,7 @@ class Trainer:
                    "ce": round(ce, 5), "z_out": round(float(acc[1]), 3), "seq_aux": round(float(acc[2]), 5),
                    "z_router": round(float(acc[3]), 3), "router_entropy": round(float(acc[4]), 4),
                    "router_floor": round(float(acc[5]), 6),
+                   "router_ceiling": float(f"{float(acc[6]):.3g}"),     # 3 figures: 0 only while it does not act
                    "grad_norm": None if gnorm is None else round(gnorm, 4), "scale": self.scaler.scale,
                    "skipped_inf": found_inf, "skipped_spike": spike,
                    **{k: (round(v, 6 if k == "bias_step_max" else 4) if isinstance(v, float) else v)

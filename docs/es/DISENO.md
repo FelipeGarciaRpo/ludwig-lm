@@ -83,6 +83,13 @@
 > 2. **En el banco de 7M, 4.0 ganó en las tres parejas** (0.5–0.6% de pérdida en el paso 400), con el mismo balanceo. Solo el paso 0 lo cambia gratis.
 > 3. **El formato todavía no se probó con 4.0** (la T0.1-C con `configs/tiny_afmoe_d3_rs4.json`). Si llama.cpp lo aplicara mal, la exportación tiene una salida exacta: multiplicar por 4 la proyección de salida de cada experto elegido y escribir `route_scale` 1.0.
 
+> **El techo del nivel del router (23 de diciembre de 2026)** ([`results/diagnostico_moe/`](../../results/diagnostico_moe/); decisión P43 de [`../DECISIONS.md`](../DECISIONS.md)):
+> 1. **El nivel de la MoE 0 sigue subiendo:** su lse pasó de 4.41 en el paso 9000 a 5.95 en el 13000, con la brecha entre el 4.º y el 5.º score en 0.0056. Sin z-loss del router (P30), solo el weight decay lo frena. Las otras 22 capas MoE estaban en 1.59–2.44 en el paso 13000.
+> 2. **En el laboratorio de 7M, una capa empujada hacia arriba sin techo empieza a empatar scores en FP32 en lse ~13:** su brecha vale exactamente 0 por primera vez en 12.18, y en todos los pasos desde 12.97. Su experto más cargado pasa de 2× la media (en promedio de 50 pasos) en 16.59.
+> 3. **El techo es el espejo del piso:** suma (lse medio − τ)² sobre τ = 7, con peso 0.05, promediado entre las 23 capas MoE. Vale exactamente cero mientras ninguna capa pase de 7, así que no cambia nada hasta que hace falta. En el laboratorio, la capa empujada se queda un poco por debajo del exceso de equilibrio δ = empuje × n / (2w), sin rebotar.
+> 4. **No protege de una degradación lenta por debajo de 7.** Por eso la vigilancia de cada evaluación avisa también de una capa a menos de 1 del techo y de una cuyo nivel más 3 dispersiones entre los tokens pase de 13. Solo avisa: nunca detiene la corrida.
+> 5. **Gemini lo revisó antes de encenderlo** ([`results/diagnostico_moe/p43_revision/`](../../results/diagnostico_moe/p43_revision/)). Su revisión llevó al peso 0.05 en vez de 0.01, a τ = 7 en vez de 8 y a los registros nuevos.
+
 **Leyenda:** ✅ decidido · ❓ decide Pipe · 📏 se mide antes de fijarlo · 🧪 se prueba en corrida corta · 🟢🟡🔴 licencia de datos (ver 4.8)
 
 ---
@@ -492,6 +499,7 @@ Esto sigue siendo una estimación: la cifra que vale es la que mida la T0.2 (`sc
 | Balanceo roto | Experto más cargado > 3× la media en el 80% de 50 pasos, desde el paso 200 | Detener y guardar (P30) |
 | Sesgo distinto entre las GPUs | El sesgo de los expertos, que cada GPU actualiza por su cuenta, deja de ser igual en las dos | Alarma: avisar y no relanzar (P35) |
 | Brecha del router | λ de SMEBU > 5× la brecha más chica entre las capas (la mediana entre el 4.º y el 5.º score de cada token) durante 50 pasos | Alarma: revisar λ y el nivel del router (P29). Con la regla por cuantiles no hay λ, y no salta (P35) |
+| Capa MoE en vigilancia | En cada evaluación, desde el paso 200: el sesgo decide más del 80% de los tokens, su rango pasa de 20× la brecha o el experto más cargado pasa de 2× la media (P30, P31); o el nivel queda a menos de 1 del techo, o el nivel más 3 dispersiones entre los tokens pasa de 13 (P43) | Aviso `[eval] watch:` y una fila `router_layer_watch`; no detiene la corrida |
 | Experto muerto | < 10% de la carga media durante 1,000 pasos | Alarma; revisar |
 | Logit máximo de atención | Crece sin parar | Revisar QK-norm |
 | Tokens/s | < ~2,500 | Revisar kernels y sincronización |

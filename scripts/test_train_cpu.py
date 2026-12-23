@@ -21,6 +21,9 @@
    E  evaluates A's step-3 checkpoint with --eval-only: B's evaluation there, bit for bit, and no step;
    F  turns on the floor for the router's level above the level, which must rise against A's (P33).
    F0 turns it on below the level, as the trunk runs it: nothing may change against A (P34).
+   C  turns on the ceiling for the router's level below the level, which must sink against A's (P43).
+   C0 turns it on above the level: nothing may change against A. CR resumes A's step-3 checkpoint with it on, as
+      it would enter the trunk: its steps 3–7 must equal A's bit for bit.
    Q  balances with the quantile rule (P35): better than A's SMEBU from the second step, the same bias on both
       processes, and QR resumes it at step 3 bit for bit.
    O  equalises the router's experts' offsets in full at every step (P35, --router-offsets-rate 1): the offsets on
@@ -488,6 +491,27 @@ def test_training():
                   for k in sa)
           and e0[8]["val_bpb"] == ea[8]["val_bpb"] and e0[8]["router_lse"] == ea[8]["router_lse"],
           "F0: a floor below the level changes nothing: the same loss, gradient norm and router levels as A (P34)")
+    check(all(r["router_ceiling"] == 0 for r in sa.values()), "every step logs the ceiling's term (P43; off: weight 0)")
+    code, c = torchrun("C", WORK / "c.jsonl", "--router-ceiling", "1", "--router-ceiling-lse", "-50")
+    sc, ec = {r["step"]: r for r in by(c, "step")}, {r["step"]: r for r in by(c, "eval")}
+    check(code == 0 and all(r["router_ceiling"] > 0 and r["ce"] == r["ce"] for r in sc.values())
+          and mean(ec[8]["router_lse"]) < mean(ea[8]["router_lse"]),
+          f"C: a ceiling below the level lowers it (mean lse at step 8: {mean(ec[8]['router_lse']):.3f} with it, "
+          f"{mean(ea[8]['router_lse']):.3f} without)")
+    code, c0 = torchrun("C0", WORK / "c0.jsonl", "--router-ceiling", "0.01", "--router-ceiling-lse", "50")
+    sc0, ec0 = {r["step"]: r for r in by(c0, "step")}, {r["step"]: r for r in by(c0, "eval")}
+    check(code == 0 and sc0.keys() == sa.keys() and ec0.keys() == ea.keys()
+          and all(same(sc0[k], sa[k], keys) and sc0[k]["router_ceiling"] == 0 for k in sa)
+          and all(ec0[k]["val_bpb"] == ea[k]["val_bpb"] and ec0[k]["router_lse"] == ea[k]["router_lse"] for k in ea),
+          "C0: a ceiling above the level changes nothing: the same steps, evaluations and router levels as A (P43)")
+    code, cr = torchrun("CR", WORK / "cr.jsonl", "--resume", str(WORK / "ckpt_a" / "step_000003"),
+                        "--router-ceiling", "0.01", "--router-ceiling-lse", "50")
+    scr = {r["step"]: r for r in by(cr, "step")}
+    rcr = (by(cr, "resume") or [{}])[0]
+    check(code == 0 and sorted(scr) == [3, 4, 5, 6, 7] and all(same(sa[s], scr[s], keys) for s in scr)
+          and rcr.get("changed_args", {}).get("router_ceiling") == [0.0, 0.01] and rcr.get("new_args") == {},
+          "CR: A's step-3 checkpoint resumed with the ceiling on, as it would enter the trunk: steps 3–7 equal A's, "
+          "and the resume logs the change (a checkpoint of the same code: no new arguments)")
     check(all(r["bias_ranks_equal"] and 0 < r["bias_step_max"] < 2 * r["lam"] for r in sa.values()),
           "A: both processes hold the same bias after every step, and SMEBU never moves it by 2λ or more (λ from "
           "its clamp, and as much again from the re-centring)")

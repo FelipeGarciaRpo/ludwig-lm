@@ -1,0 +1,47 @@
+lse of layer 0 (the pushed one), mean by 50 steps:
+  base           3.90  3.79  3.78  3.78  3.77  3.76  3.75  3.74  3.71  3.70  3.69  3.67
+  base2          3.90  3.79  3.78  3.78  3.78  3.77  3.75  3.75  3.72  3.70  3.68  3.67
+  empuje         3.92  4.09  4.76  5.73  6.99  8.74 10.79 13.03 15.52 18.19 21.15 24.23
+  techo 0.01     3.92  4.09  4.73  5.13  5.14  5.12  5.12  5.12  5.16  5.15  5.16  5.17
+  techo tronco   3.92  4.09  4.76  5.60  6.40  7.04  7.40  7.59  7.68  7.74  7.74  7.76
+
+with the ceiling: the equilibrium against delta = push·n/(2w), and layer 0's band over steps 450-599:
+  techo 0.01: the term first > 0 at step 108; layer 0 over steps 450-599: mean 5.160 (predicted 5.250), min 4.92, max 5.32, sd 0.073
+  techo tronco: the term first > 0 at step 108; layer 0 over steps 450-599: mean 7.744 (predicted 7.950), min 7.19, max 8.16, sd 0.188
+  base: layer 0 over steps 450-599: mean 3.687, min 3.63, max 3.73, sd 0.019
+  base2: layer 0 over steps 450-599: mean 3.683, min 3.62, max 3.73, sd 0.021
+
+without the ceiling (empuje): where layer 0 breaks
+  its gap (median 4th - 5th score) first exactly 0 at step 348, lse 12.18
+  exactly 0 at every step from step 370, lse 12.97
+  its busiest expert, mean over 50 steps:
+    first above 2x in steps 421-470, mean lse there 16.59
+    first above 5x in steps 465-514, mean lse there 19.12
+    (the bases' 50-step means from step 100: 1.42 to 1.56)
+  a single step above 5x first at step 485, lse 19.08
+  layer 0 at step 600: lse 26.03; busiest over steps 450-599: mean 7.03, max 10.40
+
+steps 450-599, means:
+  run               ce                lse L1-L4 load max L0             load max L1-L4 decides L0 decides L1-4
+  base           3.141   3.73  3.64  3.58  3.66        1.45     1.49  1.51  1.51  1.49       0.51         0.50
+  base2          3.139   3.72  3.62  3.59  3.65        1.45     1.48  1.51  1.50  1.50       0.54         0.51
+  empuje         3.158   3.61  3.58  3.57  3.64        7.03     1.52  1.51  1.52  1.51       0.12         0.52
+  techo 0.01     3.139   3.72  3.63  3.59  3.67        1.44     1.50  1.51  1.50  1.50       0.55         0.53
+  techo tronco   3.144   3.70  3.62  3.59  3.65        1.45     1.50  1.50  1.51  1.50       0.49         0.52
+
+validation ce:
+  base          0:8.3289 100:7.0630 200:5.3048 300:4.1375 400:3.4955 500:3.1425
+  base2         0:8.3289 100:7.0631 200:5.3041 300:4.1270 400:3.4973 500:3.1366
+  empuje        0:8.3289 100:7.0635 200:5.3071 300:4.1381 400:3.5036 500:3.1571
+  techo 0.01    0:8.3289 100:7.0634 200:5.3069 300:4.1463 400:3.4981 500:3.1456
+  techo tronco  0:8.3289 100:7.0633 200:5.3075 300:4.1345 400:3.4974 500:3.1461
+
+the cross-entropy's push on each layer's level, d(ce)/d(a shift of all its logits), probes from step 300 (> 0: descent lowers the level):
+  base          L0 +6.7e-04 (lse 3.70) L1 +4.5e-04 (lse 3.76) L2 +4.3e-04 (lse 3.69) L3 +4.4e-04 (lse 3.63) L4 +4.1e-04 (lse 3.67) (n=13)
+  base2         L0 +5.8e-04 (lse 3.70) L1 +4.4e-04 (lse 3.75) L2 +4.3e-04 (lse 3.68) L3 +4.8e-04 (lse 3.63) L4 +3.8e-04 (lse 3.67) (n=13)
+  empuje        L0 +2.4e-06 (lse 17.13) L1 +5.6e-04 (lse 3.66) L2 +5.0e-04 (lse 3.65) L3 +5.1e-04 (lse 3.63) L4 +5.0e-04 (lse 3.66) (n=13)
+  techo 0.01    L0 +2.9e-04 (lse 5.13) L1 +4.5e-04 (lse 3.75) L2 +3.8e-04 (lse 3.68) L3 +5.5e-04 (lse 3.64) L4 +3.7e-04 (lse 3.68) (n=13)
+  techo tronco  L0 +7.3e-05 (lse 7.61) L1 +4.5e-04 (lse 3.74) L2 +4.4e-04 (lse 3.67) L3 +4.4e-04 (lse 3.64) L4 +4.7e-04 (lse 3.67) (n=13)
+
+floor term > 0 anywhere: {'base': False, 'base2': False, 'empuje': False, 'techo 0.01': False, 'techo tronco': False}
+max load of any layer, any step after 250: {'base': 2.621, 'base2': 2.753, 'empuje': 10.404, 'techo 0.01': 2.371, 'techo tronco': 2.554}

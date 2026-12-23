@@ -1,0 +1,6 @@
+exit codes [0, 0] [0, 0]
+old code steps [0, 1, 2, 3, 4, 5, 6, 7] | new code steps [3, 4, 5, 6, 7]
+resume: state_exact True | changed_args {'config': ['<old>\\configs\\tiny_afmoe.json', '<new>\\configs\\tiny_afmoe.json'], 'save_at': [[3], []]} | new_args {'router_ceiling': 0.05, 'router_ceiling_lse': 7.0} | first batch identical True
+steps 3-7 equal on 12 fields: True | ceiling term in every new step: [0.0]
+evaluations equal (val_bpb and router_lse) at [3, 4, 5, 8] : True
+mean lse at step 8: 2.0766666666666667
