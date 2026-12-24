@@ -3068,3 +3068,44 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - si el lse de la MoE 0 pasa de 6.0, la vigilancia la nombra: es el aviso de que se acerca al techo, no una alarma;
   - la escala de FP16 se duplica hacia el paso ~13,200;
   - las evaluaciones del 13179 y del 13250.
+
+## 2026-12-24 · tronco4: turno 41, pasos 13179–13451: el primero con el techo del router (P43)
+
+- **Qué:** el turno 41 del `tronco4`, entero (10.77 h), el primero con el techo del nivel del router (P43). Terminó por su tope de tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `b00aaa9`. Siguió desde el 13179 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos. Leer el checkpoint tardó 638 s.
+- **Archivos:** `results/tronco/tronco4/turno41_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **El techo entró como se esperaba** (la entrada anterior):
+  - la fila `resume` trae `changed_args` vacío y `new_args` con `router_ceiling` 0.05 y `router_ceiling_lse` 7.0;
+  - el término del techo (`router_ceiling`) valió 0.0 en los 272 pasos: la MoE 0 nunca pasó de 7.
+- **Resultado:**
+  - 272 pasos a 3,720 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 141.2 s. El tronco queda en 5.052B tokens, el 22.4% de los 22.54B.
+  - **Val bpb:** 0.7383 en el paso 13179 (la evaluación al reanudar) y 0.7382 en el 13250, los mínimos del tronco (el anterior era 0.7386, en el 13000). Por dominio en el 13250: inglés 1.0297, español 0.9136, Python 0.5418, JavaScript 0.4548 y matemática 0.6865.
+    - Cuatro de los cinco marcan mínimos nuevos: el inglés y Python en el 13250, y JavaScript (0.4533) y matemática (0.6844) en el 13179. El español queda sobre su mínimo (0.9108, en el 12912), con 0.9160 y 0.9136.
+  - **`z_out`** siguió bajando: de 11.42 a 10.06 por bloques de 50 pasos.
+  - **`qk_gain_max`:** 5.24 y 5.28. Sube 0.12 por cada 250 pasos: del 12500 al 12750, al 13000 y al 13250.
+  - **Picos de pérdida:** uno, el 13195 (4.9σ). El turno terminó con 1 en la ventana de 200 pasos.
+  - **FP16:** la escala se duplicó en el paso 13200, de 262,144 a 524,288, como se esperaba, y no hubo saltos.
+  - **La norma del gradiente** promedió 0.098, con un máximo de 0.161 en el paso 13324. La CE de entrenamiento fue 2.301 en los primeros 50 pasos entrenados y 2.280 en los últimos 50.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.36×. 4 de los 271 pasos entrenados pasaron de 2×, con un máximo de 2.41× en el 13306; en los turnos 28 a 39 fueron de 1 a 5 por turno, con máximos de 2.16× a 4.35×. No hubo expertos muertos en ningún paso.
+  - **Las capas en observación:**
+    - **MoE 0:** lse 5.93 y 5.86, brecha 0.0055 y 0.0059, y z 36.17 y 35.23. El sesgo decide el 79% y el 81% de sus tokens. Su experto más cargado tiene 1.20× en las dos validaciones, y la capa que le sigue en lse es la MoE 22, con 2.42 en las dos.
+      - **El aviso la nombró en el 13250** por dos umbrales de la P31: el sesgo decide el 81% (> 80%) y su rango es 22.2× la brecha (> 20×). En los turnos 28 a 39 salía en casi todas las evaluaciones; en el turno 40, con el 78%, no salió. Los avisos de la P43 no la nombraron: su nivel está bajo 6, y su nivel más 3 dispersiones fue 8.85 y 8.71, bajo 13.
+      - **Lectura:** la brecha del 13179, 0.0055, es la más baja del tronco, pero el lse bajó un poco. Subió 0.24 del 11250 al 13250, menos que el 0.4 que según la P42 dice que frena sola (en el turno 40 fueron 0.59). Es una sola medida: se anota y se sigue mirando, y el techo queda puesto igual.
+    - **MoE 1:** rango de 0.19 y 0.23 (8.2× y 10.4× la brecha).
+    - **MoE 2:** rango de 0.37 y 0.39 (16.5× y 17.5× la brecha). Su experto más cargado tiene 1.43× y 1.52× en la validación.
+    - **MoE 3:** rango de 0.78 y 0.80 (42.8× y 44.8× la brecha). Sale en el aviso en todas las evaluaciones desde el paso 6250. Su experto más cargado tiene 1.39× y 1.41× en la validación.
+    - **MoE 15:** 1.55× y 1.91× en la validación, y 1.01× en su ventana de entrenamiento en el 13250. En el 13179, la más cargada en la validación fue la MoE 17, con 1.68×.
+    - **Las capas más bajas:** la MoE 2 (1.68) en el 13179 y la MoE 5 (1.67) en el 13250, sobre el piso de 1.5. El piso actuó en el 54% de los pasos, con una mediana de 7e-6.
+  - **Las muestras:**
+    - La greedy tardó 22.7 y 21.4 s, y la muestreada, 24.7 y 23.0 s; en el turno 40 tardaron 34–36 s. El `rep4` fue 0.31 y 0.30 con greedy, y 0.08 y 0.14 muestreando.
+    - **La capital:** Bogotá en las cuatro. **El planeta:** Júpiter en la muestreada del 13179, y Mercurio en las dos greedy. **Fibonacci:** bien en las dos greedy. **El tren:** 60 km/h en la muestreada del 13250. Son 8 aciertos de 16, contados a mano.
+    - `fib_hist.py` también da 8, con un error para cada lado. No cuenta la capital de la muestreada del 13179, que empieza con "la ciudad de Bogotá". Y cuenta como Júpiter la greedy del 13250, que dice Mercurio ("después de Júpiter y Saturno").
+    - **Es el mejor turno desde el 36** (5 de 8). En los turnos 37 a 40 fueron 14 de 64.
+  - **El relevo:**
+    - 4 subidas (13255, 13332, 13409 y 13451), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-a2` (el 13451) y tardó 261 s.
+    - **El candado se soltó al primer intento.** `release_failed` sigue en 19 de los 41 turnos.
+- **Conclusión:** turno entero y sano, el primero con el techo. El techo entró sin cambiar nada: su término valió 0 en todos los pasos. La validación volvió a marcar mínimos, y la MoE 0 bajó un poco.
+- **Siguiente:**
+  - El turno 42, desde el 13451 del respaldo `ludwig2-respaldo-a2`, con el mismo código (`b00aaa9`) y `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Su fila `resume` tiene que traer `changed_args` y `new_args` vacíos. Si su primera evaluación da más de 0.755, se para. Sus evaluaciones son la del 13451 y la del 13500.
+  - Quedan 1.525B tokens, unos 10.7 turnos enteros. La sesión 3 de la T1 (`ludwig2-shards-3`) tiene que estar antes.
