@@ -3192,3 +3192,47 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - El turno 44, desde el 13985 del respaldo `ludwig2-respaldo-a2`, con el mismo código y `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Si su primera evaluación da más de 0.755, se para. Sus evaluaciones son la del 13985, la del 14000 y, si llega a 265 pasos, la del 14250.
   - Si `z_out` sigue subiendo, se compara con el episodio del turno 31 (de 11.2 a ~15.9).
   - Quedan 1.245B tokens, unos 9.0 turnos enteros. La sesión 3 de la T1 (`ludwig2-shards-3`) tiene que estar antes.
+
+## 2026-12-25 · tronco4: turno 44, pasos 13985–14250: la validación baja a 0.7318 y `qk_gain_max` da su mayor salto
+
+- **Qué:** el turno 44 del `tronco4`, entero (10.88 h). Terminó por su tope de tiempo, justo en el paso 14250.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `b00aaa9`. Siguió desde el 13985 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos, y sin `changed_args` ni `new_args`. Leer el checkpoint tardó 331 s.
+- **Archivos:** `results/tronco/tronco4/turno44_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 265 pasos a 3,590 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 146.0 s. El tronco queda en 5.471B tokens, el 24.3% de los 22.54B.
+  - **Val bpb:** 0.7318 en el paso 13985 (la evaluación al reanudar) y 0.7318 en el 14000, los mínimos del tronco (el anterior era 0.7344, en el 13750). Por dominio en el 14000: inglés 1.0156, español 0.9051, Python 0.5396, JavaScript 0.4509 y matemática 0.6849.
+    - Inglés, español y JavaScript marcan mínimos en las dos evaluaciones. Python queda a 0.0001 del suyo (0.5395, en el 13721), y matemática da 0.6845 y 0.6849, sobre su 0.6839 del 13500.
+    - **La evaluación del 14250 no corrió en este turno:** el tope de tiempo llegó justo en ese paso, y el bucle revisa el tiempo antes de evaluar (`scripts/train.py`, la línea 863 va antes que la 882). La hace el turno 45 al reanudar. En la entrada del turno 43 escribí que la haría este turno.
+  - **`qk_gain_max`:** 5.62 y 5.63. Subió 0.237 del 13750 al 14000, el tramo de 250 pasos que más subió en el tronco (el anterior, 0.174, del 11500 al 11750).
+    - Casi todo pasó en la segunda mitad del turno 43: +0.223 del 13750 al 13985, donde también subió `z_out` y hubo un salto del FP16.
+    - Es el producto de los pesos más grandes de `q_norm` y `k_norm` en una misma capa, que con QK-norm acota los logits de la atención. No tiene alarma.
+  - **`z_out`** se quedó quieto: entre 10.78 y 10.94 por bloques de 50 pasos, con un máximo de 12.27 en el paso 14111. La subida del turno 43 no siguió.
+  - **Picos de pérdida:** dos, el 14212 (8.5σ) y el 14249 (5.2σ), el último paso del turno. El turno terminó con 2 en la ventana de 200 pasos.
+  - **FP16:** ningún salto; la escala quedó en 262,144 todo el turno. La próxima duplicación sigue hacia el ~14,760.
+  - **La norma del gradiente** promedió 0.096, con un máximo de 0.139 en el paso 14182: el máximo más bajo de los turnos 36 a 44. La CE de entrenamiento fue 2.212 en los primeros 50 pasos entrenados y 2.243 en los últimos 50.
+  - **El balanceo:** el experto más cargado por paso tuvo media 1.35× y un máximo de 1.82×, en el 14243. Es el primer turno sin pasos sobre 2× desde el 24 (1.99×). No hubo expertos muertos en ningún paso.
+  - **El techo** valió 0.0 en los 265 pasos: la MoE 0 no pasó de 7.
+  - **Las capas en observación:** el aviso nombró a las MoE 0 y 3 en las dos evaluaciones, las dos porque el rango del sesgo pasa de 20× la brecha.
+    - **MoE 0:** lse 5.77 y 5.90, brecha 0.0068 y 0.0062, y z 34.19 y 35.84. El sesgo decide el 76% y el 75% de sus tokens, con un rango de 21.7× y 21.2× la brecha. Su experto más cargado tiene 1.28× y 1.21× en la validación, y la capa que le sigue en lse es la MoE 22, con 2.44 y 2.45.
+      - **Lectura:** volvió bajo 6, después del 6.49 y el 6.31 del turno 43, así que el aviso de cercanía al techo no saltó. Subió 0.32 del 12000 al 14000, bajo el 0.4 de la P42; pero la misma medida dio 0.24 en el 13250 y 0.72 en el 13750: salta mucho entre evaluaciones.
+      - `z_router` estuvo entre 6.16 y 6.31 por bloques de 50 pasos, más alto al final del turno.
+      - Su nivel más 3 dispersiones fue 8.69 y 8.90, bajo 13. La brecha sigue sobre el 0.001 de la P42.
+    - **MoE 1:** rango de 0.23 (10.2× y 10.0× la brecha).
+    - **MoE 2:** rango de 0.32 y 0.36 (13.7× y 15.5× la brecha), de nuevo bajo los 20× del aviso.
+    - **MoE 3:** rango de 0.82 (46.6× y 46.5× la brecha). Sale en el aviso en todas las evaluaciones desde el paso 6250; su máximo fue 65.6×, en el 7000. Su experto más cargado tiene 1.52× y 1.43× en la validación.
+    - **MoE 15:** 1.940× y 1.735× en la validación; es la más cargada en las dos. En su ventana de entrenamiento del 14000 tiene 1.03×.
+    - **La capa más baja:** la MoE 5, con lse 1.63 y 1.67, sobre el piso de 1.5. El piso actuó en el 51% de los pasos, con una mediana de 4e-6.
+  - **Las muestras:**
+    - La greedy tardó 34.2 y 34.1 s, y la muestreada, 35.7 s las dos veces. El `rep4` fue 0.45 y 0.39 con greedy, y 0.13 y 0.29 muestreando.
+    - **La capital:** Bogotá en las cuatro. **El planeta:** Júpiter en tres; la greedy del 14000 dijo Mercurio. **Fibonacci:** bien solo en la greedy del 13985; la greedy del 14000 da 1 para n = 3. **El tren:** 60 km/h en tres; la muestreada del 13985 no llega a la respuesta. Son 11 aciertos de 16, contados a mano: la mejor cuenta de los turnos 35 a 44.
+    - `fib_hist.py` da 12: cuenta la greedy del 14000, que nombra a Júpiter ("Mercury … after Jupiter").
+    - **En los turnos 41 a 44:** 33 aciertos de 64.
+  - **El relevo:**
+    - 4 subidas (14058, 14133, 14207 y 14250), cada una seguida de la purga del checkpoint que rotaba.
+    - El respaldo fue a `ludwig2-respaldo-b` (el 14250) y tardó 160 s.
+    - **El candado no se soltó al primer intento:** `release_failed`, con `Conflict … moved from 1607ea4d`. Va en 21 de los 44 turnos.
+- **Conclusión:** turno entero y sano. La validación bajó a 0.7318, con mínimos en inglés, español y JavaScript, sin saltos del FP16 y sin pasos con un experto sobre 2×. La MoE 0 volvió bajo 6 y el techo no actuó. Lo nuevo es `qk_gain_max`: la mayor subida del tronco, casi toda en la segunda mitad del turno 43.
+- **Siguiente:**
+  - El turno 45, desde el 14250 del respaldo `ludwig2-respaldo-b`, con el mismo código y `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Si su primera evaluación da más de 0.755, se para. Sus evaluaciones son la del 14250, al reanudar, y la del 14500, si llega a 250 pasos.
+  - `qk_gain_max`: si del 14000 al 14250 sube otra vez más de 0.17 (lo que subieron los tramos más rápidos antes de este), se mira en un checkpoint qué capa y qué pesos crecen.
+  - Quedan 1.106B tokens, unos 8.0 turnos enteros. La sesión 3 de la T1 (`ludwig2-shards-3`) tiene que estar antes.
