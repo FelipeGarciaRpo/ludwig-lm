@@ -1,0 +1,20 @@
+meta.json: step 15814, tokens 6,290,931,712, reason time, tag tronco4, world 2, code {'version': '0.1.0', 'commit': 'b00aaa9'}, loss history 200 values, 497.15 training hours
+rank0.pt: keys ['fingerprint', 'next_batch_sha', 'reader', 'rng', 'scaler']; fingerprint of 1256 sums (torch.float64); scaler {'scale': 1048576.0, 'good_steps': 2045, 'skipped': 8}; next batch 1a9099221865b939…; RNG ['cuda', 'numpy', 'python', 'torch']
+rank1.pt: keys ['fingerprint', 'next_batch_sha', 'reader', 'rng', 'scaler']; fingerprint of 1256 sums (torch.float64); scaler {'scale': 1048576.0, 'good_steps': 2045, 'skipped': 8}; next batch d16b7b90d46a4ba7…; RNG ['cuda', 'numpy', 'python', 'torch']
+reader state, rank 0: {"token": 6290931712, "build_id": "386755d60af32507", "meta": "mask"}
+reader state, rank 1: {"token": 6290931712, "build_id": "386755d60af32507", "meta": "mask"}
+model: 435 parameters (1.938B), Muon 254, AdamW 24 with decay and 157 without, 23 MoE layers: 1256 sums expected
+.metadata: 1292 entries ({'TensorStorageMetadata': 1257, 'BytesStorageMetadata': 35}); 2344 stored chunks in ['__0_0.distcp', '__1_0.distcp']
+  model entries: 459, missing [], unexpected []
+  the last byte each file is read up to, against its size: {'__0_0.distcp': (6154245756, 6154245756), '__1_0.distcp': (6154642232, 6154642232)}
+  problems: none | chunks outside their file: none
+  non-tensor entry: balancer.gamma
+  non-tensor entry: balancer.lam
+  non-tensor entry: balancer.rule
+  non-tensor entry: scaler.good_steps
+  non-tensor entry: scaler.scale
+  non-tensor entry: scaler.skipped
+fingerprint: 2402 of 2512 sums equal bit for bit; the rest within 2.4e-16 of the sum of |x| (the bound for a rounding difference is ~1e-9); outside it: 0
+qk_gain_max 7.890824; largest |w| q 2.8880 (layer 25), k 2.7407 (layer 24); cap of P44, sqrt(12.5) = 3.5355
+AdamW's step count: [15679.0]; balancer momentum sum 0.000000
+done in 34 s (reading 34 s)

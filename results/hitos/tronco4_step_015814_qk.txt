@@ -1,0 +1,3 @@
+qk_gain_max 7.890824 (rounded as train.py logs it: 7.891)
+largest |w|: q 2.8880 (layer 25, channel 60), k 2.7407 (layer 24, channel 31); P44's cap sqrt(12.5) = 3.5355: 0 weights above it
+AdamW steps taken by layer 25's q_norm: 15679

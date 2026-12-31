@@ -3636,3 +3636,34 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - Pipe revisa este commit, con Gemini, antes del turno 53. El notebook del tronco sigue en `b00aaa9` hasta entonces. Con su visto bueno, un commit aparte pone el `COMMIT` del notebook en este.
   - El turno 53 tiene que traer en su fila `resume` `new_args` {`qk_gain_cap`: 12.5}, y los turnos siguientes, `new_args` vacío. Sus evaluaciones traen la línea `[eval] qk:`, y hasta el paso ~17,600 tendría que decir que ningún peso está en el tope.
   - La prueba de SDPA en la T4, antes del paso ~17,500: qué backend corre de verdad, y FP16 contra FP32 en forward y backward, con logits en [−100, 100] y en [−300, 300].
+
+## 2026-12-31 · El hito del paso 15814 en el PC de Pipe: completo y sin daños
+
+- **Qué:** Pipe bajó a su PC el respaldo del 15814 (`ludwig2-respaldo-a2`), como checkpoint de hito fuera de la rotación del relevo. Se verificó que está completo y que sirve para reanudar desde ahí.
+- **Dónde:** en el PC de Pipe, en CPU (Python 3.12, torch 2.15.0). El zip de Kaggle está en `D:\Ludwig-v2-777\hitos\archive.zip`. Se extrajo a `hitos\tronco4_step_015814\` con la misma estructura del respaldo: `checkpoint.json` y `checkpoint/step_015814/`. El checkpoint no entra al repo (regla 6).
+- **Archivos,** en `results/hitos/`:
+  - `tronco4_step_015814_zip.txt`: los 7 archivos del zip, con su tamaño y su CRC-32;
+  - `tronco4_step_015814.SHA256SUMS`: el SHA-256 y el tamaño de cada archivo extraído, para volver a comprobar la copia más adelante;
+  - `hito_extraer.py`, `hito_verificar.py` → `tronco4_step_015814_verificacion.txt`, y `hito_qk.py` → `tronco4_step_015814_qk.txt`.
+
+  Los fines de línea de las salidas y del SHA256SUMS pasaron de CRLF a LF.
+- **Qué se comprobó:**
+  - **El zip:** los 7 archivos salieron con su CRC-32 correcto y con el tamaño exacto. Suman 12,309,651,506 bytes (11.464 GiB), lo mismo que la fila de guardado del 15814 en el turno 50 (11.46 GiB).
+  - **Están todos los archivos de un checkpoint:** `.metadata`, `__0_0.distcp`, `__1_0.distcp`, `rank0.pt`, `rank1.pt` y `meta.json`, que se escribe al final. `checkpoint.json` es idéntico a `meta.json`.
+  - **`meta.json`:** paso 15814, 6,290,931,712 tokens, guardado por tiempo, código `b00aaa9`, y las 200 pérdidas que usa la detección de picos.
+  - **Los archivos de cada GPU** (`rank0.pt`, `rank1.pt`):
+    - el lector va en el token 6,290,931,712 del build `386755d60af32507`;
+    - el escalador está en 1048576 con 8 saltos, como terminó el turno 50;
+    - están los estados aleatorios de torch, CUDA, numpy y Python, y el hash del lote que sigue.
+  - **La estructura:** el `.metadata` tiene los 459 tensores del modelo, sin faltantes ni sobrantes. También trae cada estado de Muon y de AdamW con su forma y su tipo, el escalador y el balanceador. El último byte que lee de cada `.distcp` coincide con su tamaño.
+  - **El contenido:**
+    - Al guardar, cada GPU anotó una huella: la suma en float64 de cada uno de sus tensores, 1256 por GPU.
+    - Aquí se leyeron todos los tensores y se sumaron otra vez. 2402 de las 2512 sumas dan igual bit a bit, y las otras 110 difieren a lo sumo 2.4e-16 de la suma de |x|.
+    - Esa diferencia es el redondeo de sumar en otro orden, en la CPU en vez de en la GPU. Un byte dañado las movería mucho más.
+  - **`qk_gain_max` = 7.890824,** como en el diagnóstico. El peso más grande es 2.888 (el canal 60 de q en la capa 25), y ninguno pasa de √12.5.
+- **Lo que hace falta para seguir desde aquí, además del checkpoint:**
+  - **Los shards del build `386755d6`,** en los datasets `ludwig2-shards-1`, `-2` y `-3`: el checkpoint guarda solo la posición del lector.
+  - **Un código desde `b00aaa9` en adelante.** El de la P44 lo reanuda (`p44_cruce.txt`).
+  - **Python 3.13 o más nuevo,** como en Kaggle. El `.metadata` lo serializó Python 3.13 o más nuevo, y nombra `pathlib._local`, que Python 3.12 no tiene. Para leerlo en el PC, `hito_verificar.py` trae un puente de compatibilidad.
+  - **Cómo volver a él:** el relevo sigue siempre desde el checkpoint más nuevo entre Hugging Face y los dos respaldos. Para volver a este habría que subirlo como versión de un respaldo y quitar los checkpoints más nuevos, entre turnos. La otra salida es agregar una opción para elegir el checkpoint, que hoy no existe.
+- **Siguiente:** un hito cada ~10 turnos, y siempre uno antes del primer turno con código nuevo. Si Pipe quiere el más cercano a la P44, sería el último checkpoint del turno 52.

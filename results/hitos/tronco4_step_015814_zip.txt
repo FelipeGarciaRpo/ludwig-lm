@@ -1,0 +1,9 @@
+archive.zip (Kaggle download of the backup dataset): 7 members
+         6,704 bytes           2,848 compressed  CRC-32 a880a160  checkpoint.json
+       699,968 bytes          39,351 compressed  CRC-32 cce6d62f  checkpoint/step_015814/.metadata
+ 6,154,245,756 bytes   5,435,999,640 compressed  CRC-32 5dcc1866  checkpoint/step_015814/__0_0.distcp
+ 6,154,642,232 bytes   5,435,540,895 compressed  CRC-32 4bdcdc98  checkpoint/step_015814/__1_0.distcp
+         6,704 bytes           2,848 compressed  CRC-32 a880a160  checkpoint/step_015814/meta.json
+        25,039 bytes          25,039 compressed  CRC-32 c3072475  checkpoint/step_015814/rank0.pt
+        25,103 bytes          25,103 compressed  CRC-32 a2f2a1ec  checkpoint/step_015814/rank1.pt
+total 12,309,651,506 bytes = 11.464 GiB
