@@ -3588,3 +3588,51 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - Si Pipe aprueba la P44: el código, sus pruebas, su entrada en `DECISIONS.md` y el `COMMIT` del notebook, antes del turno 53.
   - La prueba de SDPA en la T4, antes del paso ~17,500.
   - El diagnóstico siguiente, con lo que pide Gemini y el criterio 3 nuevo.
+
+## 2026-12-31 · P44: un tope para cada peso del QK-norm, listo para revisar antes del turno 53
+
+- **Qué:** Pipe aprobó la P44, la opción C de la entrada anterior, con cuatro condiciones. Se implementó con sus pruebas:
+  - **El tope sale de la receta:** `qk_gain_cap` 12.5 en `configs/tronco_v4.json`, y `train.py` calcula √12.5, que en FP32 queda en 3.5355339. No se escribe 3.54 a mano, porque 3.54² × 8 = 100.25.
+  - **El recorte es simétrico,** `clamp_(−√G, √G)`: si un canal cruza el cero, su peso negativo también queda acotado.
+  - **Solo toca los `q_norm` y `k_norm`.** `train.py` los busca dos veces, por nombre y a través de cada capa, y los dos caminos tienen que dar los mismos 52 pesos (26 capas × 2). Cada uno tiene que estar en FP32, con 64 valores, y ser de los que mueve AdamW. Si algo no cuadra, la corrida se detiene al arrancar, con el tope prendido o apagado. Es una comprobación que lanza un error, no un `assert`, porque `python -O` borra los `assert`.
+  - **Dónde corre:** justo después de `adamw.step()`, dentro de la rama donde el paso corrió. Un paso saltado por un desborde de FP16 no llega ahí, y uno saltado por un pico ni siquiera llama a `opt_step`. Con FSDP2, cada GPU recorta su shard local: el tensor FP32 que AdamW acaba de mover y que lee el siguiente all-gather. No se comunica.
+  - **Registro en cada evaluación** (cada 250 pasos), por capa:
+    - el mayor y la media de |w| de `q_norm` y de `k_norm` (`qk_q_max`, `qk_k_max`, `qk_q_mean`, `qk_k_mean`);
+    - la ganancia ajustada (`qk_gain_tight`): 8 veces ese número es el techo ajustado de la capa;
+    - cuántos pesos tienen |w| igual al tope en FP32 (`qk_q_at_cap`, `qk_k_at_cap`).
+
+    Además, `qk_over_cap` cuenta los pesos que pasan el tope en todas las capas: tiene que ser 0 después de cualquier paso que corrió con el tope. El log lo imprime en una línea `[eval] qk:`. `qk_gain_max` queda como estaba.
+- **Dónde:** en el PC de Pipe, en CPU (torch 2.15.0, transformers 5.22.2). Las pruebas de `train.py` corrieron con los 2 procesos lanzados a mano, porque en Windows `torchrun` necesita libuv; el script y sus comprobaciones son los mismos.
+- **Archivos:**
+  - el código: `scripts/train.py` y `scripts/test_train_cpu.py`;
+  - la receta: `configs/tronco_v4.json`;
+  - la decisión: la fila P44 de `docs/DECISIONS.md`, más una nota en D04; en `docs/es/DISENO.md`, una nota y la fila de la alarma del logit máximo;
+  - `results/diag_qk/p44_cruce.py` → `p44_cruce.txt`: la entrada al tronco, entre versiones del código. Los fines de línea de la salida pasaron de CRLF a LF, y las rutas locales quedan como `<old>` y `<new>`.
+- **Los números de la decisión** (`diag_qk_15551_15814.json` y `p44_simulacion.txt`):
+  - El techo ajustado de la capa 25 subió de 57.01 a 60.86 en los 263 pasos entre el 15551 y el 15814: +3.85.
+  - En el 15814, el peso más grande es 2.888 (el canal 60 de q en la capa 25), por debajo del tope de 3.5355. Hoy el recorte no toca nada.
+  - Con √12.5, la primera actuación esperada es en ese canal, `q[60]` de la capa 25, hacia el paso ~17,626: hacia el turno 57, si los turnos siguen dando ~263 pasos. Después vienen los canales 31 de la capa 24, hacia el ~19,241–19,265, y el 54 de k en la 25, hacia el ~24,691.
+- **Pruebas en CPU** (`scripts/test_train_cpu.py`: PASS con 106 comprobaciones, las 86 de antes y 20 nuevas):
+  - **(a) Tope enorme (K0, G 1e6):** los pasos, las evaluaciones y los pesos dan lo mismo que A, bit a bit.
+  - **(b) Tope chico (K, √0.998 = 0.999):** antes del primer paso, los 256 pesos del modelo chico pasan el tope. Después de cada paso, ninguno lo pasa: hay 256 en el tope después del primer paso y 66 después del último. Desde el paso 1, la corrida ya no es la de A.
+  - **(b) Con FSDP2, en 2 procesos (W),** con pesos de −4 a 4 en las dos mitades:
+    - −4.0 queda en −√12.5 y 4.0 en √12.5, en FP32;
+    - el FP32 más cercano por encima del tope queda en el tope, y un peso en −√12.5 se queda donde está;
+    - un peso dentro del tope conserva cada bit;
+    - el proceso 0 recorta su mitad solo, mientras el 1 espera; si el recorte necesitara al otro proceso, se habría trabado;
+    - el forward siguiente calcula con los pesos recortados: FSDP2 los junta tal como quedaron.
+  - **Los pasos saltados no recortan:**
+    - **KS:** el checkpoint del paso 3 de A, con un tope de 0.9 y todos los pasos saltados como picos. Los 256 pesos siguen sobre el tope, igual que en el checkpoint, después de 2 pasos saltados.
+    - **KI:** con `--output-z inf`, todos los pasos dan un gradiente no finito y se saltan. Los 256 pesos siguen en 1, sobre el tope de 0.9.
+  - **(c) Reanudar con el tope:**
+    - **KR:** el checkpoint del paso 3 de K, reanudado con el mismo tope, da los pasos 3–7, las evaluaciones y los pesos de K, bit a bit.
+    - **KA:** el checkpoint del paso 3 de A, reanudado con G 12.5 como entrará al tronco, da los pasos y las evaluaciones de A bit a bit, y la fila `resume` registra el cambio.
+  - **La selección:** en el modelo del tronco toma los 52 pesos y ninguno de sus otros 105 RMSNorm. Se detiene si la config tiene una capa de más, si un `q_norm` cambia de nombre, si el `q_norm` y el `k_norm` de una capa comparten el peso, o si uno está en BF16.
+- **La entrada al tronco** (`p44_cruce.txt`): un checkpoint escrito por el código que corre hoy el tronco (`b00aaa9`), reanudado por el código nuevo con G 12.5.
+  - El estado y el primer lote salieron idénticos.
+  - Los pasos 3–7 dan lo mismo que la corrida del código viejo, en 12 campos, y las evaluaciones de los pasos 4, 5 y 8, el mismo `val_bpb`, `router_lse` y `qk_gain_max`.
+  - `new_args` muestra {`qk_gain_cap`: 12.5}.
+- **Siguiente:**
+  - Pipe revisa este commit, con Gemini, antes del turno 53. El notebook del tronco sigue en `b00aaa9` hasta entonces. Con su visto bueno, un commit aparte pone el `COMMIT` del notebook en este.
+  - El turno 53 tiene que traer en su fila `resume` `new_args` {`qk_gain_cap`: 12.5}, y los turnos siguientes, `new_args` vacío. Sus evaluaciones traen la línea `[eval] qk:`, y hasta el paso ~17,600 tendría que decir que ningún peso está en el tope.
+  - La prueba de SDPA en la T4, antes del paso ~17,500: qué backend corre de verdad, y FP16 contra FP32 en forward y backward, con logits en [−100, 100] y en [−300, 300].

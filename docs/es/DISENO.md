@@ -90,6 +90,13 @@
 > 4. **No protege de una degradación lenta por debajo de 7.** Por eso la vigilancia de cada evaluación avisa también de una capa a menos de 1 del techo y de una cuyo nivel más 3 dispersiones entre los tokens pase de 13. Solo avisa: nunca detiene la corrida.
 > 5. **Gemini lo revisó antes de encenderlo** ([`results/diagnostico_moe/p43_revision/`](../../results/diagnostico_moe/p43_revision/)). Su revisión llevó al peso 0.05 en vez de 0.01, a τ = 7 en vez de 8 y a los registros nuevos.
 
+> **El tope de los pesos del QK-norm (31 de diciembre de 2026)** ([`results/diag_qk/`](../../results/diag_qk/); decisión P44 de [`../DECISIONS.md`](../DECISIONS.md)):
+> 1. **El QK-norm acota los logits de la atención solo tanto como lo dejan sus pesos.** Un logit no pasa de √64 = 8 veces el mayor producto de un peso de `q_norm` y uno de `k_norm` que se encuentran en él, y en el `tronco4` esos pesos crecen en las últimas capas. Entre los pasos 15551 y 15814, el techo ajustado de la capa 25 subió de 57.01 a 60.86, y el logit más grande medido, de 45.13 a 48.34.
+> 2. **Desde el turno 53, cada paso del optimizador que corre termina recortando cada uno de esos pesos a [−√12.5, √12.5]:** ningún producto pasa de 12.5, y ningún logit de 100, con RoPE o sin él. Un paso saltado, por un desborde de FP16 o por un pico de pérdida, no recorta.
+> 3. **Va peso por peso, no sobre el producto de un par.** Con un tope sobre el producto, el peso que crece más rápido sigue creciendo y el otro se encoge: en la simulación, q termina en 6.15–8.92 y k en 2.03–1.40. Con FSDP2, cada GPU recorta su mitad sin comunicarse.
+> 4. **Hasta que un peso llega a 3.5355, la corrida no cambia, bit a bit.** El más grande era 2.888 en el paso 15814. Al ritmo medido, el primero en llegar es el canal 60 de q en la capa 25, hacia el paso ~17,626.
+> 5. **Gemini lo propuso en su segunda ronda** ([`results/diag_qk/revision/`](../../results/diag_qk/revision/)), con G = 12.5 y no 10: la cabeza 4 de la capa 24 depende de su par más grande.
+
 **Leyenda:** ✅ decidido · ❓ decide Pipe · 📏 se mide antes de fijarlo · 🧪 se prueba en corrida corta · 🟢🟡🔴 licencia de datos (ver 4.8)
 
 ---
@@ -501,7 +508,7 @@ Esto sigue siendo una estimación: la cifra que vale es la que mida la T0.2 (`sc
 | Brecha del router | λ de SMEBU > 5× la brecha más chica entre las capas (la mediana entre el 4.º y el 5.º score de cada token) durante 50 pasos | Alarma: revisar λ y el nivel del router (P29). Con la regla por cuantiles no hay λ, y no salta (P35) |
 | Capa MoE en vigilancia | En cada evaluación, desde el paso 200: el sesgo decide más del 80% de los tokens, su rango pasa de 20× la brecha o el experto más cargado pasa de 2× la media (P30, P31); o el nivel queda a menos de 1 del techo, o el nivel más 3 dispersiones entre los tokens pasa de 13 (P43) | Aviso `[eval] watch:` y una fila `router_layer_watch`; no detiene la corrida |
 | Experto muerto | < 10% de la carga media durante 1,000 pasos | Alarma; revisar |
-| Logit máximo de atención | Crece sin parar | Revisar QK-norm |
+| Logit máximo de atención | Crece sin parar | Revisar QK-norm. Desde la P44, el tronco recorta cada peso de `q_norm` y `k_norm` a ±√12.5, así que ningún logit pasa de 100. Cada evaluación imprime la línea `[eval] qk:`, con el techo ajustado y los pesos que están en el tope |
 | Tokens/s | < ~2,500 | Revisar kernels y sincronización |
 | Memoria pico | > 14.3 GiB | Momento en bf16 o micro-batch menor |
 

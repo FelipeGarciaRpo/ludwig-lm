@@ -22,6 +22,9 @@ the reserved memory under the G0 limit of 13.5 GiB. What a real run adds:
                each evaluation logs it per MoE layer, with the level as z and signed lse, and flags a layer near
                the first trunk's broken ones (P31). It also logs what the expert bias has to cancel (P35): the part
                of the router's input common to all tokens and the offset it gives each expert
+  attention    with --qk-gain-cap G (P44), every optimizer step that runs ends by clamping each weight of every
+               layer's q_norm and k_norm to [−√G, √G], so that no attention logit can pass √head_dim × G; each
+               evaluation logs those weights per layer, with the gain they allow and how many sit at the cap
   checkpoints  ludwig_lm.checkpoint: the full state; each resume checks the state bit for bit and the first
                batch against its saved hash
   time limit   --max-hours: save and stop cleanly, before Kaggle's 12 h
@@ -117,6 +120,11 @@ def parse(argv=None):
                    help="the LR Muon's weight decay follows. adamw (Ludwig 1): each step removes adamw_lr x wd "
                         "of every matrix; muon: lr x wd, 3x faster with these peaks")
     g.add_argument("--clip", type=float, default=1.0)
+    g.add_argument("--qk-gain-cap", type=float, default=0.0,
+                   help="P44: G. After every optimizer step that runs (none on an FP16 overflow or a skipped loss "
+                        "spike), each weight of every layer's q_norm and k_norm is clamped to [−√G, √G], in place on "
+                        "each process's shard. An attention logit is then within ±√head_dim × G (8 × 12.5 = 100 in "
+                        "the trunk). 0: off")
     g.add_argument("--balance", default="smebu", choices=["smebu", "sign", "quantile"],
                    help="how the expert bias follows the load. smebu and sign take steps of a fixed size (--lam, "
                         "--gamma); quantile (P35) moves the bias toward the value that would balance a sample of the "
@@ -210,6 +218,8 @@ def parse(argv=None):
         ap.error("--train and --val go together")
     if args.eval_only and not args.resume:
         ap.error("--eval-only evaluates a checkpoint: give --resume")
+    if not (args.qk_gain_cap >= 0 and math.isfinite(args.qk_gain_cap)):
+        ap.error("--qk-gain-cap is G, a finite number of at least 0 (0: off)")
     return args
 
 
@@ -220,6 +230,39 @@ def lr_factor(step: int, warmup: int, steps: int, decay: int) -> float:
     if decay and step >= start:
         return 1.0 - math.sqrt((step - start) / decay)
     return 1.0
+
+
+QK_NORM_WEIGHTS = (".self_attn.q_norm.weight", ".self_attn.k_norm.weight")
+
+
+def qk_norm_weights(model, cfg) -> list:
+    """P44: the (q_norm, k_norm) weights of every layer, in layer order. They are found twice, by name among the
+    model's parameters and through each layer's attention module, and both must give the same 2 per layer: a
+    renamed module stops the run here instead of leaving the cap on nothing or on another RMSNorm. Each one is
+    the FP32 parameter the optimizer steps (with FSDP2, its sharded DTensor), with head_dim weights."""
+    named = [p for n, p in model.named_parameters() if n.endswith(QK_NORM_WEIGHTS)]
+    pairs = [(layer.self_attn.q_norm.weight, layer.self_attn.k_norm.weight) for layer in model.lm.model.layers]
+    found = [w for pair in pairs for w in pair]
+    want = 2 * cfg.num_hidden_layers
+    if not (len(named) == len(found) == len({id(w) for w in found}) == want
+            and {id(w) for w in named} == {id(w) for w in found}):
+        raise RuntimeError(f"P44: {cfg.num_hidden_layers} layers have {want} q_norm and k_norm weights; found "
+                           f"{len(named)} by name and {len(found)} through the layers")
+    bad = [i for i, w in enumerate(found) if w.dtype != torch.float32 or tuple(w.shape) != (cfg.head_dim,)]
+    if bad:
+        raise RuntimeError(f"P44: the q_norm and k_norm weights are FP32 with {cfg.head_dim} values; not "
+                           f"{', '.join(QK_NORM_WEIGHTS[i % 2][1:] + f' of layer {i // 2}' for i in bad)}")
+    return pairs
+
+
+@torch.no_grad()
+def cap_qk_norm_weights(pairs, cap: float) -> None:
+    """P44: clamp every q_norm and k_norm weight to [−cap, cap], in place. With FSDP2 it works on this process's
+    shard: the local FP32 tensor the optimizer has just stepped, which the next all-gather reads. Elementwise,
+    so nothing is gathered or reduced, and a weight within the range keeps every bit."""
+    for pair in pairs:
+        for w in pair:
+            (w.to_local() if hasattr(w, "to_local") else w).clamp_(-cap, cap)
 
 
 def git_commit():
@@ -371,6 +414,12 @@ class Trainer:
             cpu_mesh=cpu_mesh, muon_weight_decay=self.muon_wd)
         self.opts = [self.muon, self.adamw]
         self.params = [p for p in self.model.parameters() if p.requires_grad]
+        # P44: the weights the cap clamps, checked at every start with the cap on or off: AdamW steps them all
+        self.qk_pairs = qk_norm_weights(self.model, cfg)
+        stepped = {id(p) for group in self.adamw.param_groups for p in group["params"]}
+        if not all(id(w) in stepped for pair in self.qk_pairs for w in pair):
+            raise RuntimeError("P44: AdamW does not step every q_norm and k_norm weight")
+        self.qk_cap = math.sqrt(a.qk_gain_cap) if a.qk_gain_cap > 0 else math.inf
         self.scaler = DynamicLossScaler(init_scale=2.0 ** 15 if self.use_cuda else 1.0)
         self.balancer = ExpertBalancer(self.model, rule=a.balance, lam=a.lam, gamma=a.gamma, damp=a.balance_damp,
                                        sample=a.balance_sample, offsets=a.router_offsets,
@@ -473,6 +522,8 @@ class Trainer:
                     group["lr"] = base * mult
             self.muon.step()
             self.adamw.step()
+            if a.qk_gain_cap > 0:              # P44: only after a step that ran; an overflow or a spike never gets here
+                cap_qk_norm_weights(self.qk_pairs, self.qk_cap)
         self.scaler.update(found_inf)
         self.zero_grad()
         reset = step == a.bias_reset_step
@@ -551,9 +602,10 @@ class Trainer:
         lam = self.balancer.lam
         nats, n_tok, n_bytes = (float(x) for x in per.sum(0))
         ce = nats / n_tok
+        qk = self.qk_norm_stats()
         row = {"step": step, "tokens": tokens, "val_ce": round(ce, 5), "val_bpb": round(nats / LN2 / n_bytes, 5),
                "val_tokens": int(n_tok), "val_bytes": int(n_bytes), "router_entropy": round(ent_all / self.world, 4),
-               "qk_gain_max": round(self.qk_gain_max(), 3), "eval_s": round(time.time() - t, 1),
+               "qk_gain_max": round(self.qk_gain_max(), 3), **qk, "eval_s": round(time.time() - t, 1),
                **self.balancer.window_stats(),
                "router_margin": [round(float(x), 6) for x in health[0]],
                "bias_decides": [round(float(x), 4) for x in health[1]],
@@ -576,6 +628,14 @@ class Trainer:
         self.log.say(f"[eval] step {step}: val bpb {row['val_bpb']:.4f}{by}  ce {ce:.4f}  router entropy "
                      f"{row['router_entropy']:.3f}  qk gain {row['qk_gain_max']:.2f}  dead experts "
                      f"{row['dead_experts_window']}  ({row['eval_s']:.0f} s)")
+        tight = row["qk_gain_tight"]
+        top = max(range(len(tight)), key=tight.__getitem__)
+        at = sum(row["qk_q_at_cap"]) + sum(row["qk_k_at_cap"])
+        self.log.say(f"[eval] qk: tight gain up to {tight[top]:.3f} in layer {top} (its logits within "
+                     f"±{math.sqrt(self.cfg.head_dim) * tight[top]:.1f}); |w| up to {max(row['qk_q_max']):.4f} in q "
+                     f"and {max(row['qk_k_max']):.4f} in k" +
+                     (f"; cap ±{self.qk_cap:.4f} (P44): {at} weights at it, {row['qk_over_cap']} above"
+                      if a.qk_gain_cap > 0 else ""))
         if n_moe:
             lse, zl, dec, busy = row["router_lse"], row["router_z"], row["bias_decides"], row["val_load_max_over_mean"]
             over = [bias_range[i] / max(row["router_margin"][i], 1e-12) for i in range(n_moe)]
@@ -730,6 +790,33 @@ class Trainer:
             k = k.full_tensor() if hasattr(k, "full_tensor") else k
             best = max(best, float(q.abs().max() * k.abs().max()))
         return best
+
+    def qk_norm_stats(self):
+        """P44, per layer: the largest and the mean |w| of q_norm and of k_norm; the tight gain, the largest
+        product of a q weight and a k weight that meet in a logit (the same channel without RoPE; with it, either
+        channel of a rotate_half pair, i and i + head_dim/2), so that √head_dim × it bounds the layer's logits;
+        and how many weights of each sit at the cap, as clamp_ rounds it to FP32. qk_over_cap counts the weights
+        above it in all the layers: none after a step that ran with the cap on."""
+        cfg, h = self.cfg, self.cfg.head_dim // 2
+        cap = torch.tensor(self.qk_cap, dtype=torch.float32)
+        out = {k: [] for k in ("qk_q_max", "qk_k_max", "qk_q_mean", "qk_k_mean", "qk_gain_tight", "qk_q_at_cap",
+                               "qk_k_at_cap")}
+        over = 0
+        for (wq, wk), kind in zip(self.qk_pairs, cfg.layer_types):
+            q = (wq.full_tensor() if hasattr(wq, "full_tensor") else wq).detach().abs().cpu()
+            k = (wk.full_tensor() if hasattr(wk, "full_tensor") else wk).detach().abs().cpu()
+            for name, x in (("q", q), ("k", k)):
+                out[f"qk_{name}_max"].append(round(float(x.max()), 6))
+                out[f"qk_{name}_mean"].append(round(float(x.double().mean()), 6))
+                out[f"qk_{name}_at_cap"].append(int((x == cap).sum()))
+                over += int((x > cap).sum())
+            qd, kd = q.double(), k.double()
+            if kind == "sliding_attention":            # RoPE turns channel i with i + head_dim/2 (rotate_half)
+                tight = torch.maximum(qd[:h], qd[h:]) * torch.maximum(kd[:h], kd[h:])
+            else:                                      # without RoPE, channel i of q only meets channel i of k
+                tight = qd * kd
+            out["qk_gain_tight"].append(round(float(tight.max()), 6))
+        return {**out, "qk_over_cap": over}
 
     # ------------------------------------------------------------------ checkpoints
     def save(self, step, tokens, reason, hist):

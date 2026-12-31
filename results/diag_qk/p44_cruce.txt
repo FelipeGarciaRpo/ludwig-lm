@@ -1,0 +1,6 @@
+exit codes [0, 0] [0, 0]
+old code steps [0, 1, 2, 3, 4, 5, 6, 7] | new code steps [3, 4, 5, 6, 7]
+resume: state_exact True | changed_args {'config': ['<old>\\configs\\tiny_afmoe.json', '<new>\\configs\\tiny_afmoe.json'], 'save_at': [[3], []]} | new_args {'qk_gain_cap': 12.5} | first batch identical True
+steps 3-7 equal on 12 fields: True
+evaluations equal (val_bpb, router_lse and qk_gain_max) at [4, 5, 8] : True
+new code at step 8: |w| up to 1.002985 in q and 1.002985 in k; tight gain up to 1.00598 | at the cap: 0 | above it: 0

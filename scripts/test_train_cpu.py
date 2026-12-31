@@ -33,7 +33,16 @@
       it through the reset. XS skips that step as a loss spike: the offsets and the bias are still reset.
    T  does what the trunk notebook's test of the fix does on a trunk checkpoint: it resumes A's step-3 checkpoint
       (SMEBU, free offsets) with the quantile rule, equal offsets and the reset at that step, and saves nothing.
-   Before the training: the trunk's models build with their dense layers and parameter counts (P32).
+   K0 runs A with a cap far above the q_norm and k_norm weights (P44): A's steps and evaluations bit for bit.
+   K  runs it with a cap below them (√0.998): after every step none is above it and some sit at it. KR resumes
+      K's step-3 checkpoint with it: K's steps bit for bit. KA resumes A's with the trunk's G 12.5, as it enters
+      the trunk: A's steps, and the resume logs the change. KS skips every step as a loss spike and KI overflows
+      every one (--output-z inf): no step runs, so the weights stay above a cap of 0.9.
+   W  P44's clamp under FSDP2, in 2 processes, on weights from −4 to 4 in both shards: each process clamps its
+      shard alone, −4 becomes −√12.5 and 4 becomes √12.5 in FP32, a weight within the cap keeps every bit, and the
+      next forward computes with the clamped weights.
+   Before the training: the trunk's models build with their dense layers and parameter counts (P32), and P44
+   takes their 52 q_norm and k_norm weights and nothing else; a model or config that does not match stops it.
    Every step logs the router's health, and every evaluation logs it per MoE layer (P29), with the router's
    level as z and signed lse; L also sets the z_router alarm (P30) so that it must fire.
 """
@@ -195,6 +204,60 @@ def test_trunk_model():
               and round(n, 3) == total, f"{name}: {dense} dense layers, {cfg.num_hidden_layers - dense} MoE of {cfg.num_experts} experts, {n:.3f}B")
 
 
+def test_qk_norm_weights():
+    import torch
+
+    from ludwig_lm.afmoe import LudwigAfmoe, load_config
+    from train import qk_norm_weights
+
+    print("P44: the weights the cap clamps", flush=True)
+    cfg = load_config(ROOT / "configs" / "ludwig2_afmoe_d3_rs4.json")
+    with torch.device("meta"):
+        m = LudwigAfmoe(cfg)
+    pairs = qk_norm_weights(m, cfg)
+    picked = {id(w) for pair in pairs for w in pair}
+    others = [n for n, p in m.named_parameters() if n.endswith("norm.weight") and id(p) not in picked]
+    check(len(pairs) == 26 and len(picked) == 52
+          and all(q is layer.self_attn.q_norm.weight and k is layer.self_attn.k_norm.weight
+                  for (q, k), layer in zip(pairs, m.lm.model.layers))
+          and len(others) == 26 * 4 + 1,
+          f"the trunk's model: the cap takes its 52 q_norm and k_norm weights (26 layers × 2), the same by name and "
+          f"through each layer, and none of its other {len(others)} RMSNorm weights")
+
+    tiny = load_config(ROOT / "configs" / "tiny_afmoe.json")
+
+    def stops(break_it):
+        torch.manual_seed(0)
+        model, c = LudwigAfmoe(tiny), load_config(ROOT / "configs" / "tiny_afmoe.json")
+        break_it(model, c)
+        try:
+            qk_norm_weights(model, c)
+        except (RuntimeError, AttributeError) as e:
+            return type(e).__name__
+        return None
+
+    def more_layers(model, c):
+        c.num_hidden_layers += 1
+
+    def renamed(model, c):
+        att = model.lm.model.layers[1].self_attn
+        att.query_norm = att.q_norm
+        del att.q_norm
+
+    def tied(model, c):
+        att = model.lm.model.layers[2].self_attn
+        att.k_norm.weight = att.q_norm.weight
+
+    def bf16(model, c):
+        att = model.lm.model.layers[3].self_attn
+        att.k_norm.weight = torch.nn.Parameter(att.k_norm.weight.detach().to(torch.bfloat16))
+
+    got = {f.__name__: stops(f) for f in (more_layers, renamed, tied, bf16)}
+    check(stops(lambda model, c: None) is None and all(got.values()),
+          f"the tiny model gives its 8; the run stops instead when the config has one layer more, a q_norm is "
+          f"renamed, a layer's q_norm and k_norm share their weight, or one is in BF16: {got}")
+
+
 def test_samples_forward():
     import torch
 
@@ -343,6 +406,101 @@ def by(rows, kind):
 
 def same(r1, r2, keys):
     return all(r1.get(k) == r2.get(k) for k in keys)
+
+
+def qk_cap_worker(out: Path):
+    """W: one of the 2 processes test_qk_cap_fsdp starts. The tiny model sharded as train.py shards it on CPU,
+    the same weights from −4 to 4 in every q_norm and k_norm, and P44's clamp with the trunk's cap."""
+    import math
+    from datetime import timedelta
+
+    import torch
+    import torch.distributed as dist
+    from torch.distributed.device_mesh import init_device_mesh
+    try:
+        from torch.distributed.fsdp import MixedPrecisionPolicy
+    except ImportError:  # torch < 2.6
+        from torch.distributed._composable.fsdp import MixedPrecisionPolicy
+
+    from ludwig_lm.afmoe import LossWeights, LudwigAfmoe, load_config, shard_model
+    from train import cap_qk_norm_weights, qk_norm_weights
+
+    dist.init_process_group("gloo", timeout=timedelta(seconds=60))
+    rank, world = dist.get_rank(), dist.get_world_size()
+    cfg = load_config(ROOT / "configs" / "tiny_afmoe.json")
+    torch.manual_seed(0)
+    model = LudwigAfmoe(cfg, fp32_residual=True)
+    shard_model(model, init_device_mesh("cpu", (world,)),
+                MixedPrecisionPolicy(param_dtype=torch.float32, reduce_dtype=torch.float32, cast_forward_inputs=False))
+    pairs = qk_norm_weights(model, cfg)
+    weights = [w for pair in pairs for w in pair]
+    mods = [m for layer in model.lm.model.layers for m in (layer.self_attn.q_norm, layer.self_attn.k_norm)]
+    d, cap = cfg.head_dim, math.sqrt(12.5)
+    cap32 = torch.tensor(cap, dtype=torch.float32)            # the cap as clamp_ applies it to FP32 weights
+    full = torch.linspace(-3.5, 3.5, d)                        # within the cap...
+    full[0], full[-1] = -4.0, 4.0                              # ...but these, in process 0's shard and in process 1's
+    full[1] = torch.nextafter(cap32, torch.tensor(math.inf))   # the nearest FP32 above the cap
+    full[-2] = -cap32                                          # at it
+    want = torch.where(full > cap32, cap32, torch.where(full < -cap32, -cap32, full))
+    per = -(-d // world)                                       # FSDP2 cuts dim 0 into chunks of ceil(d / world)
+    with torch.no_grad():
+        for w in weights:
+            w.to_local().copy_(full[rank * per:(rank + 1) * per])
+    local = [w.to_local() for w in weights]
+    ok = {"each process holds a shard of its own, FP32, half of each weight":
+          all(hasattr(w, "to_local") for w in weights)
+          and all(t.dtype == torch.float32 and t.numel() == per for t in local)}
+    ptrs = [t.data_ptr() for t in local]
+    dist.barrier()
+    if rank == 0:                  # alone: if the clamp needed the other process, it would wait for it here
+        cap_qk_norm_weights(pairs, cap)
+    dist.barrier()
+    if rank == 1:
+        cap_qk_norm_weights(pairs, cap)
+    dist.barrier()
+    ok["each clamps its shard alone (with any communication inside, process 0 would have waited for 1)"] = True
+    ok["in place: the same storage the optimizer steps"] = [w.to_local().data_ptr() for w in weights] == ptrs
+    got = [w.full_tensor() for w in weights]
+    ok["−4.0 becomes −√12.5 in FP32"] = all(bool(g[0] == -cap32) for g in got)
+    ok["4.0 becomes √12.5"] = all(bool(g[-1] == cap32) for g in got)
+    ok["the nearest FP32 above the cap becomes the cap"] = all(bool(g[1] == cap32) for g in got)
+    ok["a weight at −√12.5 stays"] = all(bool(g[-2] == -cap32) for g in got)
+    ok["a weight within the cap keeps every bit"] = all(torch.equal(g[2:-2], full[2:-2]) for g in got)
+    ok["every weight ends as the clamp wants"] = all(torch.equal(g, want) for g in got)
+    seen = {}
+    hooks = [m.register_forward_pre_hook(lambda mod, inp, i=i: seen.__setitem__(i, mod.weight.detach().clone()))
+             for i, m in enumerate(mods)]
+    ids = torch.randint(1, cfg.vocab_size, (2, 16), generator=torch.Generator().manual_seed(rank))
+    with torch.no_grad():
+        model(ids, LossWeights())
+    for h in hooks:
+        h.remove()
+    ok["the next forward computes with the clamped weights (FSDP2 gathers them)"] = (
+        sorted(seen) == list(range(len(mods))) and all(torch.equal(seen[i].float(), want) for i in seen))
+    flags = torch.tensor([float(v) for v in ok.values()])
+    dist.all_reduce(flags, op=dist.ReduceOp.MIN)
+    if rank == 0:
+        out.write_text(json.dumps({"weights": len(weights), "cap32": float(cap32),
+                                   "checks": {k: bool(f) for k, f in zip(ok, flags)}}), encoding="utf-8")
+    dist.destroy_process_group()
+
+
+def test_qk_cap_fsdp():
+    print("P44's clamp under FSDP2 (2 processes)", flush=True)
+    out = WORK / "w.json"
+    cmd = [sys.executable, "-m", "torch.distributed.run", "--standalone", "--nproc_per_node", "2",
+           str(ROOT / "scripts" / "test_train_cpu.py"), "--qk-cap-worker", str(out)]
+    env = dict(os.environ, OMP_NUM_THREADS="1")
+    if os.name == "nt":
+        env["USE_LIBUV"] = "0"           # torchrun's store on Windows
+    p = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
+    if p.returncode != 0:
+        print(p.stdout[-3000:], p.stderr[-3000:], sep="\n")
+    res = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+    check(p.returncode == 0 and res.get("weights") == 8 and len(res.get("checks", {})) == 10,
+          f"W runs: the 8 q_norm and k_norm weights of the tiny model, cap ±{res.get('cap32', float('nan')):.7f}")
+    for what, good in res.get("checks", {}).items():
+        check(good, f"W: {what}")
 
 
 def test_training():
@@ -512,6 +670,68 @@ def test_training():
           and rcr.get("changed_args", {}).get("router_ceiling") == [0.0, 0.01] and rcr.get("new_args") == {},
           "CR: A's step-3 checkpoint resumed with the ceiling on, as it would enter the trunk: steps 3–7 equal A's, "
           "and the resume logs the change (a checkpoint of the same code: no new arguments)")
+
+    # P44: the cap on the q_norm and k_norm weights. The tiny model has 4 layers with 32 + 32 of them each
+    qkw = ("qk_q_max", "qk_k_max", "qk_q_mean", "qk_k_mean", "qk_gain_tight")      # the weights
+    qkc = ("qk_q_at_cap", "qk_k_at_cap", "qk_over_cap")                           # against the cap
+    n_w = 4 * 2 * 32
+    at = lambda r: sum(r["qk_q_at_cap"]) + sum(r["qk_k_at_cap"])                 # noqa: E731
+    check(all(len(r[k]) == 4 for r in ea.values() for k in qkw + qkc[:2])
+          and all(r["qk_over_cap"] == 0 and at(r) == 0 for r in ea.values())
+          and all(ea[0][k] == [1.0] * 4 for k in qkw) and all(r["qk_gain_max"] > 0 for r in ea.values()),
+          "every evaluation logs the q_norm and k_norm weights per layer (P44): at step 0 all are 1, and so is the "
+          "tight gain; with the cap off, no weight is at it or above it")
+    code, k0 = torchrun("K0", WORK / "k0.jsonl", "--qk-gain-cap", "1e6")
+    sk0, ek0 = {r["step"]: r for r in by(k0, "step")}, {r["step"]: r for r in by(k0, "eval")}
+    check(code == 0 and sk0.keys() == sa.keys() and ek0.keys() == ea.keys()
+          and all(same(sk0[s], sa[s], keys) for s in sa)
+          and all(ek0[s]["val_bpb"] == ea[s]["val_bpb"] and same(ek0[s], ea[s], qkw + qkc) for s in ea),
+          "K0: a cap far above the weights (G 1e6) changes nothing: A's steps, evaluations and weights, bit for bit")
+    small = ("--qk-gain-cap", "0.998", "--eval-every", "1")
+    code, kk = torchrun("K", WORK / "k.jsonl", *small, "--save-dir", str(WORK / "ckpt_k"), "--save-at", "3")
+    sk, ek = {r["step"]: r for r in by(kk, "step")}, {r["step"]: r for r in by(kk, "eval")}
+    check(code == 0 and (by(kk, "end") or [{}])[-1].get("status") == "done" and sorted(ek) == list(range(9))
+          and ek[0]["qk_over_cap"] == n_w and at(ek[0]) == 0
+          and all(ek[s]["qk_over_cap"] == 0 and at(ek[s]) > 0 for s in range(1, 9))
+          and sk[0]["ce"] == sa[0]["ce"] and any(sk[s]["ce"] != sa[s]["ce"] for s in range(1, 8)),
+          f"K: a cap below the weights (√0.998 = 0.999) acts after every step: before the first one all {n_w} are "
+          f"above it; after each one none is, and {at(ek[1])} sit at it after the first and {at(ek[8])} after the "
+          f"last; from step 1 on the run is no longer A's")
+    code, kr = torchrun("KR", WORK / "kr.jsonl", *small, "--resume", str(WORK / "ckpt_k" / "step_000003"))
+    skr, ekr = {r["step"]: r for r in by(kr, "step")}, {r["step"]: r for r in by(kr, "eval")}
+    rkr = (by(kr, "resume") or [{}])[0]
+    check(code == 0 and sorted(skr) == [3, 4, 5, 6, 7] and all(same(sk[s], skr[s], keys) for s in skr)
+          and sorted(ekr) == list(range(3, 9))
+          and all(ekr[s]["val_bpb"] == ek[s]["val_bpb"] and same(ekr[s], ek[s], qkw + qkc) for s in ekr)
+          and rkr.get("state_exact") and "qk_gain_cap" not in rkr.get("changed_args", {"qk_gain_cap": 0})
+          and rkr.get("new_args") == {},
+          "KR: K's step-3 checkpoint resumed with the same cap: its steps 3–7, evaluations and weights, bit for bit")
+    code, ka = torchrun("KA", WORK / "ka.jsonl", "--qk-gain-cap", "12.5", "--resume",
+                        str(WORK / "ckpt_a" / "step_000003"))
+    ska, eka = {r["step"]: r for r in by(ka, "step")}, {r["step"]: r for r in by(ka, "eval")}
+    rka = (by(ka, "resume") or [{}])[0]
+    check(code == 0 and sorted(ska) == [3, 4, 5, 6, 7] and all(same(sa[s], ska[s], keys) for s in ska)
+          and all(eka[s]["val_bpb"] == ea[s]["val_bpb"] and same(eka[s], ea[s], qkw + qkc) for s in (4, 5, 8))
+          and rka.get("changed_args", {}).get("qk_gain_cap") == [0.0, 12.5] and rka.get("new_args") == {},
+          "KA: A's step-3 checkpoint resumed with the trunk's G 12.5 (cap ±3.5355), as it enters the trunk: weights "
+          "near 1 never reach it, so A's steps and evaluations bit for bit, and the resume logs the change")
+    code, ks = torchrun("KS", WORK / "ks.jsonl", "--qk-gain-cap", "0.81", "--resume",
+                        str(WORK / "ckpt_a" / "step_000003"), "--spike-min-history", "0", "--spike-sigma", "-100",
+                        "--eval-every", "1")
+    sks, eks = {r["step"]: r for r in by(ks, "step")}, {r["step"]: r for r in by(ks, "eval")}
+    check(code == 0 and (by(ks, "end") or [{}])[-1].get("status") == "stopped_spikes" and sorted(sks) == [3, 4, 5]
+          and all(r["skipped_spike"] and r["grad_norm"] is None for r in sks.values()) and sorted(eks) == [3, 4, 5]
+          and eks[3]["qk_over_cap"] > 0 and same(eks[3], eb[3], qkw)
+          and all(same(eks[s], eks[3], qkw + qkc) for s in (4, 5)),
+          f"KS: steps skipped as loss spikes do not clamp: under a cap of 0.9, {eks.get(3, {}).get('qk_over_cap')} "
+          f"weights of A's step 3 stay above it, as they were, through 2 skipped steps")
+    code, ki = torchrun("KI", WORK / "ki.jsonl", "--qk-gain-cap", "0.81", "--output-z", "inf")
+    ski, eki = {r["step"]: r for r in by(ki, "step")}, {r["step"]: r for r in by(ki, "eval")}
+    check(code == 0 and sorted(ski) == list(range(8))
+          and all(r["skipped_inf"] and r["grad_norm"] is None for r in ski.values()) and sorted(eki) == [0, 4, 5, 8]
+          and eki[0]["qk_over_cap"] == n_w and all(same(eki[s], eki[0], qkw + qkc) for s in eki),
+          f"KI: steps skipped for a non-finite gradient (--output-z inf: all of them) do not clamp: under a cap of "
+          f"0.9 the {n_w} weights stay at 1, above it")
     check(all(r["bias_ranks_equal"] and 0 < r["bias_step_max"] < 2 * r["lam"] for r in sa.values()),
           "A: both processes hold the same bias after every step, and SMEBU never moves it by 2λ or more (λ from "
           "its clamp, and as much again from the re-centring)")
@@ -632,14 +852,19 @@ def main():
     test_reader(WORK)
     test_optimizer()
     test_trunk_model()
+    test_qk_norm_weights()
     test_samples_forward()
     test_sampling()
     test_public_paths()
     test_balancer()
+    test_qk_cap_fsdp()
     test_training()
     print("PASS" if not FAILS else f"FAIL: {len(FAILS)} checks", flush=True)
     sys.exit(1 if FAILS else 0)
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--qk-cap-worker"]:      # W, inside torchrun
+        qk_cap_worker(Path(sys.argv[2]))
+    else:
+        main()
