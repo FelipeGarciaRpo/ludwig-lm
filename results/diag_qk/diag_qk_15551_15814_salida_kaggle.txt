@@ -1,0 +1,216 @@
+Time
+#
+Log Message
+9.9s	1	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+9.9s	2	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+9.9s	3	0.00s - to python to disable frozen modules.
+9.9s	4	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+10.8s	5	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+10.8s	6	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+10.8s	7	0.00s - to python to disable frozen modules.
+10.8s	8	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+15.2s	9	commit d92591ac0ad12ceba5150f61c4dfc541c2d20d25
+51.3s	10	torch 2.11.0+cpu · transformers 5.22.2 · GPU: False
+51.3s	11	4
+51.3s	12	               total        used        free      shared  buff/cache   available
+51.3s	13	Mem:              31           1          28           0           1          30
+51.3s	14	overlay         8.0T  5.6T  2.5T  70% /
+88.7s	15	ludwig2-respaldo-b: paso 15551
+88.7s	16	ludwig2-respaldo-a2: paso 15814
+93.6s	17	shards: 84 en el manifiesto más largo
+106.0s	18	torch 2.11.0+cpu, 4 threads; 2 checkpoints
+115.2s	19	
+115.2s	20	step 15551 (tronco4): qk_gain_max 7.5673, bound 60.5, tightest layer bound 57.1
+115.2s	21	layer | rope | max|q| ch | max|k| ch | mean|q| mean|k| |  gain  | bound | tight
+115.2s	22	    0 | yes  |  1.426 10 |  1.457  3 |  1.243  1.224 |  2.078 |  16.6 |  16.1
+115.2s	23	    1 | yes  |  1.420 55 |  1.554 23 |  1.241  1.233 |  2.206 |  17.6 |  17.6
+115.2s	24	    2 | yes  |  1.470 50 |  1.515 50 |  1.335  1.335 |  2.227 |  17.8 |  17.8
+115.2s	25	    3 |  no  |  1.069  3 |  1.069  3 |  0.993  0.993 |  1.143 |   9.1 |   9.1
+115.2s	26	    4 | yes  |  1.634  0 |  1.542 12 |  1.373  1.385 |  2.519 |  20.1 |  19.3
+115.2s	27	    5 | yes  |  1.589 50 |  1.591 55 |  1.424  1.419 |  2.529 |  20.2 |  20.1
+115.2s	28	    6 | yes  |  1.793 54 |  1.764  9 |  1.464  1.446 |  3.164 |  25.3 |  23.8
+115.2s	29	    7 |  no  |  1.816 13 |  1.817 13 |  1.300  1.300 |  3.299 |  26.4 |  26.4
+115.2s	30	    8 | yes  |  1.656 14 |  1.644  9 |  1.423  1.417 |  2.723 |  21.8 |  21.5
+115.2s	31	    9 | yes  |  1.770 43 |  1.780 11 |  1.495  1.479 |  3.151 |  25.2 |  25.2
+115.2s	32	   10 | yes  |  1.751  8 |  1.752 22 |  1.472  1.465 |  3.068 |  24.5 |  23.9
+115.2s	33	   11 |  no  |  1.701 61 |  1.701 61 |  1.548  1.548 |  2.893 |  23.1 |  23.1
+115.2s	34	   12 | yes  |  1.854 48 |  1.869 16 |  1.526  1.497 |  3.466 |  27.7 |  27.7
+115.2s	35	   13 | yes  |  1.784 20 |  1.752 53 |  1.488  1.464 |  3.125 |  25.0 |  24.8
+115.2s	36	   14 | yes  |  1.762 54 |  1.784 22 |  1.469  1.456 |  3.144 |  25.1 |  25.1
+115.2s	37	   15 |  no  |  1.803 11 |  1.803 11 |  1.736  1.736 |  3.251 |  26.0 |  26.0
+115.2s	38	   16 | yes  |  1.754 50 |  1.729 46 |  1.506  1.469 |  3.034 |  24.3 |  23.6
+115.2s	39	   17 | yes  |  1.814 43 |  1.876 49 |  1.552  1.533 |  3.403 |  27.2 |  26.1
+115.2s	40	   18 | yes  |  1.772 53 |  1.765 44 |  1.459  1.417 |  3.127 |  25.0 |  23.6
+115.2s	41	   19 |  no  |  1.685  3 |  1.684  3 |  1.621  1.621 |  2.838 |  22.7 |  22.7
+115.2s	42	   20 | yes  |  1.707 46 |  1.753 13 |  1.441  1.417 |  2.992 |  23.9 |  23.3
+115.2s	43	   21 | yes  |  1.798 41 |  1.860 41 |  1.492  1.464 |  3.345 |  26.8 |  26.8
+115.2s	44	   22 | yes  |  1.931 11 |  1.990 11 |  1.567  1.539 |  3.842 |  30.7 |  30.7
+115.2s	45	   23 |  no  |  1.902 56 |  1.902 56 |  1.561  1.561 |  3.618 |  28.9 |  28.9
+115.2s	46	   24 | yes  |  2.666 31 |  2.680 31 |  1.486  1.435 |  7.143 |  57.1 |  57.1
+115.2s	47	   25 | yes  |  2.794 60 |  2.708 54 |  1.659  1.642 |  7.567 |  60.5 |  57.0
+115.2s	48	
+115.2s	49	step 15814 (tronco4): qk_gain_max 7.8908, bound 63.1, tightest layer bound 60.9
+115.2s	50	layer | rope | max|q| ch | max|k| ch | mean|q| mean|k| |  gain  | bound | tight | gain change since 15551
+115.2s	51	    0 | yes  |  1.431 49 |  1.457  3 |  1.247  1.228 |  2.085 |  16.7 |  16.1 | +0.0077
+115.2s	52	    1 | yes  |  1.422 55 |  1.556 23 |  1.243  1.234 |  2.212 |  17.7 |  17.7 | +0.0059
+115.2s	53	    2 | yes  |  1.473 50 |  1.517 50 |  1.337  1.337 |  2.234 |  17.9 |  17.9 | +0.0065
+115.2s	54	    3 |  no  |  1.069  3 |  1.069  3 |  0.993  0.993 |  1.144 |   9.2 |   9.2 | +0.0009
+115.2s	55	    4 | yes  |  1.633  0 |  1.543 48 |  1.375  1.388 |  2.521 |  20.2 |  19.3 | +0.0020
+115.2s	56	    5 | yes  |  1.593 50 |  1.595 55 |  1.426  1.421 |  2.541 |  20.3 |  20.2 | +0.0113
+115.2s	57	    6 | yes  |  1.801 54 |  1.766  9 |  1.466  1.448 |  3.181 |  25.4 |  23.9 | +0.0174
+115.2s	58	    7 |  no  |  1.827 13 |  1.827 13 |  1.304  1.304 |  3.338 |  26.7 |  26.7 | +0.0385
+115.2s	59	    8 | yes  |  1.662 14 |  1.641  9 |  1.425  1.418 |  2.727 |  21.8 |  21.6 | +0.0038
+115.2s	60	    9 | yes  |  1.775 43 |  1.785 11 |  1.497  1.481 |  3.169 |  25.4 |  25.4 | +0.0172
+115.2s	61	   10 | yes  |  1.754  8 |  1.758 22 |  1.474  1.467 |  3.082 |  24.7 |  23.9 | +0.0147
+115.2s	62	   11 |  no  |  1.705 61 |  1.705 61 |  1.550  1.550 |  2.907 |  23.3 |  23.3 | +0.0145
+115.2s	63	   12 | yes  |  1.853 48 |  1.868 16 |  1.529  1.499 |  3.462 |  27.7 |  27.7 | -0.0049
+115.2s	64	   13 | yes  |  1.784 20 |  1.756 53 |  1.490  1.466 |  3.132 |  25.1 |  24.9 | +0.0073
+115.2s	65	   14 | yes  |  1.769 54 |  1.790 22 |  1.471  1.458 |  3.166 |  25.3 |  25.3 | +0.0228
+115.2s	66	   15 |  no  |  1.808 11 |  1.808 11 |  1.739  1.739 |  3.270 |  26.2 |  26.2 | +0.0192
+115.2s	67	   16 | yes  |  1.759 50 |  1.730 46 |  1.507  1.470 |  3.044 |  24.4 |  23.8 | +0.0098
+115.2s	68	   17 | yes  |  1.818 43 |  1.879 49 |  1.554  1.534 |  3.416 |  27.3 |  26.3 | +0.0133
+115.2s	69	   18 | yes  |  1.772 53 |  1.763 44 |  1.461  1.418 |  3.125 |  25.0 |  23.6 | -0.0021
+115.2s	70	   19 |  no  |  1.689  3 |  1.688  3 |  1.623  1.623 |  2.851 |  22.8 |  22.8 | +0.0137
+115.2s	71	   20 | yes  |  1.712 46 |  1.758 13 |  1.442  1.419 |  3.010 |  24.1 |  23.4 | +0.0184
+115.2s	72	   21 | yes  |  1.801 41 |  1.862 41 |  1.494  1.467 |  3.353 |  26.8 |  26.8 | +0.0075
+115.2s	73	   22 | yes  |  1.933 11 |  1.991 11 |  1.568  1.541 |  3.848 |  30.8 |  30.8 | +0.0062
+115.2s	74	   23 |  no  |  1.888 56 |  1.888 56 |  1.562  1.562 |  3.566 |  28.5 |  28.5 | -0.0520
+115.2s	75	   24 | yes  |  2.727 31 |  2.741 31 |  1.492  1.439 |  7.475 |  59.8 |  59.8 | +0.3314
+115.2s	76	   25 | yes  |  2.888 60 |  2.732 54 |  1.674  1.657 |  7.891 |  63.1 |  60.9 | +0.3235
+115.2s	77	
+115.2s	78	validation: 10 windows (2 per domain) of 2048 tokens; FP32
+1442.2s	79	
+1442.2s	80	step 15551: model read in 1327 s
+1527.2s	81	  window 1/10 en:0  ce 3.5228  largest logit 42.43  85 s
+1587.7s	82	  window 2/10 es:0  ce 1.9011  largest logit 44.93  60 s
+1646.9s	83	  window 3/10 python:0  ce 1.3509  largest logit 45.13  59 s
+1708.2s	84	  window 4/10 js:0  ce 0.9280  largest logit 45.00  61 s
+1770.8s	85	  window 5/10 math:0  ce 1.4463  largest logit 44.12  63 s
+1831.8s	86	  window 6/10 en:1  ce 3.1248  largest logit 41.86  61 s
+1893.1s	87	  window 7/10 es:1  ce 2.3901  largest logit 43.11  61 s
+1953.6s	88	  window 8/10 python:1  ce 1.1246  largest logit 44.68  60 s
+2016.6s	89	  window 9/10 js:1  ce 1.6007  largest logit 43.79  63 s
+2090.8s	90	  window 10/10 math:1  ce 0.9835  largest logit 44.15  74 s
+2349.8s	91	
+2349.8s	92	step 15551: real logits on 10 windows of 2048 tokens (rows from 128 on for the means), 649 s; check: the attention recomputed from the logits differs from SDPA's by at most 7.25e-05
+2349.8s	93	layer | rope | bound | tight | largest logit (head, query->key, window) | of the bound | row max | entropy | rows >99% | sink
+2349.8s	94	    0 | yes  |  16.6 |  16.1 |  12.62 (h14, 1619->1615, js:1) |    76% |    7.37 |   4.937 |        0% |   0%
+2349.8s	95	    1 | yes  |  17.6 |  17.6 |  11.60 (h11, 1203->1202, js:1) |    66% |    6.93 |   4.467 |        0% |   0%
+2349.8s	96	    2 | yes  |  17.8 |  17.8 |  12.20 (h11, 1660->1658, python:0) |    68% |    8.75 |   3.317 |        0% |   0%
+2349.8s	97	    3 |  no  |   9.1 |   9.1 |   7.91 (h14, 284->235, js:0) |    87% |    7.28 |   5.128 |        0% |   0%
+2349.8s	98	    4 | yes  |  20.1 |  19.3 |  15.84 (h10, 1221->1220, js:1) |    79% |   13.81 |   1.061 |        0% |   0%
+2349.8s	99	    5 | yes  |  20.2 |  20.1 |  14.03 (h14, 533->530, js:1) |    69% |   10.87 |   1.690 |        0% |   0%
+2349.8s	100	    6 | yes  |  25.3 |  23.8 |  16.29 (h00, 1159->1158, en:0) |    64% |   13.34 |   1.517 |        0% |   0%
+2349.8s	101	    7 |  no  |  26.4 |  26.4 |  15.40 (h08, 1615->1504, js:1) |    58% |   11.51 |   3.880 |        0% |   2%
+2349.8s	102	    8 | yes  |  21.8 |  21.5 |  15.08 (h02, 1943->1942, en:0) |    69% |   10.99 |   1.855 |        0% |   0%
+2349.8s	103	    9 | yes  |  25.2 |  25.2 |  16.80 (h02, 749->738, math:1) |    67% |   11.28 |   2.095 |        0% |   0%
+2349.8s	104	   10 | yes  |  24.5 |  23.9 |  15.85 (h05, 1429->1428, math:0) |    65% |   12.89 |   1.093 |        0% |   0%
+2349.8s	105	   11 |  no  |  23.1 |  23.1 |  18.97 (h13, 286->38, math:0) |    82% |   15.50 |   2.872 |        0% |  19%
+2349.8s	106	   12 | yes  |  27.7 |  27.7 |  18.53 (h11, 551->542, python:0) |    67% |   12.82 |   2.296 |        0% |   1%
+2349.8s	107	   13 | yes  |  25.0 |  24.8 |  19.80 (h06, 844->685, en:1) |    79% |   13.77 |   2.289 |        0% |   2%
+2349.8s	108	   14 | yes  |  25.1 |  25.1 |  18.55 (h05, 1475->1431, python:1) |    74% |   13.08 |   2.797 |        0% |   1%
+2349.8s	109	   15 |  no  |  26.0 |  26.0 |  22.63 (h03, 1870->1474, js:0) |    87% |   14.83 |   3.367 |        0% |  11%
+2349.8s	110	   16 | yes  |  24.3 |  23.6 |  18.26 (h14, 1452->1331, js:1) |    75% |   12.88 |   2.589 |        0% |   0%
+2349.8s	111	   17 | yes  |  27.2 |  26.1 |  18.05 (h00, 748->741, js:0) |    66% |   12.76 |   2.248 |        0% |   4%
+2349.8s	112	   18 | yes  |  25.0 |  23.6 |  16.74 (h13, 900->806, js:1) |    67% |   11.18 |   2.436 |        0% |   2%
+2349.8s	113	   19 |  no  |  22.7 |  22.7 |  18.29 (h09, 1902->1563, python:1) |    81% |   11.21 |   3.590 |        0% |   5%
+2349.8s	114	   20 | yes  |  23.9 |  23.3 |  15.47 (h05, 900->806, js:1) |    65% |    9.39 |   2.623 |        0% |   0%
+2349.8s	115	   21 | yes  |  26.8 |  26.8 |  16.99 (h08, 1989->1303, en:1) |    63% |   11.46 |   2.620 |        0% |   1%
+2349.8s	116	   22 | yes  |  30.7 |  30.7 |  18.92 (h11, 1742->1723, python:0) |    62% |   14.56 |   2.317 |        0% |   1%
+2349.8s	117	   23 |  no  |  28.9 |  28.9 |  19.75 (h09, 1372->0, es:1) |    68% |    9.80 |   4.073 |        0% |   3%
+2349.8s	118	   24 | yes  |  57.1 |  57.1 |  44.12 (h04, 1624->1004, math:0) |    77% |   10.51 |   3.050 |        0% |   2%
+2349.8s	119	   25 | yes  |  60.5 |  57.0 |  45.13 (h09, 1207->488, python:0) |    75% |   21.95 |   2.783 |        0% |   1%
+2349.8s	120	  (row max: the head with the largest mean; entropy: the head with the smallest; rows >99% and sink: the head with the largest)
+2349.8s	121	  en: 2 windows, ce 3.32378, bpb 1.09618, largest logit 42.43
+2349.8s	122	  es: 2 windows, ce 2.14561, bpb 0.63272, largest logit 44.93
+2349.8s	123	  python: 2 windows, ce 1.23773, bpb 0.41875, largest logit 45.13
+2349.8s	124	  js: 2 windows, ce 1.26435, bpb 0.43432, largest logit 45.00
+2349.8s	125	  math: 2 windows, ce 1.21489, bpb 0.46214, largest logit 44.15
+2349.8s	126	
+2349.8s	127	step 15814: model read in 259 s
+2416.0s	128	  window 1/10 en:0  ce 3.5300  largest logit 45.71  66 s
+2477.7s	129	  window 2/10 es:0  ce 1.8280  largest logit 47.26  62 s
+2538.6s	130	  window 3/10 python:0  ce 1.3469  largest logit 47.63  61 s
+2600.9s	131	  window 4/10 js:0  ce 0.9551  largest logit 46.84  62 s
+2662.0s	132	  window 5/10 math:0  ce 1.4413  largest logit 48.34  61 s
+2722.4s	133	  window 6/10 en:1  ce 3.0986  largest logit 44.95  60 s
+2782.6s	134	  window 7/10 es:1  ce 2.4017  largest logit 46.53  60 s
+2842.8s	135	  window 8/10 python:1  ce 1.1267  largest logit 47.93  60 s
+2905.9s	136	  window 9/10 js:1  ce 1.5924  largest logit 46.92  63 s
+2988.1s	137	  window 10/10 math:1  ce 0.9881  largest logit 47.31  82 s
+2988.7s	138	
+2988.7s	139	step 15814: real logits on 10 windows of 2048 tokens (rows from 128 on for the means), 638 s; check: the attention recomputed from the logits differs from SDPA's by at most 6.87e-05
+2988.7s	140	layer | rope | bound | tight | largest logit (head, query->key, window) | of the bound | row max | entropy | rows >99% | sink
+2988.7s	141	    0 | yes  |  16.7 |  16.1 |  12.58 (h14, 1619->1615, js:1) |    75% |    7.42 |   4.860 |        0% |   0%
+2988.7s	142	    1 | yes  |  17.7 |  17.7 |  11.64 (h11, 817->816, js:1) |    66% |    6.82 |   4.433 |        0% |   0%
+2988.7s	143	    2 | yes  |  17.9 |  17.9 |  12.41 (h11, 520->518, math:0) |    69% |    8.73 |   3.248 |        0% |   0%
+2988.7s	144	    3 |  no  |   9.2 |   9.2 |   7.81 (h14, 284->235, js:0) |    85% |    7.24 |   5.127 |        0% |   0%
+2988.7s	145	    4 | yes  |  20.2 |  19.3 |  15.83 (h10, 1480->1479, js:1) |    79% |   13.72 |   1.066 |        0% |   0%
+2988.7s	146	    5 | yes  |  20.3 |  20.2 |  13.99 (h09, 1549->1548, python:1) |    69% |   10.94 |   1.690 |        0% |   0%
+2988.7s	147	    6 | yes  |  25.4 |  23.9 |  16.34 (h00, 2040->2039, math:0) |    64% |   13.43 |   1.417 |        0% |   0%
+2988.7s	148	    7 |  no  |  26.7 |  26.7 |  15.30 (h08, 1858->1796, en:0) |    57% |   11.51 |   3.844 |        0% |   2%
+2988.7s	149	    8 | yes  |  21.8 |  21.6 |  15.11 (h02, 1943->1942, en:0) |    69% |   10.92 |   1.885 |        0% |   0%
+2988.7s	150	    9 | yes  |  25.4 |  25.4 |  16.87 (h00, 1514->1500, python:0) |    67% |   11.38 |   2.092 |        0% |   0%
+2988.7s	151	   10 | yes  |  24.7 |  23.9 |  15.82 (h00, 6->6, es:0) |    64% |   12.94 |   1.069 |        0% |   0%
+2988.7s	152	   11 |  no  |  23.3 |  23.3 |  18.93 (h13, 286->38, math:0) |    81% |   15.63 |   2.947 |        0% |  17%
+2988.7s	153	   12 | yes  |  27.7 |  27.7 |  18.56 (h11, 1210->1204, python:0) |    67% |   12.88 |   2.266 |        0% |   1%
+2988.7s	154	   13 | yes  |  25.1 |  24.9 |  19.68 (h06, 1047->854, js:0) |    79% |   13.70 |   2.321 |        0% |   2%
+2988.7s	155	   14 | yes  |  25.3 |  25.3 |  18.70 (h05, 710->549, js:1) |    74% |   13.20 |   2.764 |        0% |   1%
+2988.7s	156	   15 |  no  |  26.2 |  26.2 |  22.51 (h03, 1656->1399, python:1) |    86% |   14.97 |   3.330 |        0% |  10%
+2988.7s	157	   16 | yes  |  24.4 |  23.8 |  18.63 (h14, 1452->1331, js:1) |    77% |   12.85 |   2.590 |        0% |   0%
+2988.7s	158	   17 | yes  |  27.3 |  26.3 |  18.07 (h00, 1078->1052, js:1) |    66% |   12.76 |   2.222 |        0% |   4%
+2988.7s	159	   18 | yes  |  25.0 |  23.6 |  16.40 (h15, 864->853, math:1) |    66% |   11.14 |   2.402 |        0% |   2%
+2988.7s	160	   19 |  no  |  22.8 |  22.8 |  18.48 (h12, 1997->1792, python:0) |    81% |   11.20 |   3.555 |        0% |   5%
+2988.7s	161	   20 | yes  |  24.1 |  23.4 |  15.39 (h05, 1344->1204, js:1) |    64% |    9.42 |   2.533 |        0% |   0%
+2988.7s	162	   21 | yes  |  26.8 |  26.8 |  17.03 (h08, 1989->1303, en:1) |    64% |   11.37 |   2.633 |        0% |   1%
+2988.7s	163	   22 | yes  |  30.8 |  30.8 |  19.06 (h11, 1971->1618, python:0) |    62% |   14.69 |   2.240 |        0% |   1%
+2988.7s	164	   23 |  no  |  28.5 |  28.5 |  19.77 (h09, 1064->0, js:0) |    69% |    9.85 |   4.154 |        0% |   3%
+2988.7s	165	   24 | yes  |  59.8 |  59.8 |  46.98 (h04, 1621->364, math:0) |    79% |   10.47 |   2.975 |        0% |   2%
+2988.7s	166	   25 | yes  |  63.1 |  60.9 |  48.34 (h09, 1119->350, math:0) |    77% |   22.94 |   2.753 |        0% |   1%
+2988.7s	167	  (row max: the head with the largest mean; entropy: the head with the smallest; rows >99% and sink: the head with the largest)
+2988.7s	168	  en: 2 windows, ce 3.3143, bpb 1.09306, largest logit 45.71
+2988.7s	169	  es: 2 windows, ce 2.11483, bpb 0.62365, largest logit 47.26
+2988.7s	170	  python: 2 windows, ce 1.23682, bpb 0.41844, largest logit 47.93
+2988.7s	171	  js: 2 windows, ce 1.27375, bpb 0.43755, largest logit 46.92
+2988.7s	172	  math: 2 windows, ce 1.21469, bpb 0.46206, largest logit 48.34
+2988.7s	173	
+2988.7s	174	report: /kaggle/working/results/diag_qk/diag_qk_15551_15814.json
+2990.6s	175	
+2990.6s	176	✅ terminó en 48 min: diag_qk_15551_15814.json y diag_qk_15551_15814.txt
+2990.8s	177	pesos: qk_gain_max 7.8908 en el paso 15814: techo 63.1, techo ajustado 60.9
+2991.1s	178	✅ paso 15551: qk_gain_max de los pesos 7.5673; el tronco registró 7.567
+2991.1s	179	— paso 15814: el tronco no evaluó en este paso (lo hará el turno que siga desde aquí)
+2991.1s	180	✅ paso 15551: la atención recalculada difiere de la de SDPA en 7.2e-05
+2991.1s	181	✅ paso 15551, en: bpb 1.0962 en 2 ventanas; el tronco, en el paso 15551 con 64: 1.0198
+2991.1s	182	❌ paso 15551, es: bpb 0.6327 en 2 ventanas; el tronco, en el paso 15551 con 64: 0.9039
+2991.1s	183	✅ paso 15551, python: bpb 0.4188 en 2 ventanas; el tronco, en el paso 15551 con 64: 0.5340
+2991.1s	184	✅ paso 15551, js: bpb 0.4343 en 2 ventanas; el tronco, en el paso 15551 con 64: 0.4463
+2991.1s	185	❌ paso 15551, math: bpb 0.4621 en 2 ventanas; el tronco, en el paso 15551 con 64: 0.6779
+2991.1s	186	✅ paso 15814: la atención recalculada difiere de la de SDPA en 6.9e-05
+2991.1s	187	✅ paso 15814, en: bpb 1.0931 en 2 ventanas; el tronco, en el paso 15750 con 64: 1.0181
+2991.1s	188	❌ paso 15814, es: bpb 0.6237 en 2 ventanas; el tronco, en el paso 15750 con 64: 0.9038
+2991.1s	189	✅ paso 15814, python: bpb 0.4184 en 2 ventanas; el tronco, en el paso 15750 con 64: 0.5344
+2991.1s	190	✅ paso 15814, js: bpb 0.4375 en 2 ventanas; el tronco, en el paso 15750 con 64: 0.4466
+2991.1s	191	❌ paso 15814, math: bpb 0.4621 en 2 ventanas; el tronco, en el paso 15750 con 64: 0.6753
+2991.1s	192	
+2991.1s	193	la medición NO vale ❌: no se decide nada con ella
+2991.1s	194	
+2991.1s	195	🟡 M = 48.34: el logit real más grande en el paso 15814 (77% de su techo de 63.1)
+2991.1s	196	   subió +3.05 cada 250 pasos, del paso 15551 al 15814
+2991.1s	197	   a ese ritmo llega a 50 en ~136 pasos (~1 turnos de 263 pasos)
+2991.1s	198	   a ese ritmo llega a 100 en ~4,234 pasos (~16 turnos de 263 pasos)
+2991.1s	199	
+2991.1s	200	las 5 cabezas con el logit más grande:
+2991.1s	201	  capa 25 · cabeza  9 · logit  48.34 · entropía 4.206 nats · filas > 99%: 0% · sumidero 0% · ventana math:0, consulta 1119 → clave 350
+2991.1s	202	  capa 24 · cabeza  4 · logit  46.98 · entropía 4.099 nats · filas > 99%: 0% · sumidero 0% · ventana math:0, consulta 1621 → clave 364
+2991.1s	203	  capa 25 · cabeza 11 · logit  44.21 · entropía 4.231 nats · filas > 99%: 0% · sumidero 0% · ventana es:1, consulta 1226 → clave 214
+2991.1s	204	  capa 24 · cabeza  6 · logit  37.67 · entropía 4.659 nats · filas > 99%: 0% · sumidero 0% · ventana en:0, consulta 1196 → clave 747
+2991.1s	205	  capa 25 · cabeza 10 · logit  37.45 · entropía 4.539 nats · filas > 99%: 0% · sumidero 0% · ventana js:0, consulta 250 → clave 247
+2997.6s	206	/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+2997.6s	207	  cells[i][c] = re.sub('\\\\\|', '|', cell)
+2997.9s	208	/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+2997.9s	209	  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+2999.1s	210	[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+2999.2s	211	[NbConvertApp] Writing 36929 bytes to __notebook__.ipynb
+3002.9s	212	[NbConvertApp] Converting notebook __notebook__.ipynb to html
+3003.7s	213	[NbConvertApp] Writing 341116 bytes to __results__.html

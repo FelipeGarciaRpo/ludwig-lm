@@ -3411,3 +3411,104 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - Correr `diagnostico_qk_cpu` en Kaggle con los dos respaldos (15551 en `ludwig2-respaldo-b` y 15814 en `ludwig2-respaldo-a2`) y los tres datasets de shards, y guardar su informe en `results/diag_qk/`.
   - Pedir a Gemini una segunda opinión sobre los criterios y los frenos posibles.
   - El turno 51, desde el 15814 de `ludwig2-respaldo-a2`, con `ludwig2-shards-3` como entrada: su log tiene que decir `shards: 84`.
+
+## 2026-12-31 · `qk_gain_max` en el tronco: dos capas, pocos canales, logits de hasta 48 sin colapso, y la segunda opinión
+
+- **Qué:** la corrida de `diagnostico_qk_cpu` (`COMMIT` `d92591a`) sobre los dos respaldos del `tronco4`, el 15551 (`ludwig2-respaldo-b`) y el 15814 (`ludwig2-respaldo-a2`). Y la segunda opinión de Gemini (xhigh) sobre los criterios de la entrada anterior y los frenos posibles.
+- **Dónde:** Kaggle, CPU (4 núcleos, 31 GB; torch 2.11.0+cpu, transformers 5.22.2), con los tres datasets de shards (el manifiesto más largo tiene 84). Tardó 48 min: leer el modelo tomó 1327 s en el 15551 y 259 s en el 15814, y cada ventana, entre 59 y 85 s.
+- **Archivos:**
+  - `results/diag_qk/diag_qk_15551_15814_salida_kaggle.txt`: la salida del notebook, tal como la pegó Pipe. De ahí salen los números de esta entrada que no citan otro archivo.
+  - Los informes del script (`diag_qk_15551_15814.json` y `.txt`, con las 16 cabezas de cada capa) quedaron en el output del notebook. Todavía no están en el repo.
+  - `results/diag_qk/revision/resumen.md`, lo que se le mandó a Gemini, y `respuesta.md`, su respuesta tal como la pegó Pipe.
+- **Los pesos.** Esta parte solo lee `q_norm` y `k_norm` del checkpoint, y su criterio pasó: la ganancia del 15551 da 7.5673, y el turno 50 registró 7.567.
+  - `qk_gain_max` pasa de 7.5673 en el 15551 a 7.8908 en el 15814; su techo, de 60.5 a 63.1.
+  - **La subida está en dos capas, la 24 y la 25:** las dos últimas del modelo, y las dos locales (con RoPE). En los 263 pasos, su ganancia sube 0.3314 y 0.3235 (de 7.143 a 7.475 y de 7.567 a 7.891). Las otras 24 capas se mueven entre −0.0520 y +0.0385, y ninguna pasa de 3.848 (la 22).
+  - **Y en pocos canales:**
+    - en la 24, el 31 de q (2.666 → 2.727) y el 31 de k (2.680 → 2.741);
+    - en la 25, el 60 de q (2.794 → 2.888) y el 54 de k (2.708 → 2.732).
+
+    En esas dos capas, la media de |w| está entre 1.435 y 1.674.
+  - RoPE usa `rotate_half` (`modeling_afmoe.py` de transformers 5.22.2), que gira el canal c junto con el c ± 32 a 10000^(−2(c mod 32)/64) radianes por token:
+    - el 31 es el más lento de todos: 0.27 rad en 2,048 tokens;
+    - el 60 también es lento: 0.65 rad;
+    - el 54 es intermedio: 3.64 rad.
+  - Encaja con Jin et al. (*Massive Values in Self-Attention Modules are the Key to Contextual Knowledge Understanding*, ICML 2025, arXiv 2502.01563): los valores enormes de q y k se juntan en las frecuencias bajas de RoPE, y lo que cargan es contenido, no posición.
+  - **Suben casi a la velocidad máxima de AdamW.** Por paso:
+    - el canal 60 de q en la capa 25 sube 0.094 / 263 = 3.6e-4, el 71% del lr de AdamW (5e-4);
+    - los dos canales 31 de la capa 24 suben 2.3e-4 cada uno, el 46%.
+
+    AdamW divide el gradiente por su escala, así que un empuje que no cambia de signo avanza a velocidad casi fija. Es un trinquete, y nada indica que vaya a frenar solo.
+  - **El techo crece de forma cuadrática, no lineal:** cada peso sube por su lado, y la ganancia es su producto (lo señaló Gemini). Si cada canal sigue a su ritmo:
+    - al final del turno 51 (~16077), el techo de la capa 25 queda en 65.7 y el de la 24 en 62.5;
+    - llega a 80 (una ganancia de 10) hacia el paso ~17,450 en la capa 25 y ~17,660 en la 24, a unos 6–7 turnos;
+    - llega a 100 (una ganancia de 12.5) hacia el ~19,230 y el ~19,270, a unos 13 turnos;
+    - en el paso 46,800 serían ~620 y ~790.
+- **Los logits reales** (en 10 ventanas de 2,048 tokens, 2 por dominio, en FP32):
+  - **M, el logit real más grande, vale 45.13 en el 15551 y 48.34 en el 15814.** Los dos salen en la cabeza 9 de la capa 25, y el de 48.34 es el 77% del techo de su capa (63.1) y el 79% del ajustado (60.9).
+  - El de la capa 24 va de 44.12 a 46.98 (la cabeza 4). En el 15814, el mayor de cada una de las otras 24 capas queda entre 7.81 (la 3) y 22.51 (la 15).
+  - **No hay colapso:**
+    - Las cabezas de los logits más grandes atienden ancho. La 9 de la capa 25 tiene una entropía media de 4.206 nats, y la 4 de la 24, de 4.099: es como repartir la atención entre ~60–67 claves.
+    - En cada capa, la cabeza con más filas donde una clave se lleva más del 99% de la atención tiene 0%. La salida redondea a enteros, así que son menos del 0.5%.
+    - Las cabezas más afiladas están en capas donde ningún logit pasa de ~16: las entropías más bajas son 1.066 (capa 4) y 1.069 (capa 10).
+  - En la capa 25, la cabeza con la fila más alta en promedio llega a 22.94, y ninguna cabeza de esa capa baja de 2.753 nats de entropía media. Eso sugiere que buena parte de esos logits es un nivel común a muchas claves, que el softmax ignora. En la 24 ese promedio es 10.47, así que su 46.98 es un caso puntual.
+  - Lo más parecido a un sumidero está en la capa 11, que es global: 17–19% de la atención va a la primera clave.
+  - A ritmo lineal (+3.05 cada 250 pasos), M pasaría de 50 en ~136 pasos, dentro del turno 51, y llegaría a 100 en ~16 turnos.
+  - Pero M es una cota por debajo: son 20,480 tokens de validación, y un turno entrena con ~138M (263 pasos de 524,288; el punto es de Gemini). La cota por arriba es el techo de los pesos (63.1), que vale para cualquier texto.
+- **El FP16 sigue sano** (`results/tronco/tronco4/turno45_cuenta-1.jsonl` a `turno50_cuenta-1.jsonl`):
+  - en los turnos 46 a 50, ninguna fila de paso tiene `skipped_inf`;
+  - el contador `loss_scale_skips` del final vale 8 en los turnos 45 a 50, sin cambios;
+  - la escala del GradScaler sube: 262,144 al final de los turnos 45 y 46, 524,288 en los 47 a 49, y 1,048,576 en el 50.
+- **Por su propia regla, la medición no vale, y el error está en el criterio:**
+  - La celda del veredicto dijo «la medición NO vale ❌». En los dos respaldos, el bpb de es y de math quedó a más de 0.15 de la evaluación del tronco. En el 15551: es 0.6327 contra 0.9039, y math 0.4621 contra 0.6779.
+  - Los otros dos criterios pasaron: la atención recalculada difiere de la de SDPA en 7.2e-5 y 6.9e-5, y la ganancia coincide.
+  - **El criterio 3 estaba mal calibrado:** con 2 ventanas por dominio, lo que cambia de una ventana a otra supera la tolerancia. Las dos ventanas de cada dominio difieren en CE entre 0.226 nats (python) y 0.673 (js).
+  - Lo que indica que el modelo cargó bien, y que las ventanas de es y de math son fáciles:
+    - las desviaciones van en los dos sentidos (en +0.076, js −0.012, python −0.115, math −0.216, es −0.271), y un modelo mal cargado sale peor que el tronco, no mejor;
+    - la CE de cada ventana cambia 0.073 nats como mucho entre los dos respaldos, y está entre 0.93 y 3.53: la de un modelo entrenado;
+    - la ganancia coincide con la del tronco, y en la prueba de CPU la misma carga dio la CE de las evaluaciones.
+  - Esta lectura es posterior al dato, así que la regla no cambia: esta medición, sola, no decide nada. Lo que se concluye abajo sale de los pesos, que sí pasaron su criterio. M solo agrega que, en estas ventanas, logits de hasta 48 no colapsan la atención.
+  - **Para la próxima corrida, el criterio 3 queda así** (escrito antes de correrla):
+    - el bpb de cada dominio, por debajo de 1.5 (un modelo mal cargado da más de 3);
+    - y en un dominio, el script evalúa sin la sonda las mismas 64 ventanas que el tronco: su bpb queda a menos de 0.01 del de la evaluación del tronco en ese paso.
+- **La revisión de Gemini** (`results/diag_qk/revision/respuesta.md`):
+  - **Corrige tres cosas de la entrada anterior y del resumen que se le mandó:**
+    - el freno (c), achicar W_q y W_k por cabeza como el QK-Clip de Kimi K2, no hace nada con QK-norm, porque la norma borra su escala;
+    - el (a), achicar el vector entero de `q_norm` o de `k_norm`, encoge también los 63 canales sanos;
+    - el crecimiento es cuadrático, no lineal, como confirman los canales.
+  - **Su regla para elegir el freno:**
+    - Si la subida está en 1 o 2 capas y en pocos canales, basta su opción a'. En las capas globales, se recorta cada canal cuyo producto `|w_q,i × w_k,i|` pase de G. En las locales, cada par de RoPE cuyo producto (el mayor de q en el par por el mayor de k) pase de G. Los demás quedan intactos.
+    - El weight decay de esos pesos hacia 1 (su opción b, lo que hizo Qwen3-Next) es para cuando suben muchas capas y canales a la vez.
+
+    El diagnóstico dice que es el primer caso.
+  - **Su valor:** G = 12.5 (techo 100, el τ de Kimi K2), que hoy no toca nada, o 8–10 si se quiere más margen para cuantizar o para extender el contexto. El recorte se aplica solo en los pasos que no se saltan.
+  - **Lo que se pudo comprobar:**
+    - El blog de Alibaba sobre Qwen3-Next dice que en Qwen3 algunos pesos de las normas crecían de forma anormal, y que por eso Qwen3-Next pasó a Zero-Centered RMSNorm, con weight decay en esos pesos.
+    - El paper de Jin et al. existe y dice lo que cita.
+    - `rotate_half` empareja el canal i con el i + 32, como supone el techo ajustado del script.
+    - Con `seq` 2,048 (`configs/tronco_v4.json`) y una ventana de 2,048 (`configs/ludwig2_afmoe_d3_rs4.json`), en el entrenamiento las capas locales ven todo el contexto: solo se distinguen de las globales por usar RoPE.
+    - Sobre su duda del backend: en CUDA, transformers 5.22.2 solo pide `enable_gqa` a SDPA cuando no hay máscara (`use_gqa_in_sdpa`, en `integrations/sdpa_attention.py`), para no caer en el kernel MATH. Qué kernel corre de verdad en la T4 sigue sin medirse.
+  - **Lo que no se pudo comprobar:**
+    - arXiv:2612.46356, que según Gemini atribuye el crecimiento tardío de los logits con Muon a errores de redondeo de FlashAttention en BF16: no aparece. Lo más parecido que existe es arXiv 2510.04212 (ICLR 2026), sobre errores de redondeo en FlashAttention con BF16. El tronco usa FP16 y, en la T4, no tiene FlashAttention.
+    - Que MiniMax-M4 use la receta de Qwen3-Next: su informe técnico existe (arXiv 2612.11484), pero no se encontró dónde lo diga.
+  - **Lo que propone medir y el script todavía no mide:**
+    - la distancia entre la primera y la segunda clave de cada fila, y log p_max;
+    - los demás pesos RMSNorm, que también van sin weight decay;
+    - secuencias repetitivas, que dan logits más altos que la validación;
+    - en la T4: qué kernel de SDPA corre (EFFICIENT o MATH), y qué tan exactos son su forward y su backward en FP16 con logits de 60 a 500.
+- **Conclusión:**
+  - **El turno 51 puede correr sin cambios.** Ya estaba decidido antes de medir, con el techo de los pesos (65.7 al final del turno), y nada de esta corrida lo contradice.
+  - **M está en 🟡 (48.34), pero se trata como 🔴:** está a 1.66 de 50 y sube ~3 por turno, así que el 🔴 llegaría al final del turno 51. Por ese criterio, el 52 puede correr, y antes del 53 el freno tiene que estar decidido en `DECISIONS.md`.
+  - **La propuesta (P44) es la opción a' de Gemini, con G = 12.5:**
+    - garantiza que ningún logit pase de 100;
+    - no toca nada hasta que una capa llegue a 12.5, en ~13 turnos;
+    - y agrega a cada evaluación la ganancia de cada capa, para no depender del diagnóstico.
+
+    Se escoge a' y no b porque la subida está en dos capas y pocos canales. Y se escoge 12.5 y no 8–10 porque los canales grandes cargan contenido (Jin et al.), y recortarlos antes de tiempo es apostar contra lo que el modelo está aprendiendo. G es un argumento de la receta: puede bajar con otra entrada en `DECISIONS.md` antes de que actúe. Pipe decide.
+- **Siguiente:**
+  - El turno 51, desde el 15814 de `ludwig2-respaldo-a2`, con `ludwig2-shards-3` como entrada. Su log tiene que decir `shards: 84`, y su evaluación al reanudar, `qk_gain_max` 7.891.
+  - Guardar en `results/diag_qk/` los dos informes del script, que están en el output del notebook.
+  - Si Pipe aprueba la P44:
+    - el código;
+    - sus pruebas en CPU: con G enorme, la corrida tiene que dar lo mismo, bit a bit, que sin ella; con G chico, ningún producto puede pasar de G; y al reanudar, todo tiene que dar lo mismo bit a bit;
+    - y su entrada en `DECISIONS.md`.
+  - El diagnóstico se repite cada ~5 turnos (🟡), con las medidas que propone Gemini y el criterio 3 nuevo.
