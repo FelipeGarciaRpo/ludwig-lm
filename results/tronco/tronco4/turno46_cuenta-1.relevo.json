@@ -1,0 +1,152 @@
+{
+ "session": "7c19e52509bf420b9fafd8a158f82589",
+ "by": "cuenta 1",
+ "train_exit": 0,
+ "lock_lost": null,
+ "resumed_from": {
+  "where": "kaggle",
+  "step": 14517
+ },
+ "uploaded_step": 14756,
+ "last_local": "step_014756",
+ "events": [
+  {
+   "kind": "lock",
+   "time": 1798308688.5,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "until": 1798315889
+  },
+  {
+   "kind": "resume_from",
+   "time": 1798308694.3,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "where": "kaggle",
+   "step": 14517
+  },
+  {
+   "kind": "in_place",
+   "time": 1798308694.3,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "step": 14517
+  },
+  {
+   "kind": "upload",
+   "time": 1798320568.2,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "step": 14584,
+   "GiB": 11.46,
+   "seconds": 109.7,
+   "kept": [
+    14517,
+    14584
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1798320568.4,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "step": 14477,
+   "path": "checkpoints/tronco4/step_014477",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1798331542.4,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "step": 14652,
+   "GiB": 11.46,
+   "seconds": 109.7,
+   "kept": [
+    14584,
+    14652
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1798331542.7,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "step": 14517,
+   "path": "checkpoints/tronco4/step_014517",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1798342470.5,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "step": 14720,
+   "GiB": 11.46,
+   "seconds": 124.3,
+   "kept": [
+    14652,
+    14720
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1798342470.7,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "step": 14584,
+   "path": "checkpoints/tronco4/step_014584",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "upload",
+   "time": 1798348327.0,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "step": 14756,
+   "GiB": 11.46,
+   "seconds": 94.1,
+   "kept": [
+    14720,
+    14756
+   ]
+  },
+  {
+   "kind": "purge",
+   "time": 1798348327.3,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "step": 14652,
+   "path": "checkpoints/tronco4/step_014652",
+   "files": 5,
+   "GB": 12.31,
+   "shared": 0
+  },
+  {
+   "kind": "backup_failed",
+   "time": 1798348400.2,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "error": "RuntimeError: kaggle datasets version <usuario>/ludwig2-respaldo-b (exit 1): Warning: Looks like you're using an outdated `kaggle` version (installed: 2.0.2), please consider upgrading to the latest version (2.2.6) | Starting upload for file checkpoint.json | 401 Client Error: Unauthorized for url: https://api.kaggle.com/v1/blobs.BlobApiService/StartBlobUpload"
+  },
+  {
+   "kind": "squash",
+   "time": 1798348400.6,
+   "by": "cuenta 1",
+   "session": "7c19e525"
+  },
+  {
+   "kind": "release_failed",
+   "time": 1798348401.2,
+   "by": "cuenta 1",
+   "session": "7c19e525",
+   "error": "Conflict: ludwig-v2-lm/ludwig-v2-lm-1 moved from b73effcf"
+  }
+ ]
+}

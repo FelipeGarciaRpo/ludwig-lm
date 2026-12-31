@@ -3281,3 +3281,22 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - El turno 46, desde el 14517 del respaldo `ludwig2-respaldo-a2`, con el mismo código y `ludwig2-shards-1` y `ludwig2-shards-2` como entradas. Si su primera evaluación da más de 0.755, se para. Sus evaluaciones son la del 14517, al reanudar, y la del 14750. La escala del FP16 se duplica hacia el ~14,760: mirar si vuelven los saltos.
   - **`qk_gain_max`:** leer `q_norm` y `k_norm` de cada capa en dos respaldos seguidos, en un notebook de CPU. Hoy son el 14250 de `ludwig2-respaldo-b` (hasta que el turno 46 lo reemplace) y el 14517 de `ludwig2-respaldo-a2`. Dice qué capa y qué canales crecen. No frena el tronco.
   - Quedan 0.966B tokens, unos 6.9 turnos enteros. La sesión 3 de la T1 (`ludwig2-shards-3`) tiene que estar antes.
+
+## 2026-12-31 · tronco4: turno 46, pasos 14517–14756: el respaldo en Kaggle falla con un 401
+
+- **Qué:** el turno 46 del `tronco4`, entero (10.77 h). Terminó por su tope de tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `b00aaa9`. Siguió desde el 14517 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos, y sin `changed_args` ni `new_args`. Leer el checkpoint tardó 713 s.
+- **Archivos:** `results/tronco/tronco4/turno46_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 239 pasos a 3,272 tokens/s, con pico de 13.35 GiB. El paso mediano tomó 160.4 s, contra 143.8 s en el turno 45: con el mismo código, la diferencia es la máquina. El tronco queda en 5.736B tokens, el 25.5% de los 22.54B.
+  - **Val bpb:** 0.7311 en el 14517 (la evaluación al reanudar), el mínimo del tronco, con mínimos en español, Python y JavaScript. En el 14750 dio 0.7323, casi todo por el español (de 0.9048 a 0.9108); Python marcó otro mínimo (0.5366).
+  - **`qk_gain_max`:** 6.31 y 6.65. Subió 0.370 del 14500 al 14750, el tramo de 250 pasos que más subió en el tronco.
+  - **MoE 0:** lse 5.78 y 6.17, con brecha 0.0069 y 0.0049. El techo valió 0.0 en todos los pasos.
+  - **Lo demás:** un pico de pérdida (14563, 5.1σ) y ningún salto del FP16. La norma del gradiente promedió 0.098, con un máximo de 0.172. El experto más cargado por paso tuvo media 1.36× y pasó de 2× en 3 pasos (máximo 2.34×). `z_out` fue de 10.74 a 10.53 (máximo 11.47). No hubo expertos muertos.
+  - **Muestras:** 9 de 16 según `fib_hist.py`. No se revisaron a mano.
+  - **El relevo:**
+    - 4 subidas a Hugging Face (14584, 14652, 14720 y 14756), cada una seguida de la purga del checkpoint que rotaba.
+    - **El respaldo a `ludwig2-respaldo-b` falló:** `kaggle datasets version` devolvió `401 Client Error: Unauthorized` al empezar a subir, o sea que Kaggle rechazó la clave de la API de la cuenta. El 14756 quedó solo en Hugging Face.
+    - `release_failed`, con `Conflict … moved from b73effcf`: va en 23 de los 46 turnos.
+- **Conclusión:** el entrenamiento salió sano; el respaldo falló por la clave de Kaggle. No se pierde nada, porque el relevo sigue desde el checkpoint más nuevo entre Hugging Face y los dos respaldos.
+- **Siguiente:** el turno 47, que tiene que seguir desde Hugging Face en el 14756. Revisar si su respaldo vuelve a fallar.
