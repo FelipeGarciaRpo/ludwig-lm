@@ -3317,3 +3317,21 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **El relevo:** 4 subidas, cada una con su purga. **El respaldo a `ludwig2-respaldo-b` funcionó** (el 15019, en 224 s): el 401 del turno 46 no se repitió. `release_failed`, con `Conflict … moved from dbf61ace`: 24 de los 47 turnos.
 - **Conclusión:** turno sano. La reanudación desde Hugging Face salió exacta, y el respaldo volvió a funcionar sin cambiar nada.
 - **Siguiente:** el turno 48, desde el 15019 de `ludwig2-respaldo-b`.
+
+## 2026-12-31 · tronco4: turno 48, pasos 15019–15277: dos picos seguidos, y el candado se suelta
+
+- **Qué:** el turno 48 del `tronco4`, entero (10.91 h). Terminó por su tope de tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `b00aaa9`. Siguió desde el 15019 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos, y sin `changed_args` ni `new_args`. Leer el checkpoint tardó 141 s.
+- **Archivos:** `results/tronco/tronco4/turno48_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 258 pasos a 3,484 tokens/s; el paso mediano tomó 150.3 s. El tronco queda en 6.009B tokens, el 26.7%.
+  - **Val bpb:** 0.7299 en el 15019 (al reanudar), el mínimo del tronco, con mínimos en JavaScript y matemática; 0.7303 en el 15250, con mínimos en Python y JavaScript.
+  - **Picos de pérdida:** tres, el 15021 (4.4σ) y dos en pasos seguidos, el 15058 (6.4σ) y el 15059 (6.0σ). En el 15059 la ventana de 200 pasos llevaba 3; la parada pide 10.
+  - **La norma del gradiente** promedió 0.100, con un máximo de 0.288 en el 15052. El experto más cargado pasó de 2× en 8 pasos, con un máximo de 2.77× en el 15173.
+  - **`qk_gain_max`:** 6.95 y 7.19; subió 0.267 del 15000 al 15250.
+  - **MoE 0:** lse 6.24 y 6.35, con brecha 0.0046 y 0.0043. El techo valió 0.0 en todos los pasos.
+  - **Lo demás:** ningún salto del FP16 (escala 524,288). `z_out` fue de 9.17 a 9.01.
+  - **Muestras:** 9 de 16 según `fib_hist.py`. No se revisaron a mano.
+  - **El relevo:** 4 subidas, cada una con su purga. El respaldo fue a `ludwig2-respaldo-a2` (el 15277) y tardó 582 s. **El candado se soltó al primer intento:** `release_failed` sigue en 24 de los 48 turnos.
+- **Conclusión:** turno sano. Los dos picos seguidos no dejaron rastro: la CE volvió a lo normal en el paso siguiente.
+- **Siguiente:** el turno 49, desde el 15277 de `ludwig2-respaldo-a2`.
