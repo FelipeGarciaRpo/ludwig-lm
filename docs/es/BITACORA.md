@@ -3300,3 +3300,20 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
     - `release_failed`, con `Conflict … moved from b73effcf`: va en 23 de los 46 turnos.
 - **Conclusión:** el entrenamiento salió sano; el respaldo falló por la clave de Kaggle. No se pierde nada, porque el relevo sigue desde el checkpoint más nuevo entre Hugging Face y los dos respaldos.
 - **Siguiente:** el turno 47, que tiene que seguir desde Hugging Face en el 14756. Revisar si su respaldo vuelve a fallar.
+
+## 2026-12-31 · tronco4: turno 47, pasos 14756–15019: sigue desde Hugging Face y el respaldo vuelve a funcionar
+
+- **Qué:** el turno 47 del `tronco4`, entero (10.94 h). Terminó por su tope de tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `b00aaa9`. **Siguió desde Hugging Face**, en el 14756, porque el respaldo del turno 46 había fallado: bajarlo tardó 45 s y leerlo, 26 s. El estado y el primer lote salieron idénticos, sin `changed_args` ni `new_args`.
+- **Archivos:** `results/tronco/tronco4/turno47_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 263 pasos a 3,540 tokens/s; el paso mediano tomó 148.2 s. El tronco queda en 5.874B tokens, el 26.1%.
+  - **Val bpb:** 0.7322 en el 14756 y 0.7301 en el 15000, el mínimo del tronco, con mínimos en español (0.9040), JavaScript y matemática.
+  - **FP16:** la escala se duplicó en el 14760, de 262,144 a 524,288, y no hubo saltos.
+  - **`qk_gain_max`:** 6.66 y 6.92; subió 0.273 del 14750 al 15000.
+  - **MoE 0:** lse 6.12 y 6.18, con brecha 0.0051 y 0.0048. El techo valió 0.0 en todos los pasos.
+  - **Lo demás:** ningún pico de pérdida. La norma del gradiente promedió 0.098, con un máximo de 0.194. El experto más cargado pasó de 2× en 3 pasos (máximo 2.23×). `z_out` bajó de 10.03 a 9.17.
+  - **Muestras:** 11 de 16 según `fib_hist.py`. No se revisaron a mano.
+  - **El relevo:** 4 subidas, cada una con su purga. **El respaldo a `ludwig2-respaldo-b` funcionó** (el 15019, en 224 s): el 401 del turno 46 no se repitió. `release_failed`, con `Conflict … moved from dbf61ace`: 24 de los 47 turnos.
+- **Conclusión:** turno sano. La reanudación desde Hugging Face salió exacta, y el respaldo volvió a funcionar sin cambiar nada.
+- **Siguiente:** el turno 48, desde el 15019 de `ludwig2-respaldo-b`.
