@@ -3353,3 +3353,25 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **Los datos:** los turnos 47 a 49 corrieron con el manifiesto de 49 shards, el de `ludwig2-shards-2`. Con él quedan 0.424B tokens, unos 2.9 turnos.
 - **Conclusión:** turno sano, con la validación en mínimo.
 - **Siguiente:** el turno 50, desde el 15551 de `ludwig2-respaldo-b`, con `ludwig2-shards-3` como entrada.
+
+## 2026-12-31 · tronco4: turno 50, pasos 15551–15814: la validación baja a 0.7286, todavía con 49 shards
+
+- **Qué:** el turno 50 del `tronco4`, entero (10.86 h). Terminó por su tope de tiempo.
+  - Un primer intento, en una cuenta con unas 4 h de cuota, se paró a los pocos minutos y antes de entrenar, porque no se había bajado el tope de horas del notebook. Ese intento ya usaba los 84 shards de `ludwig2-shards-3`. Alcanzó a tomar el candado, con plazo hasta las 00:47 UTC del 31 de diciembre, y el turno se relanzó a las 00:50 UTC, cuando el plazo venció.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `b00aaa9`. Siguió desde el 15551 del respaldo `ludwig2-respaldo-b`, con el estado y el primer lote idénticos, y sin `changed_args` ni `new_args`. Leer el checkpoint tardó 329 s.
+- **Archivos:** `results/tronco/tronco4/turno50_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 263 pasos a 3,571 tokens/s; el paso mediano tomó 146.8 s. El tronco queda en 6.291B tokens, el 27.9%.
+  - **Los datos:** el relanzamiento no llevaba `ludwig2-shards-3` como entrada, así que siguió con el manifiesto de 49 shards. Con él quedan 0.286B tokens, unos 2.1 turnos.
+  - **Val bpb:** 0.7293 en el 15551 (al reanudar), con mínimos en Python y JavaScript, y 0.7286 en el 15750, el mínimo del tronco, con el de matemática (0.6753).
+  - **FP16:** la escala se duplicó en el 15768, de 524,288 a 1,048,576, y no hubo saltos.
+  - **`qk_gain_max`:** 7.57 y 7.84; subió 0.331 del 15500 al 15750. Del 13750 al 15750 subió 2.44, entre 0.24 y 0.37 por tramo de 250 pasos.
+  - **MoE 0:** lse 6.25 y 6.21, con brecha 0.0043 y 0.0046. Del 13750 al 15750 su lse bajó 0.11: es la primera vez que la medida de 2,000 pasos da negativa desde el 3500. El techo valió 0.0 en todos los pasos.
+  - **Lo demás:** dos picos de pérdida (15681, 4.6σ, y 15738, 5.6σ). La norma del gradiente promedió 0.097, con un máximo de 0.154. Ningún paso pasó de 2× en el experto más cargado (máximo 1.96×). `z_out` fue de 8.74 a 8.35.
+  - **Muestras, contadas a mano:** 11 de 16. Fibonacci y el tren salieron bien en las cuatro (60 km/h, con la fórmula escrita). Bogotá salió en tres; la muestreada del 15750 no responde. El planeta salió mal en las cuatro: Mercurio en las del 15551 y Neptuno en las del 15750. `fib_hist.py` da 12, porque cuenta la greedy del 15750, que nombra a Júpiter después de Neptuno.
+  - **El relevo:** 4 subidas, cada una con su purga. El respaldo fue a `ludwig2-respaldo-a2` (el 15814) y tardó 145 s. `release_failed`, con `Conflict … moved from 8da35f7a`: 26 de los 50 turnos.
+- **Conclusión:** turno sano, con la validación en mínimo. Falta que el turno siguiente use los 84 shards.
+- **Siguiente:**
+  - El turno 51, desde el 15814 de `ludwig2-respaldo-a2`, **con `ludwig2-shards-3` como entrada**: su log tiene que decir `shards: 84`.
+  - `qk_gain_max` sigue subiendo ~0.3 cada 250 pasos: falta leer `q_norm` y `k_norm` de cada capa en dos respaldos seguidos.
+  - La sesión 3 de la T1 (35 shards, 84 en total) se guarda con su log, su manifiesto, su reporte y sus muestras, cuando lleguen como archivos.
