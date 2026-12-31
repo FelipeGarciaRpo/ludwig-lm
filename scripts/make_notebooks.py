@@ -1112,7 +1112,7 @@ Mide qué tan cerca están los logits de la atención de su techo, en los dos re
 - *Save Version → Save & Run All*.
 
 **Tarda:** leer cada modelo (~8 GB en FP32), más lo que tome cada ventana (calculo 30 a 60 s). Con `VENTANAS = 2` son 10 ventanas por respaldo. `MINUTOS` corta cada respaldo, y lo que alcance a medir queda en el informe. Cada ventana imprime su tiempo."""),
-    code(r'''COMMIT = "PENDIENTE"     # el commit del diagnóstico (bitácora, 2026-12-31): siempre el hash completo
+    code(r'''COMMIT = "d92591ac0ad12ceba5150f61c4dfc541c2d20d25"  # el del diagnóstico (bitácora, 2026-12-31)
 REPO_URL = "https://github.com/FelipeGarciaRpo/ludwig-lm"
 RESPALDO = ["DUENO/ludwig2-respaldo-a2", "DUENO/ludwig2-respaldo-b"]   # se buscan por nombre donde Kaggle los montó
 ETIQUETA = "tronco4"

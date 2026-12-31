@@ -3375,3 +3375,39 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - El turno 51, desde el 15814 de `ludwig2-respaldo-a2`, **con `ludwig2-shards-3` como entrada**: su log tiene que decir `shards: 84`.
   - `qk_gain_max` sigue subiendo ~0.3 cada 250 pasos: falta leer `q_norm` y `k_norm` de cada capa en dos respaldos seguidos.
   - La sesión 3 de la T1 (35 shards, 84 en total) se guarda con su log, su manifiesto, su reporte y sus muestras, cuando lleguen como archivos.
+
+## 2026-12-31 · el diagnóstico de `qk_gain_max`: medir los logits reales de la atención
+
+- **Qué:** un script y un notebook de CPU que miden qué tan cerca están los logits de la atención de su techo, en los dos respaldos del tronco. No cambian la corrida: no tocan `train.py`, el modelo ni la receta.
+  - **Por qué:** en las evaluaciones del `tronco4` (`results/tronco/tronco4/`), `qk_gain_max` subió de 5.39 en el 13750 a 7.84 en el 15750: 2.44 en 2,000 pasos, entre 0.24 y 0.37 por cada tramo de 250. Antes del 13750, ningún tramo de 250 pasos había subido más de 0.174 (el del 11750). El criterio del turno 44 (más de 0.17 otra vez) se disparó en el turno 45.
+  - Con QK-norm, ningún logit de una capa puede pasar de √64 × la ganancia más grande de `q_norm` × la de `k_norm`, así que en el 15750 el techo es 8 × 7.84 ≈ 63. Es un techo: los logits reales nunca se midieron. Las ganancias se entrenan con AdamW sin weight decay (`split_params`, en `ludwig_lm/muon.py`), y nada las jala de vuelta.
+- **Dónde:** el PC de Pipe, CPU (torch 2.15.0, transformers 5.22.2). La medición del tronco corre después, en Kaggle (CPU).
+- **Archivos:**
+  - `scripts/diag_qk.py` y `notebooks/diagnostico_qk_cpu.ipynb` (generado por `scripts/make_notebooks.py`), en el commit `d92591a`. Este commit pone ese hash en el `COMMIT` del notebook.
+  - `results/diag_qk/prueba_cpu_tiny.json` y `.txt`, y `prueba_cpu_tiny64k.json` y `.txt`: la prueba en CPU.
+- **Cómo mide:**
+  - **Los pesos:** del checkpoint lee solo `q_norm` y `k_norm` de las 26 capas. Por capa da la ganancia más grande de cada uno y su canal, el techo, y un techo ajustado:
+    - en las capas globales, que no usan RoPE, el canal i de q solo se multiplica con el canal i de k, así que basta el mayor `|w_q,i × w_k,i|`;
+    - en las locales, RoPE gira el canal i junto con el i + 32, así que se empareja el mayor de cada par.
+  - **Los logits reales:** corre el modelo de cada respaldo en FP32, con las mismas ventanas de validación en los dos (por defecto, 2 por dominio, de 2,048 tokens). En cada capa, cada cabeza anota su logit más grande y dónde salió. Desde la fila 128 anota también la entropía media de sus filas, la parte de las filas donde una clave pasa del 99%, y la atención en la primera clave.
+  - La salida del modelo sigue siendo la de SDPA. En la primera ventana, la atención se recalcula desde los logits anotados y se compara con la de SDPA.
+- **Resultado de la prueba en CPU:**
+  - **Las ganancias** leídas de los pesos redondean a las que registraron las corridas: 1.002501 → 1.003 en el paso 3 de la corrida A de `test_train_cpu.py` (un checkpoint escrito por 2 procesos con FSDP2), y 1.004874 → 1.005 y 1.007322 → 1.007 en los pasos 6 y 12 del modelo diminuto de 64K de `test_relay_cpu.py`.
+  - **La CE** sobre las 8 ventanas de la evaluación de A da 6.56691 en el paso 3 y 6.22649 en el 5. Las registradas, con autocast bf16, son 6.56675 y 6.22685.
+  - **La atención recalculada** difiere de la de SDPA en 3.3e-7 como máximo, también en las capas con ventana deslizante (16 tokens sobre 64).
+  - El camino del tronco (la validación de los shards, con `val_sets`) y la celda del veredicto corrieron sobre los checkpoints de `test_relay_cpu.py`.
+- **Los criterios, escritos antes de medir** (los aplica la última celda del notebook):
+  - **La medición vale** si se cumplen las tres:
+    - la atención recalculada difiere en menos de 1e-3;
+    - la ganancia del 15551 coincide (±0.001) con la que registró el turno 50 al reanudar (7.567);
+    - el bpb de cada dominio queda a menos de 0.15 de la evaluación más cercana del tronco. Esta prueba es gruesa, porque usa 2 ventanas por dominio en vez de 64, pero un modelo mal cargado da más de 3.
+  - **M** es el logit real más grande en el respaldo más nuevo. Como referencia, Gemma 2 recortaba los logits de la atención en 50 (*soft-capping*), y Kimi K2 achica las cabezas cuyo logit pasa de 100 (QK-Clip).
+    - 🟢 M < 25: el tronco sigue igual, y el diagnóstico se repite cuando `qk_gain_max` pase de 10, o en ~10 turnos.
+    - 🟡 25 ≤ M < 50: el tronco sigue, el diagnóstico se repite cada ~5 turnos, y se diseña un freno, con prueba de laboratorio y segunda opinión, sin apuro.
+    - 🔴 M ≥ 50: el turno siguiente puede correr, pero el freno pasa a urgente y se decide en `DECISIONS.md` antes del otro turno.
+  - Con los dos respaldos, el notebook da además cuánto subió M cada 250 pasos y en cuántos turnos llegaría a 50 y a 100 a ese ritmo.
+- **Conclusión:** el diagnóstico está listo y probado. **El turno 51 no tiene que esperarlo:** si `qk_gain_max` sigue subiendo ~0.3 cada 250 pasos, al final del turno (~16077) valdrá ~8.2, y ningún logit podrá pasar de ~66, lejos del 100 de Kimi K2. Pipe decide cuándo lanzarlo.
+- **Siguiente:**
+  - Correr `diagnostico_qk_cpu` en Kaggle con los dos respaldos (15551 en `ludwig2-respaldo-b` y 15814 en `ludwig2-respaldo-a2`) y los tres datasets de shards, y guardar su informe en `results/diag_qk/`.
+  - Pedir a Gemini una segunda opinión sobre los criterios y los frenos posibles.
+  - El turno 51, desde el 15814 de `ludwig2-respaldo-a2`, con `ludwig2-shards-3` como entrada: su log tiene que decir `shards: 84`.
