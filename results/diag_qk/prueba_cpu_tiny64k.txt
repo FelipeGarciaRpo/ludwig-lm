@@ -1,0 +1,63 @@
+torch 2.15.0+cpu, 12 threads; 2 checkpoints
+
+step 6 (tronco): qk_gain_max 1.0049, bound 5.7, tightest layer bound 5.7
+layer | rope | max|q| ch | max|k| ch | mean|q| mean|k| |  gain  | bound | tight
+    0 | yes  |  1.002 31 |  1.002  3 |  1.000  1.000 |  1.005 |   5.7 |   5.7
+    1 | yes  |  1.002 12 |  1.002 12 |  1.000  1.000 |  1.005 |   5.7 |   5.7
+    2 | yes  |  1.002  2 |  1.002  2 |  1.000  1.000 |  1.004 |   5.7 |   5.7
+    3 |  no  |  1.001 30 |  1.001 30 |  0.999  0.999 |  1.002 |   5.7 |   5.7
+
+step 12 (tronco): qk_gain_max 1.0073, bound 5.7, tightest layer bound 5.7
+layer | rope | max|q| ch | max|k| ch | mean|q| mean|k| |  gain  | bound | tight | gain change since 6
+    0 | yes  |  1.004 31 |  1.004 31 |  1.000  1.000 |  1.007 |   5.7 |   5.7 | +0.0024
+    1 | yes  |  1.003  0 |  1.004 16 |  0.999  0.999 |  1.007 |   5.7 |   5.7 | +0.0024
+    2 | yes  |  1.003  2 |  1.002  2 |  0.999  0.999 |  1.005 |   5.7 |   5.7 | +0.0010
+    3 |  no  |  1.002 27 |  1.002 27 |  0.999  0.999 |  1.004 |   5.7 |   5.7 | +0.0025
+
+validation: 9 windows (3 per domain) of 64 tokens; FP32
+
+step 6: model read in 0 s
+  window 1/9 en:0  ce 10.8181  largest logit 3.44  0 s
+  window 2/9 es:0  ce 10.8954  largest logit 3.44  0 s
+  window 3/9 python:0  ce 10.5719  largest logit 3.89  0 s
+  window 4/9 en:1  ce 10.7878  largest logit 3.70  0 s
+  window 5/9 es:1  ce 10.9517  largest logit 3.42  0 s
+  window 6/9 python:1  ce 10.5748  largest logit 3.89  0 s
+  window 7/9 en:2  ce 10.8584  largest logit 3.41  0 s
+  window 8/9 es:2  ce 10.8760  largest logit 3.46  0 s
+  window 9/9 python:2  ce 10.5666  largest logit 3.89  0 s
+
+step 6: real logits on 9 windows of 64 tokens (rows from 16 on for the means), 0 s; check: the attention recomputed from the logits differs from SDPA's by at most 2.38e-07
+layer | rope | bound | tight | largest logit (head, query->key, window) | of the bound | row max | entropy | rows >99% | sink
+    0 | yes  |   5.7 |   5.7 |   3.89 (h01, 59->54, python:0) |    69% |    1.78 |   2.348 |        0% |   0%
+    1 | yes  |   5.7 |   5.7 |   3.44 (h00, 27->13, es:0) |    61% |    1.74 |   2.424 |        0% |   0%
+    2 | yes  |   5.7 |   5.7 |   3.70 (h00, 23->17, en:1) |    65% |    1.83 |   2.485 |        0% |   0%
+    3 |  no  |   5.7 |   5.7 |   3.46 (h03, 53->37, es:2) |    61% |    1.74 |   3.365 |        0% |   4%
+  (row max: the head with the largest mean; entropy: the head with the smallest; rows >99% and sink: the head with the largest)
+  en: 3 windows, ce 10.82147, bpb 3.08004, largest logit 3.70
+  es: 3 windows, ce 10.90773, bpb 3.49495, largest logit 3.46
+  python: 3 windows, ce 10.57107, bpb 5.24074, largest logit 3.89
+
+step 12: model read in 0 s
+  window 1/9 en:0  ce 10.2279  largest logit 3.34  0 s
+  window 2/9 es:0  ce 10.4339  largest logit 3.98  0 s
+  window 3/9 python:0  ce 9.9335  largest logit 4.04  0 s
+  window 4/9 en:1  ce 10.1648  largest logit 3.73  0 s
+  window 5/9 es:1  ce 10.5037  largest logit 3.49  0 s
+  window 6/9 python:1  ce 9.9884  largest logit 4.04  0 s
+  window 7/9 en:2  ce 10.2719  largest logit 3.57  0 s
+  window 8/9 es:2  ce 10.3815  largest logit 3.48  0 s
+  window 9/9 python:2  ce 9.9478  largest logit 4.04  0 s
+
+step 12: real logits on 9 windows of 64 tokens (rows from 16 on for the means), 1 s; check: the attention recomputed from the logits differs from SDPA's by at most 2.68e-07
+layer | rope | bound | tight | largest logit (head, query->key, window) | of the bound | row max | entropy | rows >99% | sink
+    0 | yes  |   5.7 |   5.7 |   4.04 (h01, 30->25, python:0) |    71% |    1.85 |   2.327 |        0% |   0%
+    1 | yes  |   5.7 |   5.7 |   3.60 (h02, 31->27, es:0) |    63% |    1.97 |   2.477 |        0% |   0%
+    2 | yes  |   5.7 |   5.7 |   3.98 (h00, 49->39, es:0) |    70% |    2.23 |   2.551 |        0% |   0%
+    3 |  no  |   5.7 |   5.7 |   3.44 (h02, 25->24, es:1) |    61% |    1.84 |   3.466 |        0% |   3%
+  (row max: the head with the largest mean; entropy: the head with the smallest; rows >99% and sink: the head with the largest)
+  en: 3 windows, ce 10.22154, bpb 2.90929, largest logit 3.73
+  es: 3 windows, ce 10.43971, bpb 3.34499, largest logit 3.98
+  python: 3 windows, ce 9.95658, bpb 4.9361, largest logit 4.04
+
+report: results/diag_qk/prueba_cpu_tiny64k.json

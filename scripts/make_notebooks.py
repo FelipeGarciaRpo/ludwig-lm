@@ -1085,9 +1085,183 @@ Cada línea muestra `texto ▸ continuación`, con `⏎` en lugar de cada salto 
    Si algo falla, el checkpoint del primer turno sigue sirviendo salvo que lo que falló sea el entrenamiento mismo (NaN, escala)."""),
 ]
 
+# ----------------------------------------------------------------------------- qk_gain_max: the attention logits (CPU)
+diag_qk = nbf.v4.new_notebook()
+diag_qk.cells = [
+    md("""# Diagnóstico de `qk_gain_max` · los logits de la atención (Kaggle, CPU)
+
+Mide qué tan cerca están los logits de la atención de su techo, en los dos respaldos del tronco. **Solo lee:** no toma el candado, no escribe en Hugging Face ni en los respaldos, y no entrena.
+
+**Por qué:** `qk_gain_max` sale en cada evaluación. Es, en la capa donde da más, la ganancia más grande de `q_norm` por la más grande de `k_norm`. Con QK-norm, ningún logit de esa capa puede pasar de 8 × esa ganancia (8 = √64, la dimensión de las cabezas). Del paso 13750 al 15750 subió de 5.39 a 7.84, unos 0.3 cada 250 pasos, así que el techo quedó en ~63. Pero un techo no es un logit, y los logits reales nunca se midieron.
+
+**Qué mide** (`scripts/diag_qk.py`):
+1. **Los pesos**, en cada respaldo. Por capa: la ganancia más grande de q y de k y su canal, el techo, y un techo más ajustado que empareja los canales como los usa el producto (el mismo canal en las capas sin RoPE, y el par de RoPE en las otras). Con los dos respaldos, también cuánto subió cada capa. Tarda unos minutos.
+2. **Los logits reales:** el modelo de cada respaldo corre en CPU las mismas ventanas de validación (`VENTANAS` por dominio, de 2,048 tokens). En cada capa, cada cabeza anota:
+   - su logit más grande y dónde salió;
+   - la entropía media de sus filas;
+   - la parte de las filas donde una sola clave se lleva más del 99%;
+   - la atención en la primera clave de la ventana.
+
+   La salida del modelo no cambia. En la primera ventana, la atención se recalcula desde los logits anotados y se compara con la de SDPA: si difieren, la medición está mal armada.
+
+**Kaggle:**
+- Sin acelerador (CPU), Internet *On*, sin secretos.
+- Entradas: los dos respaldos (`ludwig2-respaldo-a2` y `ludwig2-respaldo-b`) y los tres datasets de shards, que tienen la validación.
+- **En un notebook nuevo**, con las entradas recién agregadas, porque cada respaldo borra sus versiones viejas.
+- Puede correr mientras corre un turno, si Kaggle deja abrir las dos sesiones en la misma cuenta. Si no, desde otra cuenta del relevo, que ya tiene los respaldos compartidos.
+- *Save Version → Save & Run All*.
+
+**Tarda:** leer cada modelo (~8 GB en FP32), más lo que tome cada ventana (calculo 30 a 60 s). Con `VENTANAS = 2` son 10 ventanas por respaldo. `MINUTOS` corta cada respaldo, y lo que alcance a medir queda en el informe. Cada ventana imprime su tiempo."""),
+    code(r'''COMMIT = "PENDIENTE"     # el commit del diagnóstico (bitácora, 2026-12-31): siempre el hash completo
+REPO_URL = "https://github.com/FelipeGarciaRpo/ludwig-lm"
+RESPALDO = ["DUENO/ludwig2-respaldo-a2", "DUENO/ludwig2-respaldo-b"]   # se buscan por nombre donde Kaggle los montó
+ETIQUETA = "tronco4"
+VENTANAS = 2             # por dominio (en, es, python, js, math): las mismas en los dos respaldos
+MINUTOS = 45             # tope de los logits reales en cada respaldo
+LOGITS = True            # False: solo los pesos (unos minutos)'''),
+    code(r'''import os, subprocess, sys, json, glob, re, time
+from pathlib import Path
+if len(COMMIT) != 40:
+    raise SystemExit("⛔ COMMIT tiene que ser el hash completo del commit del diagnóstico (bitácora)")
+os.chdir("/kaggle/working")
+if not os.path.exists("ludwig-lm"):
+    subprocess.run(["git", "clone", "-q", REPO_URL, "ludwig-lm"], check=True)
+subprocess.run(["git", "-C", "ludwig-lm", "checkout", "-q", COMMIT], check=True)
+os.chdir("/kaggle/working/ludwig-lm")
+print("commit", subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip())
+!pip install -q "transformers==5.22.2"
+import torch, transformers
+print("torch", torch.__version__, "· transformers", transformers.__version__, "· GPU:", torch.cuda.is_available())
+!nproc; free -g | head -2; df -h /tmp | tail -1'''),
+    code(r'''sys.path.insert(0, ".")
+from ludwig_lm.relay import KaggleBackup
+TRONCO = json.load(open("configs/tronco_v4.json"))
+copias = KaggleBackup(RESPALDO, tag=ETIQUETA).copies()          # {dataset: (paso, su carpeta o su .tar)}
+CKPTS = []
+for slug, (paso, ruta) in sorted(copias.items(), key=lambda x: x[1][0]):
+    nombre = slug.split("/")[-1]
+    if ruta.suffix == ".tar":                                      # Kaggle no lo desempacó: va a /tmp (~11 GB)
+        t = time.time()
+        ruta = KaggleBackup.extract(ruta, Path("/tmp") / nombre)
+        print(f"{nombre}: desempacado en {time.time() - t:.0f} s")
+    print(f"{nombre}: paso {paso}")
+    CKPTS.append(str(ruta))
+if not CKPTS:
+    raise SystemExit(f"⛔ ningún respaldo de {ETIQUETA} montado: adjunta ludwig2-respaldo-a2 y ludwig2-respaldo-b")
+if len(CKPTS) < 2:
+    print("⚠️ un solo respaldo: no va a decir cuánto subió cada capa")
+manifiestos = sorted(glob.glob("/kaggle/input/**/manifest.json", recursive=True),
+                     key=lambda m: len(json.load(open(m))["shards"]))
+MANIFIESTO = manifiestos[-1] if manifiestos else None
+print("shards:", f"{len(json.load(open(MANIFIESTO))['shards'])} en el manifiesto más largo" if MANIFIESTO else "ninguno")
+if LOGITS and not MANIFIESTO:
+    raise SystemExit("⛔ los logits reales usan la validación de los shards: adjunta ludwig2-shards-1, -2 y -3")'''),
+    code(r'''SALIDA = Path("/kaggle/working/results/diag_qk")
+SALIDA.mkdir(parents=True, exist_ok=True)
+nombre = "diag_qk_" + "_".join(str(p) for p, _ in sorted(copias.values()))
+INFORME, LOG = SALIDA / f"{nombre}.json", SALIDA / f"{nombre}.txt"
+cmd = [sys.executable, "scripts/diag_qk.py", "--config", TRONCO["args"]["config"], "--out", str(INFORME)]
+for c in CKPTS:
+    cmd += ["--ckpt", c]
+if LOGITS:
+    cmd += ["--logits", "--shards", MANIFIESTO, "--shard-roots", "/kaggle/input", "--seq", str(TRONCO["args"]["seq"]),
+            "--windows", str(VENTANAS), "--max-minutes", str(MINUTOS)]
+usuario = re.compile(r"(/kaggle/input/(?:notebooks|datasets|models)/)[^/\"\s]+")   # el log no lleva usuarios
+t = time.time()
+with open(LOG, "w") as log:
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for linea in p.stdout:
+        linea = usuario.sub(r"\1<usuario>", linea)
+        print(linea, end="")
+        log.write(linea)
+    p.wait()
+print(f"\n{'✅' if p.returncode == 0 else '❌'} terminó en {(time.time() - t) / 60:.0f} min: {INFORME.name} y {LOG.name}")'''),
+    md("""## Cómo se lee: los criterios, escritos antes de medir
+
+**Primero, si la medición vale** (la celda siguiente lo revisa):
+1. La atención recalculada desde los logits difiere de la de SDPA en menos de 1e-3.
+2. Si el tronco registró `qk_gain_max` en el paso de un respaldo (en la evaluación al reanudar), la de los pesos coincide con ±0.001.
+3. El bpb de cada dominio queda a menos de 0.15 de la evaluación más cercana del tronco. Es una prueba gruesa, porque usa 2 ventanas por dominio en vez de 64, pero un modelo mal cargado da más de 3.
+
+**Después, M:** el logit real más grande, entre todas las capas, cabezas y ventanas, en el respaldo más nuevo. Las referencias de la industria: Gemma 2 recortaba los logits de la atención en 50 (*soft-capping*), y Kimi K2 achica las cabezas cuyo logit pasa de 100 (QK-Clip).
+- 🟢 **M < 25:** lejos de los dos. El tronco sigue igual, y el diagnóstico se repite cuando `qk_gain_max` pase de 10, o en ~10 turnos.
+- 🟡 **25 ≤ M < 50:** el tronco sigue, el diagnóstico se repite cada ~5 turnos, y se diseña un freno (con prueba de laboratorio y segunda opinión) sin apuro.
+- 🔴 **M ≥ 50:** el turno siguiente puede correr, porque su techo queda por debajo de ~70, lejos del 100 de Kimi K2. Pero el freno pasa a urgente y se decide en `DECISIONS.md` antes del otro turno.
+
+**Con los dos respaldos,** la celda también da cuánto subió M cada 250 pasos y, a ese ritmo, en cuántos turnos llegaría a 50 y a 100. Las ventanas son las mismas en los dos respaldos, así que la resta compara el mismo texto.
+
+**Lo demás no decide, pero ayuda a entender:**
+- Una cabeza que pone casi toda la atención en una clave (entropía cerca de 0, casi todas las filas > 99%) puede ser sana, como las que miran el token anterior.
+- Mucha atención en la primera clave es el "sumidero" (*attention sink*) que desarrollan casi todos los modelos."""),
+    code(r'''inf = json.load(open(INFORME))
+cps = inf["checkpoints"]
+ultimo = cps[-1]
+print(f"pesos: qk_gain_max {ultimo['qk_gain_max']:.4f} en el paso {ultimo['step']}: techo {ultimo['bound']:.1f}, "
+      f"techo ajustado {ultimo['tight_bound']:.1f}")
+evals = {}                                   # lo que registró el tronco, del repo en este commit
+for f in glob.glob(f"results/tronco/{ETIQUETA}/turno*_cuenta-*.jsonl"):
+    for linea in open(f):
+        r = json.loads(linea)
+        if r["type"] == "eval":
+            evals.setdefault(r["step"], r)
+ok = True
+for c in cps:
+    e = evals.get(c["step"])
+    if e:
+        bien = abs(c["qk_gain_max"] - e["qk_gain_max"]) <= 0.001
+        ok &= bien
+        print(f"{'✅' if bien else '❌'} paso {c['step']}: qk_gain_max de los pesos {c['qk_gain_max']:.4f}; "
+              f"el tronco registró {e['qk_gain_max']}")
+    else:
+        print(f"— paso {c['step']}: el tronco no evaluó en este paso (lo hará el turno que siga desde aquí)")
+con_logits = [c for c in cps if c.get("logits")]
+if not con_logits:
+    print("sin logits reales (LOGITS = False)")
+for c in con_logits:
+    L = c["logits"]
+    bien = L["check_err"] < 1e-3
+    ok &= bien
+    print(f"{'✅' if bien else '❌'} paso {c['step']}: la atención recalculada difiere de la de SDPA en {L['check_err']:.1e}")
+    cerca = max((s for s in evals if s <= c["step"] and "val_bpb_by_domain" in evals[s]), default=None)
+    for d, x in L["by_domain"].items():
+        if cerca is None or x["bpb"] is None or d not in evals[cerca]["val_bpb_by_domain"]:
+            continue
+        ref = evals[cerca]["val_bpb_by_domain"][d]
+        bien = abs(x["bpb"] - ref) < 0.15
+        ok &= bien
+        print(f"{'✅' if bien else '❌'} paso {c['step']}, {d}: bpb {x['bpb']:.4f} en {x['windows']} ventanas; "
+              f"el tronco, en el paso {cerca} con 64: {ref:.4f}")
+if con_logits:
+    print("\nla medición", "vale ✅" if ok else "NO vale ❌: no se decide nada con ella")
+    M = [max(max(fila) for fila in c["logits"]["max_logit"]) for c in con_logits]
+    m, techo = M[-1], con_logits[-1]["bound"]
+    color = "🟢" if m < 25 else "🟡" if m < 50 else "🔴"
+    print(f"\n{color} M = {m:.2f}: el logit real más grande en el paso {con_logits[-1]['step']} "
+          f"({m / techo:.0%} de su techo de {techo:.1f})")
+    if len(M) >= 2:
+        sube = (M[-1] - M[0]) / ((con_logits[-1]["step"] - con_logits[0]["step"]) / 250)
+        print(f"   subió {sube:+.2f} cada 250 pasos, del paso {con_logits[0]['step']} al {con_logits[-1]['step']}")
+        for meta in (50, 100):
+            if sube > 0 and m < meta:
+                pasos = (meta - m) / sube * 250
+                print(f"   a ese ritmo llega a {meta} en ~{pasos:,.0f} pasos (~{pasos / 263:.0f} turnos de 263 pasos)")
+    L = con_logits[-1]["logits"]
+    filas = sorted(((v, i, h) for i, capa in enumerate(L["max_logit"]) for h, v in enumerate(capa)), reverse=True)
+    print("\nlas 5 cabezas con el logit más grande:")
+    for v, i, h in filas[:5]:
+        at = L["at"][i][h]
+        print(f"  capa {i:2d} · cabeza {h:2d} · logit {v:6.2f} · entropía {L['mean_entropy'][i][h]:.3f} nats · "
+              f"filas > 99%: {L['one_hot_share'][i][h]:.0%} · sumidero {L['sink'][i][h]:.0%} · "
+              f"ventana {at['window']}, consulta {at['query']} → clave {at['key']}")'''),
+    md("""## Qué hacer con el resultado
+
+1. Baja de la salida `results/diag_qk/diag_qk_<pasos>.json` y `.txt` (el log, ya sin usuarios), y pásalos. Van al repo en `results/diag_qk/`, con su fila en `results/README.md` y una entrada en la bitácora.
+2. El veredicto de la celda anterior aplica los criterios. Si sale 🔴, avisa antes del turno siguiente."""),
+]
+
 for nb, name in [(t01, "t0_1_formato_mtp_tokenizador.ipynb"), (t02, "t0_2_velocidad_memoria_2xT4.ipynb"),
                  (t02v2, "t0_2v2_afmoe_2xT4.ipynb"), (t03, "t0_3_t2_lr_2xT4.ipynb"), (t1, "t1_shards_cpu.ipynb"),
-                 (tronco, "tronco_relevo_2xT4.ipynb")]:
+                 (tronco, "tronco_relevo_2xT4.ipynb"), (diag_qk, "diagnostico_qk_cpu.ipynb")]:
     for i, cell in enumerate(nb.cells):
         cell.id = f"cell-{i:02d}"          # stable ids: regenerating gives an identical file
     nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}

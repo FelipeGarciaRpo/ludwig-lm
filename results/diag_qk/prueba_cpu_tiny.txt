@@ -1,0 +1,57 @@
+torch 2.15.0+cpu, 12 threads; 2 checkpoints
+
+step 3 (A): qk_gain_max 1.0025, bound 5.7, tightest layer bound 5.7
+layer | rope | max|q| ch | max|k| ch | mean|q| mean|k| |  gain  | bound | tight
+    0 | yes  |  1.001  3 |  1.001  0 |  1.000  1.000 |  1.002 |   5.7 |   5.7
+    1 | yes  |  1.001 13 |  1.001 13 |  1.000  1.000 |  1.002 |   5.7 |   5.7
+    2 | yes  |  1.001 21 |  1.001 28 |  1.000  1.000 |  1.002 |   5.7 |   5.7
+    3 |  no  |  1.001 16 |  1.001 16 |  1.000  1.000 |  1.003 |   5.7 |   5.7
+
+step 5 (A): qk_gain_max 1.0045, bound 5.7, tightest layer bound 5.7
+layer | rope | max|q| ch | max|k| ch | mean|q| mean|k| |  gain  | bound | tight | gain change since 3
+    0 | yes  |  1.002 19 |  1.002 19 |  1.000  1.000 |  1.004 |   5.7 |   5.7 | +0.0017
+    1 | yes  |  1.002 13 |  1.002 13 |  1.000  1.000 |  1.004 |   5.7 |   5.7 | +0.0020
+    2 | yes  |  1.002 28 |  1.002 28 |  1.000  1.000 |  1.004 |   5.7 |   5.7 | +0.0020
+    3 |  no  |  1.002 16 |  1.002 16 |  1.000  1.000 |  1.004 |   5.7 |   5.7 | +0.0020
+
+validation: 8 windows (8 per domain) of 64 tokens; FP32
+
+step 3: model read in 0 s
+  window 1/8 val:0  ce 6.6221  largest logit 3.30  0 s
+  window 2/8 val:1  ce 6.6211  largest logit 3.81  0 s
+  window 3/8 val:2  ce 6.5326  largest logit 3.34  0 s
+  window 4/8 val:3  ce 6.5924  largest logit 3.13  0 s
+  window 5/8 val:4  ce 6.5070  largest logit 3.43  0 s
+  window 6/8 val:5  ce 6.5745  largest logit 3.81  0 s
+  window 7/8 val:6  ce 6.5381  largest logit 3.42  0 s
+  window 8/8 val:7  ce 6.5475  largest logit 3.69  0 s
+
+step 3: real logits on 8 windows of 64 tokens (rows from 16 on for the means), 0 s; check: the attention recomputed from the logits differs from SDPA's by at most 2.98e-07
+layer | rope | bound | tight | largest logit (head, query->key, window) | of the bound | row max | entropy | rows >99% | sink
+    0 | yes  |   5.7 |   5.7 |   3.81 (h01, 30->27, val:1) |    67% |    1.95 |   2.425 |        0% |   0%
+    1 | yes  |   5.7 |   5.7 |   3.42 (h03, 38->37, val:6) |    60% |    1.37 |   2.504 |        0% |   0%
+    2 | yes  |   5.7 |   5.7 |   3.69 (h00, 43->31, val:7) |    65% |    1.52 |   2.485 |        0% |   0%
+    3 |  no  |   5.7 |   5.7 |   3.34 (h01, 36->18, val:2) |    59% |    1.98 |   3.394 |        0% |   5%
+  (row max: the head with the largest mean; entropy: the head with the smallest; rows >99% and sink: the head with the largest)
+  val: 8 windows, ce 6.56691, bpb 4.02607, largest logit 3.81
+
+step 5: model read in 0 s
+  window 1/8 val:0  ce 6.2926  largest logit 3.29  0 s
+  window 2/8 val:1  ce 6.2885  largest logit 3.85  0 s
+  window 3/8 val:2  ce 6.2176  largest logit 3.35  0 s
+  window 4/8 val:3  ce 6.2119  largest logit 3.18  0 s
+  window 5/8 val:4  ce 6.1525  largest logit 3.39  0 s
+  window 6/8 val:5  ce 6.2478  largest logit 3.85  0 s
+  window 7/8 val:6  ce 6.1881  largest logit 3.84  0 s
+  window 8/8 val:7  ce 6.2130  largest logit 3.45  0 s
+
+step 5: real logits on 8 windows of 64 tokens (rows from 16 on for the means), 0 s; check: the attention recomputed from the logits differs from SDPA's by at most 3.28e-07
+layer | rope | bound | tight | largest logit (head, query->key, window) | of the bound | row max | entropy | rows >99% | sink
+    0 | yes  |   5.7 |   5.7 |   3.85 (h01, 30->27, val:1) |    68% |    2.08 |   2.397 |        0% |   0%
+    1 | yes  |   5.7 |   5.7 |   3.84 (h03, 38->37, val:6) |    68% |    1.73 |   2.502 |        0% |   0%
+    2 | yes  |   5.7 |   5.7 |   3.45 (h00, 43->31, val:7) |    61% |    1.40 |   2.498 |        0% |   0%
+    3 |  no  |   5.7 |   5.7 |   3.15 (h02, 60->0, val:0) |    55% |    1.53 |   3.449 |        0% |   5%
+  (row max: the head with the largest mean; entropy: the head with the smallest; rows >99% and sink: the head with the largest)
+  val: 8 windows, ce 6.22649, bpb 3.81737, largest logit 3.85
+
+report: results/diag_qk/prueba_cpu_tiny.json
