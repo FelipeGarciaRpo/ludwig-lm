@@ -3335,3 +3335,21 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **El relevo:** 4 subidas, cada una con su purga. El respaldo fue a `ludwig2-respaldo-a2` (el 15277) y tardó 582 s. **El candado se soltó al primer intento:** `release_failed` sigue en 24 de los 48 turnos.
 - **Conclusión:** turno sano. Los dos picos seguidos no dejaron rastro: la CE volvió a lo normal en el paso siguiente.
 - **Siguiente:** el turno 49, desde el 15277 de `ludwig2-respaldo-a2`.
+
+## 2026-12-31 · tronco4: turno 49, pasos 15277–15551: la validación baja a 0.7293
+
+- **Qué:** el turno 49 del `tronco4`, entero (10.80 h). Terminó por su tope de tiempo.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `b00aaa9`. Siguió desde el 15277 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos, y sin `changed_args` ni `new_args`. Leer el checkpoint tardó 626 s.
+- **Archivos:** `results/tronco/tronco4/turno49_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 274 pasos a 3,741 tokens/s; el paso mediano tomó 140.0 s. El tronco queda en 6.153B tokens, el 27.3%.
+  - **Val bpb:** 0.7299 en el 15277 (al reanudar), con el mínimo del español (0.9031), y 0.7293 en el 15500, el mínimo del tronco, con mínimos en Python, JavaScript y matemática.
+  - **Picos de pérdida:** tres, el 15281 (4.6σ), el 15387 (4.8σ) y el 15450 (6.6σ).
+  - **`qk_gain_max`:** 7.23 y 7.51; subió 0.315 del 15250 al 15500.
+  - **MoE 0:** lse 6.25 y 6.45, con brecha 0.0047 y 0.0036, como el mínimo del tronco (en el 13721). El techo valió 0.0 en todos los pasos.
+  - **Lo demás:** ningún salto del FP16. La norma del gradiente promedió 0.096, con un máximo de 0.144. El experto más cargado pasó de 2× en 2 pasos (máximo 2.10×). `z_out` fue de 9.03 a 8.80.
+  - **Muestras:** 11 de 16 según `fib_hist.py`. No se revisaron a mano.
+  - **El relevo:** 4 subidas, cada una con su purga. El respaldo fue a `ludwig2-respaldo-b` (el 15551) y tardó 194 s. `release_failed`, con `Conflict … moved from 322b7821`: 25 de los 49 turnos.
+  - **Los datos:** los turnos 47 a 49 corrieron con el manifiesto de 49 shards, el de `ludwig2-shards-2`. Con él quedan 0.424B tokens, unos 2.9 turnos.
+- **Conclusión:** turno sano, con la validación en mínimo.
+- **Siguiente:** el turno 50, desde el 15551 de `ludwig2-respaldo-b`, con `ludwig2-shards-3` como entrada.
