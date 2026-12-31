@@ -1,0 +1,23 @@
+G = 12.5, cap per weight = sqrt(G) = 3.5355, bound = 8 G = 100
+pushes measured between steps 15551 and 15814 (263 steps)
+
+layer 25: q ch60 2.8880 (+3.574e-04/step), k ch54 2.7322 (+9.049e-05/step)
+
+product cap from (4.10, 3.05), q pushed 3.57e-04/step, 27000 steps:
+  k pushed 9.05e-05/step: q 6.15, k 2.03, q/k 3.02, product 12.50
+  k pushed 3.00e-05/step: q 7.71, k 1.62, q/k 4.76, product 12.50
+  k pushed 0.00e+00/step: q 8.92, k 1.40, q/k 6.37, product 12.50
+elementwise clamp, same start and pushes: q 3.536, k 3.536, product 12.50
+
+steps until a weight reaches 3.5355 at its current push (elementwise clamp):
+  layer 24 q ch31: 2.7272 + 2.342e-04/step -> 3451 steps, step ~19265
+  layer 24 k ch31: 2.7407 + 2.319e-04/step -> 3427 steps, step ~19241
+  layer 25 q ch60: 2.8880 + 3.574e-04/step -> 1812 steps, step ~17626
+  layer 25 k ch54: 2.7322 + 9.049e-05/step -> 8877 steps, step ~24691
+
+layer 25's tight bound 57.01 -> 60.86 (0.01464/step), linear:
+  80 at step ~17121
+  100 at step ~18488
+
+if the tight pair is q ch60's, its k weight is 60.86 / 8 / 2.8880 = 2.634
+when q ch60 reaches the cap (step ~17626), that k would be 2.798 (pushed like ch54) and the pair's bound 79.1

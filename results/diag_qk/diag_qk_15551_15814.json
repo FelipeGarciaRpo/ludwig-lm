@@ -1,0 +1,9782 @@
+{
+ "config": "configs/ludwig2_afmoe_d3_rs4.json",
+ "head_dim": 64,
+ "torch": "2.11.0+cpu",
+ "threads": 4,
+ "checkpoints": [
+  {
+   "path": "/kaggle/input/datasets/<usuario>/ludwig2-respaldo-b/checkpoint/step_015551",
+   "step": 15551,
+   "tag": "tronco4",
+   "qk_gain_max": 7.567297,
+   "bound": 60.54,
+   "tight_bound": 57.14,
+   "layers": [
+    {
+     "rope": true,
+     "q_max": 1.4256,
+     "q_channel": 10,
+     "k_max": 1.4573,
+     "k_channel": 3,
+     "q_mean": 1.2433,
+     "k_mean": 1.2245,
+     "gain": 2.077564,
+     "bound": 16.62,
+     "tight_bound": 16.08
+    },
+    {
+     "rope": true,
+     "q_max": 1.4201,
+     "q_channel": 55,
+     "k_max": 1.5536,
+     "k_channel": 23,
+     "q_mean": 1.2412,
+     "k_mean": 1.2328,
+     "gain": 2.206349,
+     "bound": 17.65,
+     "tight_bound": 17.65
+    },
+    {
+     "rope": true,
+     "q_max": 1.4704,
+     "q_channel": 50,
+     "k_max": 1.5148,
+     "k_channel": 50,
+     "q_mean": 1.3348,
+     "k_mean": 1.335,
+     "gain": 2.227319,
+     "bound": 17.82,
+     "tight_bound": 17.82
+    },
+    {
+     "rope": false,
+     "q_max": 1.0691,
+     "q_channel": 3,
+     "k_max": 1.069,
+     "k_channel": 3,
+     "q_mean": 0.9932,
+     "k_mean": 0.9932,
+     "gain": 1.142852,
+     "bound": 9.14,
+     "tight_bound": 9.14
+    },
+    {
+     "rope": true,
+     "q_max": 1.6336,
+     "q_channel": 0,
+     "k_max": 1.5421,
+     "k_channel": 12,
+     "q_mean": 1.3732,
+     "k_mean": 1.3854,
+     "gain": 2.51917,
+     "bound": 20.15,
+     "tight_bound": 19.28
+    },
+    {
+     "rope": true,
+     "q_max": 1.5892,
+     "q_channel": 50,
+     "k_max": 1.5915,
+     "k_channel": 55,
+     "q_mean": 1.4237,
+     "k_mean": 1.4195,
+     "gain": 2.529259,
+     "bound": 20.23,
+     "tight_bound": 20.09
+    },
+    {
+     "rope": true,
+     "q_max": 1.7932,
+     "q_channel": 54,
+     "k_max": 1.7642,
+     "k_channel": 9,
+     "q_mean": 1.4645,
+     "k_mean": 1.4465,
+     "gain": 3.163605,
+     "bound": 25.31,
+     "tight_bound": 23.84
+    },
+    {
+     "rope": false,
+     "q_max": 1.8164,
+     "q_channel": 13,
+     "k_max": 1.8165,
+     "k_channel": 13,
+     "q_mean": 1.3001,
+     "k_mean": 1.3001,
+     "gain": 3.299466,
+     "bound": 26.4,
+     "tight_bound": 26.4
+    },
+    {
+     "rope": true,
+     "q_max": 1.6558,
+     "q_channel": 14,
+     "k_max": 1.6444,
+     "k_channel": 9,
+     "q_mean": 1.4235,
+     "k_mean": 1.4165,
+     "gain": 2.722836,
+     "bound": 21.78,
+     "tight_bound": 21.53
+    },
+    {
+     "rope": true,
+     "q_max": 1.7705,
+     "q_channel": 43,
+     "k_max": 1.7799,
+     "k_channel": 11,
+     "q_mean": 1.4952,
+     "k_mean": 1.479,
+     "gain": 3.151287,
+     "bound": 25.21,
+     "tight_bound": 25.21
+    },
+    {
+     "rope": true,
+     "q_max": 1.7513,
+     "q_channel": 8,
+     "k_max": 1.7517,
+     "k_channel": 22,
+     "q_mean": 1.4721,
+     "k_mean": 1.4653,
+     "gain": 3.067645,
+     "bound": 24.54,
+     "tight_bound": 23.89
+    },
+    {
+     "rope": false,
+     "q_max": 1.7008,
+     "q_channel": 61,
+     "k_max": 1.7009,
+     "k_channel": 61,
+     "q_mean": 1.548,
+     "k_mean": 1.5481,
+     "gain": 2.892819,
+     "bound": 23.14,
+     "tight_bound": 23.14
+    },
+    {
+     "rope": true,
+     "q_max": 1.8544,
+     "q_channel": 48,
+     "k_max": 1.8693,
+     "k_channel": 16,
+     "q_mean": 1.5263,
+     "k_mean": 1.4969,
+     "gain": 3.466456,
+     "bound": 27.73,
+     "tight_bound": 27.73
+    },
+    {
+     "rope": true,
+     "q_max": 1.7836,
+     "q_channel": 20,
+     "k_max": 1.7521,
+     "k_channel": 53,
+     "q_mean": 1.4879,
+     "k_mean": 1.4644,
+     "gain": 3.125068,
+     "bound": 25.0,
+     "tight_bound": 24.82
+    },
+    {
+     "rope": true,
+     "q_max": 1.7623,
+     "q_channel": 54,
+     "k_max": 1.7838,
+     "k_channel": 22,
+     "q_mean": 1.4687,
+     "k_mean": 1.4557,
+     "gain": 3.143548,
+     "bound": 25.15,
+     "tight_bound": 25.15
+    },
+    {
+     "rope": false,
+     "q_max": 1.8029,
+     "q_channel": 11,
+     "k_max": 1.803,
+     "k_channel": 11,
+     "q_mean": 1.7361,
+     "k_mean": 1.7363,
+     "gain": 3.250582,
+     "bound": 26.0,
+     "tight_bound": 26.0
+    },
+    {
+     "rope": true,
+     "q_max": 1.7544,
+     "q_channel": 50,
+     "k_max": 1.7293,
+     "k_channel": 46,
+     "q_mean": 1.5057,
+     "k_mean": 1.4686,
+     "gain": 3.033963,
+     "bound": 24.27,
+     "tight_bound": 23.64
+    },
+    {
+     "rope": true,
+     "q_max": 1.814,
+     "q_channel": 43,
+     "k_max": 1.8758,
+     "k_channel": 49,
+     "q_mean": 1.5523,
+     "k_mean": 1.5327,
+     "gain": 3.402562,
+     "bound": 27.22,
+     "tight_bound": 26.13
+    },
+    {
+     "rope": true,
+     "q_max": 1.7715,
+     "q_channel": 53,
+     "k_max": 1.765,
+     "k_channel": 44,
+     "q_mean": 1.4593,
+     "k_mean": 1.4168,
+     "gain": 3.126574,
+     "bound": 25.01,
+     "tight_bound": 23.57
+    },
+    {
+     "rope": false,
+     "q_max": 1.6847,
+     "q_channel": 3,
+     "k_max": 1.6844,
+     "k_channel": 3,
+     "q_mean": 1.6215,
+     "k_mean": 1.6214,
+     "gain": 2.837623,
+     "bound": 22.7,
+     "tight_bound": 22.7
+    },
+    {
+     "rope": true,
+     "q_max": 1.707,
+     "q_channel": 46,
+     "k_max": 1.7527,
+     "k_channel": 13,
+     "q_mean": 1.4406,
+     "k_mean": 1.4174,
+     "gain": 2.991919,
+     "bound": 23.94,
+     "tight_bound": 23.33
+    },
+    {
+     "rope": true,
+     "q_max": 1.7984,
+     "q_channel": 41,
+     "k_max": 1.8602,
+     "k_channel": 41,
+     "q_mean": 1.4918,
+     "k_mean": 1.4645,
+     "gain": 3.345353,
+     "bound": 26.76,
+     "tight_bound": 26.76
+    },
+    {
+     "rope": true,
+     "q_max": 1.9311,
+     "q_channel": 11,
+     "k_max": 1.9896,
+     "k_channel": 11,
+     "q_mean": 1.5666,
+     "k_mean": 1.5394,
+     "gain": 3.842209,
+     "bound": 30.74,
+     "tight_bound": 30.74
+    },
+    {
+     "rope": false,
+     "q_max": 1.9019,
+     "q_channel": 56,
+     "k_max": 1.9021,
+     "k_channel": 56,
+     "q_mean": 1.5609,
+     "k_mean": 1.561,
+     "gain": 3.61756,
+     "bound": 28.94,
+     "tight_bound": 28.94
+    },
+    {
+     "rope": true,
+     "q_max": 2.6656,
+     "q_channel": 31,
+     "k_max": 2.6797,
+     "k_channel": 31,
+     "q_mean": 1.4864,
+     "k_mean": 1.4345,
+     "gain": 7.14308,
+     "bound": 57.14,
+     "tight_bound": 57.14
+    },
+    {
+     "rope": true,
+     "q_max": 2.794,
+     "q_channel": 60,
+     "k_max": 2.7084,
+     "k_channel": 54,
+     "q_mean": 1.6594,
+     "k_mean": 1.6424,
+     "gain": 7.567297,
+     "bound": 60.54,
+     "tight_bound": 57.01
+    }
+   ],
+   "read_s": 2.7,
+   "logits": {
+    "max_logit": [
+     [
+      10.64,
+      11.003,
+      12.553,
+      10.853,
+      11.325,
+      10.95,
+      12.087,
+      11.52,
+      11.375,
+      10.655,
+      10.786,
+      10.415,
+      10.406,
+      11.019,
+      12.62,
+      10.31
+     ],
+     [
+      10.648,
+      10.21,
+      11.055,
+      10.677,
+      10.316,
+      10.192,
+      9.892,
+      9.859,
+      10.635,
+      10.056,
+      8.637,
+      11.596,
+      10.737,
+      10.407,
+      10.578,
+      10.552
+     ],
+     [
+      11.528,
+      11.88,
+      11.934,
+      12.139,
+      11.83,
+      11.391,
+      11.831,
+      11.738,
+      12.202,
+      11.882,
+      12.126,
+      12.204,
+      11.508,
+      11.825,
+      11.682,
+      11.344
+     ],
+     [
+      6.7,
+      6.242,
+      6.966,
+      6.455,
+      7.332,
+      7.531,
+      7.412,
+      6.828,
+      7.033,
+      6.673,
+      7.283,
+      6.854,
+      5.943,
+      6.276,
+      7.912,
+      4.539
+     ],
+     [
+      11.357,
+      13.369,
+      11.355,
+      9.358,
+      9.628,
+      10.812,
+      11.31,
+      12.785,
+      12.915,
+      12.463,
+      15.84,
+      12.573,
+      12.649,
+      11.526,
+      14.212,
+      10.27
+     ],
+     [
+      11.26,
+      11.927,
+      13.0,
+      13.24,
+      13.669,
+      12.473,
+      12.035,
+      11.148,
+      13.748,
+      13.895,
+      11.913,
+      13.36,
+      13.254,
+      12.184,
+      14.033,
+      13.024
+     ],
+     [
+      16.291,
+      8.797,
+      12.754,
+      14.871,
+      12.495,
+      12.154,
+      14.386,
+      14.236,
+      14.44,
+      13.448,
+      13.626,
+      13.279,
+      13.515,
+      14.93,
+      14.214,
+      13.635
+     ],
+     [
+      11.418,
+      9.814,
+      10.305,
+      9.822,
+      9.87,
+      9.279,
+      9.267,
+      9.9,
+      15.404,
+      12.531,
+      12.825,
+      12.083,
+      10.879,
+      10.584,
+      11.353,
+      11.186
+     ],
+     [
+      13.097,
+      10.829,
+      15.077,
+      11.673,
+      13.252,
+      13.18,
+      12.026,
+      12.14,
+      12.468,
+      13.526,
+      12.73,
+      12.624,
+      12.791,
+      13.642,
+      14.228,
+      14.274
+     ],
+     [
+      16.01,
+      13.611,
+      16.802,
+      14.616,
+      16.164,
+      16.142,
+      15.287,
+      15.281,
+      15.142,
+      15.816,
+      13.288,
+      13.149,
+      13.55,
+      13.694,
+      14.635,
+      15.298
+     ],
+     [
+      15.652,
+      13.832,
+      14.319,
+      14.323,
+      13.243,
+      15.847,
+      13.977,
+      10.518,
+      11.933,
+      13.702,
+      13.839,
+      13.616,
+      14.067,
+      14.71,
+      13.738,
+      14.144
+     ],
+     [
+      16.265,
+      14.628,
+      15.393,
+      14.602,
+      13.727,
+      15.139,
+      14.059,
+      14.177,
+      15.873,
+      16.679,
+      17.714,
+      13.059,
+      16.936,
+      18.967,
+      13.491,
+      13.809
+     ],
+     [
+      14.644,
+      15.395,
+      17.365,
+      17.763,
+      14.919,
+      14.848,
+      14.75,
+      15.237,
+      12.055,
+      16.139,
+      17.811,
+      18.534,
+      12.911,
+      15.809,
+      15.185,
+      14.817
+     ],
+     [
+      14.747,
+      14.881,
+      13.6,
+      15.968,
+      13.277,
+      12.624,
+      19.8,
+      12.943,
+      14.819,
+      15.461,
+      14.348,
+      14.447,
+      15.256,
+      16.517,
+      17.0,
+      15.534
+     ],
+     [
+      15.463,
+      14.974,
+      12.153,
+      11.104,
+      14.337,
+      18.548,
+      12.784,
+      12.925,
+      12.374,
+      12.791,
+      17.649,
+      13.1,
+      16.942,
+      15.8,
+      15.4,
+      15.049
+     ],
+     [
+      21.264,
+      14.499,
+      14.146,
+      22.63,
+      20.626,
+      19.439,
+      20.272,
+      20.26,
+      15.054,
+      21.58,
+      15.225,
+      16.642,
+      19.632,
+      16.69,
+      19.102,
+      20.448
+     ],
+     [
+      14.29,
+      15.923,
+      14.166,
+      16.086,
+      15.495,
+      15.862,
+      17.174,
+      13.556,
+      17.903,
+      16.059,
+      14.311,
+      13.465,
+      14.834,
+      17.336,
+      18.258,
+      16.624
+     ],
+     [
+      18.049,
+      16.504,
+      15.345,
+      16.937,
+      17.536,
+      15.609,
+      16.206,
+      16.788,
+      15.736,
+      16.84,
+      13.974,
+      16.02,
+      16.353,
+      15.083,
+      15.673,
+      15.846
+     ],
+     [
+      14.65,
+      14.652,
+      15.006,
+      15.311,
+      14.192,
+      13.99,
+      14.778,
+      15.308,
+      13.163,
+      13.406,
+      14.883,
+      15.307,
+      15.03,
+      16.744,
+      14.676,
+      16.654
+     ],
+     [
+      16.775,
+      15.955,
+      17.916,
+      16.591,
+      17.503,
+      17.746,
+      17.06,
+      15.54,
+      16.395,
+      18.291,
+      16.289,
+      15.898,
+      17.707,
+      17.9,
+      14.814,
+      16.497
+     ],
+     [
+      13.921,
+      11.639,
+      12.531,
+      14.528,
+      13.416,
+      15.468,
+      12.657,
+      13.577,
+      12.334,
+      13.792,
+      13.078,
+      12.644,
+      14.357,
+      14.073,
+      14.833,
+      14.205
+     ],
+     [
+      16.077,
+      15.384,
+      13.557,
+      13.811,
+      15.29,
+      15.04,
+      13.115,
+      12.553,
+      16.988,
+      15.616,
+      15.614,
+      16.466,
+      13.783,
+      14.092,
+      14.477,
+      14.714
+     ],
+     [
+      15.87,
+      16.275,
+      16.154,
+      17.945,
+      15.45,
+      14.788,
+      14.172,
+      15.585,
+      15.544,
+      17.342,
+      15.497,
+      18.924,
+      16.589,
+      16.301,
+      15.331,
+      15.775
+     ],
+     [
+      15.83,
+      15.584,
+      10.783,
+      14.401,
+      16.009,
+      13.555,
+      14.445,
+      15.394,
+      14.125,
+      19.746,
+      13.363,
+      14.912,
+      16.309,
+      14.078,
+      14.693,
+      15.947
+     ],
+     [
+      19.059,
+      18.938,
+      19.575,
+      17.869,
+      44.117,
+      27.679,
+      37.049,
+      17.9,
+      24.384,
+      21.237,
+      17.282,
+      27.175,
+      13.423,
+      13.574,
+      18.499,
+      14.343
+     ],
+     [
+      26.042,
+      25.026,
+      29.219,
+      31.359,
+      33.863,
+      33.804,
+      18.307,
+      32.506,
+      33.968,
+      45.127,
+      35.468,
+      42.241,
+      25.417,
+      23.033,
+      23.728,
+      24.554
+     ]
+    ],
+    "at": [
+     [
+      {
+       "window": "js:1",
+       "query": 1052,
+       "key": 1050
+      },
+      {
+       "window": "math:0",
+       "query": 1506,
+       "key": 1505
+      },
+      {
+       "window": "es:1",
+       "query": 655,
+       "key": 654
+      },
+      {
+       "window": "python:0",
+       "query": 490,
+       "key": 478
+      },
+      {
+       "window": "js:1",
+       "query": 1467,
+       "key": 1463
+      },
+      {
+       "window": "js:0",
+       "query": 85,
+       "key": 81
+      },
+      {
+       "window": "math:1",
+       "query": 1717,
+       "key": 1713
+      },
+      {
+       "window": "js:1",
+       "query": 1838,
+       "key": 1837
+      },
+      {
+       "window": "js:1",
+       "query": 1114,
+       "key": 1110
+      },
+      {
+       "window": "js:1",
+       "query": 1186,
+       "key": 1172
+      },
+      {
+       "window": "js:0",
+       "query": 733,
+       "key": 728
+      },
+      {
+       "window": "math:1",
+       "query": 136,
+       "key": 134
+      },
+      {
+       "window": "en:1",
+       "query": 1953,
+       "key": 1952
+      },
+      {
+       "window": "js:1",
+       "query": 1472,
+       "key": 1425
+      },
+      {
+       "window": "js:1",
+       "query": 1619,
+       "key": 1615
+      },
+      {
+       "window": "math:0",
+       "query": 1999,
+       "key": 1998
+      }
+     ],
+     [
+      {
+       "window": "math:1",
+       "query": 474,
+       "key": 473
+      },
+      {
+       "window": "js:1",
+       "query": 1409,
+       "key": 1405
+      },
+      {
+       "window": "python:0",
+       "query": 1936,
+       "key": 1929
+      },
+      {
+       "window": "python:0",
+       "query": 1511,
+       "key": 1509
+      },
+      {
+       "window": "js:1",
+       "query": 804,
+       "key": 802
+      },
+      {
+       "window": "js:1",
+       "query": 836,
+       "key": 835
+      },
+      {
+       "window": "python:1",
+       "query": 769,
+       "key": 764
+      },
+      {
+       "window": "math:0",
+       "query": 762,
+       "key": 738
+      },
+      {
+       "window": "math:1",
+       "query": 1046,
+       "key": 1045
+      },
+      {
+       "window": "math:0",
+       "query": 1695,
+       "key": 1692
+      },
+      {
+       "window": "en:1",
+       "query": 1574,
+       "key": 520
+      },
+      {
+       "window": "js:1",
+       "query": 1203,
+       "key": 1202
+      },
+      {
+       "window": "js:1",
+       "query": 1743,
+       "key": 1741
+      },
+      {
+       "window": "math:0",
+       "query": 1308,
+       "key": 1306
+      },
+      {
+       "window": "js:1",
+       "query": 736,
+       "key": 733
+      },
+      {
+       "window": "js:1",
+       "query": 818,
+       "key": 802
+      }
+     ],
+     [
+      {
+       "window": "js:1",
+       "query": 1116,
+       "key": 1114
+      },
+      {
+       "window": "js:1",
+       "query": 1696,
+       "key": 1690
+      },
+      {
+       "window": "en:1",
+       "query": 1589,
+       "key": 1588
+      },
+      {
+       "window": "js:1",
+       "query": 1765,
+       "key": 1764
+      },
+      {
+       "window": "python:1",
+       "query": 777,
+       "key": 774
+      },
+      {
+       "window": "js:1",
+       "query": 1695,
+       "key": 1690
+      },
+      {
+       "window": "js:1",
+       "query": 837,
+       "key": 836
+      },
+      {
+       "window": "es:1",
+       "query": 1588,
+       "key": 1529
+      },
+      {
+       "window": "js:1",
+       "query": 806,
+       "key": 802
+      },
+      {
+       "window": "es:1",
+       "query": 858,
+       "key": 857
+      },
+      {
+       "window": "python:1",
+       "query": 799,
+       "key": 795
+      },
+      {
+       "window": "python:0",
+       "query": 1660,
+       "key": 1658
+      },
+      {
+       "window": "math:0",
+       "query": 532,
+       "key": 528
+      },
+      {
+       "window": "js:0",
+       "query": 288,
+       "key": 287
+      },
+      {
+       "window": "en:0",
+       "query": 700,
+       "key": 698
+      },
+      {
+       "window": "es:1",
+       "query": 1533,
+       "key": 1529
+      }
+     ],
+     [
+      {
+       "window": "python:1",
+       "query": 1350,
+       "key": 1324
+      },
+      {
+       "window": "math:1",
+       "query": 248,
+       "key": 14
+      },
+      {
+       "window": "python:1",
+       "query": 1934,
+       "key": 1278
+      },
+      {
+       "window": "math:1",
+       "query": 1885,
+       "key": 1797
+      },
+      {
+       "window": "math:0",
+       "query": 2024,
+       "key": 23
+      },
+      {
+       "window": "math:0",
+       "query": 928,
+       "key": 41
+      },
+      {
+       "window": "js:1",
+       "query": 1962,
+       "key": 1887
+      },
+      {
+       "window": "math:0",
+       "query": 1768,
+       "key": 1306
+      },
+      {
+       "window": "js:1",
+       "query": 1851,
+       "key": 1193
+      },
+      {
+       "window": "js:1",
+       "query": 836,
+       "key": 834
+      },
+      {
+       "window": "js:1",
+       "query": 1349,
+       "key": 1014
+      },
+      {
+       "window": "python:1",
+       "query": 1736,
+       "key": 773
+      },
+      {
+       "window": "math:0",
+       "query": 1786,
+       "key": 1636
+      },
+      {
+       "window": "js:1",
+       "query": 1691,
+       "key": 1690
+      },
+      {
+       "window": "js:0",
+       "query": 284,
+       "key": 235
+      },
+      {
+       "window": "js:1",
+       "query": 1948,
+       "key": 1948
+      }
+     ],
+     [
+      {
+       "window": "en:0",
+       "query": 1345,
+       "key": 1344
+      },
+      {
+       "window": "js:1",
+       "query": 767,
+       "key": 759
+      },
+      {
+       "window": "js:1",
+       "query": 1512,
+       "key": 1511
+      },
+      {
+       "window": "en:0",
+       "query": 1977,
+       "key": 639
+      },
+      {
+       "window": "math:0",
+       "query": 812,
+       "key": 810
+      },
+      {
+       "window": "math:0",
+       "query": 1342,
+       "key": 1328
+      },
+      {
+       "window": "js:1",
+       "query": 1693,
+       "key": 1691
+      },
+      {
+       "window": "es:0",
+       "query": 876,
+       "key": 875
+      },
+      {
+       "window": "en:0",
+       "query": 512,
+       "key": 511
+      },
+      {
+       "window": "js:1",
+       "query": 1091,
+       "key": 1081
+      },
+      {
+       "window": "js:1",
+       "query": 1221,
+       "key": 1220
+      },
+      {
+       "window": "python:1",
+       "query": 862,
+       "key": 860
+      },
+      {
+       "window": "en:0",
+       "query": 1522,
+       "key": 1521
+      },
+      {
+       "window": "en:0",
+       "query": 1795,
+       "key": 1795
+      },
+      {
+       "window": "python:1",
+       "query": 1144,
+       "key": 1143
+      },
+      {
+       "window": "es:0",
+       "query": 509,
+       "key": 507
+      }
+     ],
+     [
+      {
+       "window": "js:1",
+       "query": 1700,
+       "key": 1691
+      },
+      {
+       "window": "js:1",
+       "query": 1710,
+       "key": 1691
+      },
+      {
+       "window": "es:0",
+       "query": 1209,
+       "key": 1207
+      },
+      {
+       "window": "math:0",
+       "query": 1975,
+       "key": 1972
+      },
+      {
+       "window": "es:0",
+       "query": 1289,
+       "key": 1288
+      },
+      {
+       "window": "js:1",
+       "query": 1084,
+       "key": 1082
+      },
+      {
+       "window": "es:0",
+       "query": 877,
+       "key": 876
+      },
+      {
+       "window": "en:0",
+       "query": 1383,
+       "key": 1363
+      },
+      {
+       "window": "js:0",
+       "query": 472,
+       "key": 471
+      },
+      {
+       "window": "python:1",
+       "query": 1827,
+       "key": 1826
+      },
+      {
+       "window": "math:0",
+       "query": 1725,
+       "key": 1724
+      },
+      {
+       "window": "en:0",
+       "query": 1339,
+       "key": 1335
+      },
+      {
+       "window": "js:1",
+       "query": 799,
+       "key": 784
+      },
+      {
+       "window": "js:1",
+       "query": 1205,
+       "key": 1195
+      },
+      {
+       "window": "js:1",
+       "query": 533,
+       "key": 530
+      },
+      {
+       "window": "python:0",
+       "query": 1214,
+       "key": 1211
+      }
+     ],
+     [
+      {
+       "window": "en:0",
+       "query": 1159,
+       "key": 1158
+      },
+      {
+       "window": "js:0",
+       "query": 1161,
+       "key": 1137
+      },
+      {
+       "window": "es:1",
+       "query": 222,
+       "key": 220
+      },
+      {
+       "window": "es:1",
+       "query": 1951,
+       "key": 1947
+      },
+      {
+       "window": "es:1",
+       "query": 1789,
+       "key": 1749
+      },
+      {
+       "window": "js:1",
+       "query": 1085,
+       "key": 1082
+      },
+      {
+       "window": "js:1",
+       "query": 1560,
+       "key": 1554
+      },
+      {
+       "window": "math:0",
+       "query": 219,
+       "key": 215
+      },
+      {
+       "window": "en:0",
+       "query": 1035,
+       "key": 1033
+      },
+      {
+       "window": "math:1",
+       "query": 1343,
+       "key": 1339
+      },
+      {
+       "window": "math:0",
+       "query": 1404,
+       "key": 1365
+      },
+      {
+       "window": "js:1",
+       "query": 1097,
+       "key": 1087
+      },
+      {
+       "window": "es:0",
+       "query": 510,
+       "key": 507
+      },
+      {
+       "window": "js:1",
+       "query": 1202,
+       "key": 1190
+      },
+      {
+       "window": "python:1",
+       "query": 618,
+       "key": 613
+      },
+      {
+       "window": "en:0",
+       "query": 1810,
+       "key": 1795
+      }
+     ],
+     [
+      {
+       "window": "math:0",
+       "query": 2007,
+       "key": 2003
+      },
+      {
+       "window": "js:1",
+       "query": 1709,
+       "key": 1704
+      },
+      {
+       "window": "math:0",
+       "query": 2003,
+       "key": 1999
+      },
+      {
+       "window": "js:1",
+       "query": 1839,
+       "key": 1700
+      },
+      {
+       "window": "js:1",
+       "query": 1775,
+       "key": 1709
+      },
+      {
+       "window": "math:0",
+       "query": 2040,
+       "key": 2002
+      },
+      {
+       "window": "en:0",
+       "query": 1821,
+       "key": 1812
+      },
+      {
+       "window": "en:0",
+       "query": 1990,
+       "key": 1901
+      },
+      {
+       "window": "js:1",
+       "query": 1615,
+       "key": 1504
+      },
+      {
+       "window": "math:0",
+       "query": 1999,
+       "key": 1999
+      },
+      {
+       "window": "js:1",
+       "query": 1692,
+       "key": 1691
+      },
+      {
+       "window": "js:1",
+       "query": 1691,
+       "key": 1691
+      },
+      {
+       "window": "math:0",
+       "query": 2003,
+       "key": 1999
+      },
+      {
+       "window": "js:1",
+       "query": 1953,
+       "key": 1811
+      },
+      {
+       "window": "js:1",
+       "query": 1828,
+       "key": 1811
+      },
+      {
+       "window": "js:1",
+       "query": 1851,
+       "key": 1733
+      }
+     ],
+     [
+      {
+       "window": "es:0",
+       "query": 1951,
+       "key": 1950
+      },
+      {
+       "window": "math:0",
+       "query": 1404,
+       "key": 1365
+      },
+      {
+       "window": "en:0",
+       "query": 1943,
+       "key": 1942
+      },
+      {
+       "window": "en:0",
+       "query": 1980,
+       "key": 1980
+      },
+      {
+       "window": "math:0",
+       "query": 1854,
+       "key": 1840
+      },
+      {
+       "window": "math:0",
+       "query": 1053,
+       "key": 1050
+      },
+      {
+       "window": "es:1",
+       "query": 1437,
+       "key": 1434
+      },
+      {
+       "window": "en:1",
+       "query": 1294,
+       "key": 1294
+      },
+      {
+       "window": "python:1",
+       "query": 1335,
+       "key": 1328
+      },
+      {
+       "window": "js:0",
+       "query": 492,
+       "key": 491
+      },
+      {
+       "window": "js:0",
+       "query": 772,
+       "key": 769
+      },
+      {
+       "window": "es:1",
+       "query": 1629,
+       "key": 1626
+      },
+      {
+       "window": "js:0",
+       "query": 833,
+       "key": 831
+      },
+      {
+       "window": "math:0",
+       "query": 879,
+       "key": 878
+      },
+      {
+       "window": "es:0",
+       "query": 766,
+       "key": 766
+      },
+      {
+       "window": "python:0",
+       "query": 2017,
+       "key": 2017
+      }
+     ],
+     [
+      {
+       "window": "python:0",
+       "query": 1514,
+       "key": 1500
+      },
+      {
+       "window": "es:0",
+       "query": 527,
+       "key": 527
+      },
+      {
+       "window": "math:1",
+       "query": 749,
+       "key": 738
+      },
+      {
+       "window": "js:1",
+       "query": 1026,
+       "key": 1024
+      },
+      {
+       "window": "js:1",
+       "query": 1126,
+       "key": 1044
+      },
+      {
+       "window": "js:1",
+       "query": 882,
+       "key": 860
+      },
+      {
+       "window": "python:0",
+       "query": 1504,
+       "key": 1499
+      },
+      {
+       "window": "python:1",
+       "query": 466,
+       "key": 452
+      },
+      {
+       "window": "es:0",
+       "query": 1699,
+       "key": 1695
+      },
+      {
+       "window": "js:0",
+       "query": 490,
+       "key": 473
+      },
+      {
+       "window": "en:0",
+       "query": 646,
+       "key": 643
+      },
+      {
+       "window": "math:0",
+       "query": 1387,
+       "key": 1382
+      },
+      {
+       "window": "math:1",
+       "query": 1837,
+       "key": 1834
+      },
+      {
+       "window": "es:0",
+       "query": 1710,
+       "key": 1708
+      },
+      {
+       "window": "math:1",
+       "query": 1823,
+       "key": 1818
+      },
+      {
+       "window": "es:0",
+       "query": 398,
+       "key": 394
+      }
+     ],
+     [
+      {
+       "window": "math:1",
+       "query": 242,
+       "key": 242
+      },
+      {
+       "window": "es:0",
+       "query": 1452,
+       "key": 1451
+      },
+      {
+       "window": "python:1",
+       "query": 1442,
+       "key": 1349
+      },
+      {
+       "window": "js:1",
+       "query": 1787,
+       "key": 1786
+      },
+      {
+       "window": "es:1",
+       "query": 1421,
+       "key": 1418
+      },
+      {
+       "window": "math:0",
+       "query": 1429,
+       "key": 1428
+      },
+      {
+       "window": "math:0",
+       "query": 2045,
+       "key": 2043
+      },
+      {
+       "window": "math:1",
+       "query": 682,
+       "key": 670
+      },
+      {
+       "window": "math:0",
+       "query": 532,
+       "key": 499
+      },
+      {
+       "window": "js:0",
+       "query": 265,
+       "key": 261
+      },
+      {
+       "window": "python:0",
+       "query": 546,
+       "key": 538
+      },
+      {
+       "window": "en:0",
+       "query": 1180,
+       "key": 1175
+      },
+      {
+       "window": "js:1",
+       "query": 2043,
+       "key": 2042
+      },
+      {
+       "window": "python:1",
+       "query": 725,
+       "key": 716
+      },
+      {
+       "window": "js:1",
+       "query": 1774,
+       "key": 1772
+      },
+      {
+       "window": "es:1",
+       "query": 1668,
+       "key": 1667
+      }
+     ],
+     [
+      {
+       "window": "python:1",
+       "query": 1963,
+       "key": 1405
+      },
+      {
+       "window": "js:1",
+       "query": 1944,
+       "key": 1733
+      },
+      {
+       "window": "python:1",
+       "query": 1886,
+       "key": 1329
+      },
+      {
+       "window": "js:1",
+       "query": 1951,
+       "key": 1951
+      },
+      {
+       "window": "js:1",
+       "query": 1893,
+       "key": 1700
+      },
+      {
+       "window": "en:0",
+       "query": 1788,
+       "key": 1788
+      },
+      {
+       "window": "en:0",
+       "query": 1951,
+       "key": 1827
+      },
+      {
+       "window": "js:1",
+       "query": 1885,
+       "key": 1694
+      },
+      {
+       "window": "python:0",
+       "query": 1459,
+       "key": 1404
+      },
+      {
+       "window": "js:0",
+       "query": 1912,
+       "key": 1051
+      },
+      {
+       "window": "js:0",
+       "query": 1788,
+       "key": 1389
+      },
+      {
+       "window": "js:1",
+       "query": 1713,
+       "key": 1495
+      },
+      {
+       "window": "en:1",
+       "query": 87,
+       "key": 0
+      },
+      {
+       "window": "math:0",
+       "query": 286,
+       "key": 38
+      },
+      {
+       "window": "math:0",
+       "query": 548,
+       "key": 500
+      },
+      {
+       "window": "js:1",
+       "query": 1644,
+       "key": 1495
+      }
+     ],
+     [
+      {
+       "window": "python:1",
+       "query": 1422,
+       "key": 1397
+      },
+      {
+       "window": "js:1",
+       "query": 66,
+       "key": 60
+      },
+      {
+       "window": "js:1",
+       "query": 1615,
+       "key": 1504
+      },
+      {
+       "window": "python:1",
+       "query": 1483,
+       "key": 1382
+      },
+      {
+       "window": "js:0",
+       "query": 127,
+       "key": 114
+      },
+      {
+       "window": "en:1",
+       "query": 1649,
+       "key": 1648
+      },
+      {
+       "window": "math:0",
+       "query": 1889,
+       "key": 1879
+      },
+      {
+       "window": "en:0",
+       "query": 622,
+       "key": 610
+      },
+      {
+       "window": "math:0",
+       "query": 1315,
+       "key": 1306
+      },
+      {
+       "window": "math:1",
+       "query": 683,
+       "key": 672
+      },
+      {
+       "window": "math:0",
+       "query": 1029,
+       "key": 1000
+      },
+      {
+       "window": "python:0",
+       "query": 551,
+       "key": 542
+      },
+      {
+       "window": "js:1",
+       "query": 1262,
+       "key": 1259
+      },
+      {
+       "window": "js:1",
+       "query": 434,
+       "key": 430
+      },
+      {
+       "window": "es:0",
+       "query": 1993,
+       "key": 1987
+      },
+      {
+       "window": "python:1",
+       "query": 822,
+       "key": 818
+      }
+     ],
+     [
+      {
+       "window": "js:0",
+       "query": 652,
+       "key": 633
+      },
+      {
+       "window": "math:0",
+       "query": 843,
+       "key": 843
+      },
+      {
+       "window": "math:1",
+       "query": 1536,
+       "key": 1534
+      },
+      {
+       "window": "js:1",
+       "query": 1696,
+       "key": 1694
+      },
+      {
+       "window": "python:1",
+       "query": 1854,
+       "key": 1854
+      },
+      {
+       "window": "math:0",
+       "query": 1582,
+       "key": 1318
+      },
+      {
+       "window": "en:1",
+       "query": 844,
+       "key": 685
+      },
+      {
+       "window": "math:0",
+       "query": 2005,
+       "key": 2003
+      },
+      {
+       "window": "js:0",
+       "query": 1172,
+       "key": 1073
+      },
+      {
+       "window": "js:1",
+       "query": 778,
+       "key": 773
+      },
+      {
+       "window": "math:1",
+       "query": 725,
+       "key": 722
+      },
+      {
+       "window": "python:0",
+       "query": 1513,
+       "key": 1508
+      },
+      {
+       "window": "js:1",
+       "query": 862,
+       "key": 857
+      },
+      {
+       "window": "js:1",
+       "query": 1159,
+       "key": 1122
+      },
+      {
+       "window": "js:1",
+       "query": 798,
+       "key": 792
+      },
+      {
+       "window": "math:1",
+       "query": 1189,
+       "key": 1184
+      }
+     ],
+     [
+      {
+       "window": "js:1",
+       "query": 1033,
+       "key": 1024
+      },
+      {
+       "window": "math:0",
+       "query": 593,
+       "key": 589
+      },
+      {
+       "window": "math:0",
+       "query": 883,
+       "key": 836
+      },
+      {
+       "window": "python:1",
+       "query": 1,
+       "key": 0
+      },
+      {
+       "window": "python:1",
+       "query": 1195,
+       "key": 1164
+      },
+      {
+       "window": "python:1",
+       "query": 1475,
+       "key": 1431
+      },
+      {
+       "window": "math:1",
+       "query": 64,
+       "key": 63
+      },
+      {
+       "window": "python:1",
+       "query": 1317,
+       "key": 1312
+      },
+      {
+       "window": "es:0",
+       "query": 514,
+       "key": 510
+      },
+      {
+       "window": "math:0",
+       "query": 717,
+       "key": 715
+      },
+      {
+       "window": "math:1",
+       "query": 378,
+       "key": 361
+      },
+      {
+       "window": "python:0",
+       "query": 1370,
+       "key": 1365
+      },
+      {
+       "window": "js:1",
+       "query": 1712,
+       "key": 1692
+      },
+      {
+       "window": "en:0",
+       "query": 713,
+       "key": 702
+      },
+      {
+       "window": "en:0",
+       "query": 711,
+       "key": 702
+      },
+      {
+       "window": "math:0",
+       "query": 903,
+       "key": 903
+      }
+     ],
+     [
+      {
+       "window": "python:0",
+       "query": 397,
+       "key": 208
+      },
+      {
+       "window": "js:1",
+       "query": 1691,
+       "key": 1691
+      },
+      {
+       "window": "python:0",
+       "query": 2041,
+       "key": 1836
+      },
+      {
+       "window": "js:0",
+       "query": 1870,
+       "key": 1474
+      },
+      {
+       "window": "math:0",
+       "query": 647,
+       "key": 510
+      },
+      {
+       "window": "js:1",
+       "query": 1365,
+       "key": 1216
+      },
+      {
+       "window": "js:1",
+       "query": 1919,
+       "key": 1709
+      },
+      {
+       "window": "js:1",
+       "query": 1365,
+       "key": 1216
+      },
+      {
+       "window": "js:1",
+       "query": 1208,
+       "key": 1199
+      },
+      {
+       "window": "python:1",
+       "query": 1690,
+       "key": 1431
+      },
+      {
+       "window": "en:0",
+       "query": 1885,
+       "key": 1885
+      },
+      {
+       "window": "js:1",
+       "query": 1569,
+       "key": 1504
+      },
+      {
+       "window": "es:0",
+       "query": 1866,
+       "key": 985
+      },
+      {
+       "window": "math:0",
+       "query": 437,
+       "key": 0
+      },
+      {
+       "window": "en:1",
+       "query": 619,
+       "key": 52
+      },
+      {
+       "window": "js:1",
+       "query": 1787,
+       "key": 1728
+      }
+     ],
+     [
+      {
+       "window": "math:0",
+       "query": 1974,
+       "key": 1974
+      },
+      {
+       "window": "es:0",
+       "query": 641,
+       "key": 631
+      },
+      {
+       "window": "python:1",
+       "query": 1426,
+       "key": 1419
+      },
+      {
+       "window": "python:1",
+       "query": 1850,
+       "key": 1842
+      },
+      {
+       "window": "js:1",
+       "query": 1713,
+       "key": 1694
+      },
+      {
+       "window": "python:1",
+       "query": 1518,
+       "key": 1502
+      },
+      {
+       "window": "es:1",
+       "query": 1233,
+       "key": 1208
+      },
+      {
+       "window": "python:1",
+       "query": 528,
+       "key": 526
+      },
+      {
+       "window": "js:1",
+       "query": 1477,
+       "key": 1362
+      },
+      {
+       "window": "en:0",
+       "query": 1414,
+       "key": 1413
+      },
+      {
+       "window": "en:0",
+       "query": 1693,
+       "key": 1688
+      },
+      {
+       "window": "math:0",
+       "query": 1983,
+       "key": 1976
+      },
+      {
+       "window": "python:0",
+       "query": 868,
+       "key": 866
+      },
+      {
+       "window": "js:0",
+       "query": 57,
+       "key": 47
+      },
+      {
+       "window": "js:1",
+       "query": 1452,
+       "key": 1331
+      },
+      {
+       "window": "math:1",
+       "query": 1258,
+       "key": 1250
+      }
+     ],
+     [
+      {
+       "window": "js:0",
+       "query": 748,
+       "key": 741
+      },
+      {
+       "window": "python:0",
+       "query": 1369,
+       "key": 1362
+      },
+      {
+       "window": "es:0",
+       "query": 1599,
+       "key": 1594
+      },
+      {
+       "window": "js:1",
+       "query": 1174,
+       "key": 1143
+      },
+      {
+       "window": "math:0",
+       "query": 1592,
+       "key": 1468
+      },
+      {
+       "window": "python:1",
+       "query": 710,
+       "key": 671
+      },
+      {
+       "window": "en:0",
+       "query": 899,
+       "key": 898
+      },
+      {
+       "window": "python:1",
+       "query": 1845,
+       "key": 1823
+      },
+      {
+       "window": "python:0",
+       "query": 1461,
+       "key": 1459
+      },
+      {
+       "window": "js:0",
+       "query": 1999,
+       "key": 1998
+      },
+      {
+       "window": "js:0",
+       "query": 0,
+       "key": 0
+      },
+      {
+       "window": "js:1",
+       "query": 1178,
+       "key": 1173
+      },
+      {
+       "window": "en:0",
+       "query": 819,
+       "key": 817
+      },
+      {
+       "window": "es:1",
+       "query": 990,
+       "key": 989
+      },
+      {
+       "window": "python:1",
+       "query": 1911,
+       "key": 1884
+      },
+      {
+       "window": "python:1",
+       "query": 1545,
+       "key": 1524
+      }
+     ],
+     [
+      {
+       "window": "es:0",
+       "query": 668,
+       "key": 643
+      },
+      {
+       "window": "js:1",
+       "query": 1819,
+       "key": 1796
+      },
+      {
+       "window": "js:1",
+       "query": 1330,
+       "key": 1280
+      },
+      {
+       "window": "math:0",
+       "query": 646,
+       "key": 640
+      },
+      {
+       "window": "en:0",
+       "query": 6,
+       "key": 6
+      },
+      {
+       "window": "en:1",
+       "query": 1897,
+       "key": 1892
+      },
+      {
+       "window": "es:1",
+       "query": 357,
+       "key": 256
+      },
+      {
+       "window": "math:0",
+       "query": 1818,
+       "key": 1813
+      },
+      {
+       "window": "math:1",
+       "query": 669,
+       "key": 662
+      },
+      {
+       "window": "python:0",
+       "query": 0,
+       "key": 0
+      },
+      {
+       "window": "math:0",
+       "query": 590,
+       "key": 589
+      },
+      {
+       "window": "js:0",
+       "query": 269,
+       "key": 261
+      },
+      {
+       "window": "js:1",
+       "query": 1365,
+       "key": 1364
+      },
+      {
+       "window": "js:1",
+       "query": 900,
+       "key": 806
+      },
+      {
+       "window": "math:1",
+       "query": 499,
+       "key": 486
+      },
+      {
+       "window": "js:1",
+       "query": 672,
+       "key": 614
+      }
+     ],
+     [
+      {
+       "window": "python:1",
+       "query": 1994,
+       "key": 1503
+      },
+      {
+       "window": "js:1",
+       "query": 2020,
+       "key": 1933
+      },
+      {
+       "window": "en:1",
+       "query": 1842,
+       "key": 761
+      },
+      {
+       "window": "en:0",
+       "query": 1149,
+       "key": 896
+      },
+      {
+       "window": "math:0",
+       "query": 1932,
+       "key": 1444
+      },
+      {
+       "window": "math:1",
+       "query": 1937,
+       "key": 1206
+      },
+      {
+       "window": "math:0",
+       "query": 434,
+       "key": 0
+      },
+      {
+       "window": "math:0",
+       "query": 1999,
+       "key": 1999
+      },
+      {
+       "window": "python:0",
+       "query": 1415,
+       "key": 1149
+      },
+      {
+       "window": "python:1",
+       "query": 1902,
+       "key": 1563
+      },
+      {
+       "window": "js:1",
+       "query": 1763,
+       "key": 1714
+      },
+      {
+       "window": "js:1",
+       "query": 1777,
+       "key": 1733
+      },
+      {
+       "window": "math:0",
+       "query": 316,
+       "key": 69
+      },
+      {
+       "window": "js:0",
+       "query": 1355,
+       "key": 1096
+      },
+      {
+       "window": "math:0",
+       "query": 322,
+       "key": 75
+      },
+      {
+       "window": "js:0",
+       "query": 1270,
+       "key": 1088
+      }
+     ],
+     [
+      {
+       "window": "math:0",
+       "query": 508,
+       "key": 507
+      },
+      {
+       "window": "python:0",
+       "query": 844,
+       "key": 806
+      },
+      {
+       "window": "python:0",
+       "query": 577,
+       "key": 577
+      },
+      {
+       "window": "python:1",
+       "query": 1062,
+       "key": 1061
+      },
+      {
+       "window": "es:0",
+       "query": 43,
+       "key": 42
+      },
+      {
+       "window": "js:1",
+       "query": 900,
+       "key": 806
+      },
+      {
+       "window": "math:0",
+       "query": 1972,
+       "key": 1972
+      },
+      {
+       "window": "python:1",
+       "query": 1317,
+       "key": 1315
+      },
+      {
+       "window": "js:1",
+       "query": 1082,
+       "key": 1082
+      },
+      {
+       "window": "en:0",
+       "query": 819,
+       "key": 817
+      },
+      {
+       "window": "js:1",
+       "query": 988,
+       "key": 954
+      },
+      {
+       "window": "en:0",
+       "query": 1182,
+       "key": 1181
+      },
+      {
+       "window": "math:1",
+       "query": 2037,
+       "key": 2033
+      },
+      {
+       "window": "math:0",
+       "query": 1827,
+       "key": 1822
+      },
+      {
+       "window": "js:1",
+       "query": 1033,
+       "key": 1023
+      },
+      {
+       "window": "js:1",
+       "query": 1251,
+       "key": 1200
+      }
+     ],
+     [
+      {
+       "window": "math:0",
+       "query": 714,
+       "key": 684
+      },
+      {
+       "window": "es:1",
+       "query": 246,
+       "key": 245
+      },
+      {
+       "window": "python:1",
+       "query": 760,
+       "key": 758
+      },
+      {
+       "window": "js:1",
+       "query": 1192,
+       "key": 1192
+      },
+      {
+       "window": "es:0",
+       "query": 584,
+       "key": 556
+      },
+      {
+       "window": "js:1",
+       "query": 741,
+       "key": 739
+      },
+      {
+       "window": "math:0",
+       "query": 1348,
+       "key": 1345
+      },
+      {
+       "window": "js:1",
+       "query": 1194,
+       "key": 1192
+      },
+      {
+       "window": "en:1",
+       "query": 1989,
+       "key": 1303
+      },
+      {
+       "window": "js:1",
+       "query": 1371,
+       "key": 1274
+      },
+      {
+       "window": "js:1",
+       "query": 1647,
+       "key": 1641
+      },
+      {
+       "window": "js:1",
+       "query": 783,
+       "key": 775
+      },
+      {
+       "window": "math:1",
+       "query": 303,
+       "key": 302
+      },
+      {
+       "window": "es:1",
+       "query": 1658,
+       "key": 1647
+      },
+      {
+       "window": "es:1",
+       "query": 1839,
+       "key": 1837
+      },
+      {
+       "window": "js:0",
+       "query": 310,
+       "key": 304
+      }
+     ],
+     [
+      {
+       "window": "js:0",
+       "query": 1100,
+       "key": 1094
+      },
+      {
+       "window": "js:1",
+       "query": 1425,
+       "key": 1395
+      },
+      {
+       "window": "js:0",
+       "query": 222,
+       "key": 221
+      },
+      {
+       "window": "python:1",
+       "query": 903,
+       "key": 902
+      },
+      {
+       "window": "python:1",
+       "query": 1740,
+       "key": 1725
+      },
+      {
+       "window": "en:0",
+       "query": 1801,
+       "key": 1795
+      },
+      {
+       "window": "math:0",
+       "query": 858,
+       "key": 857
+      },
+      {
+       "window": "en:0",
+       "query": 344,
+       "key": 317
+      },
+      {
+       "window": "en:0",
+       "query": 630,
+       "key": 623
+      },
+      {
+       "window": "python:0",
+       "query": 2042,
+       "key": 1681
+      },
+      {
+       "window": "python:1",
+       "query": 824,
+       "key": 820
+      },
+      {
+       "window": "python:0",
+       "query": 1742,
+       "key": 1723
+      },
+      {
+       "window": "en:1",
+       "query": 1436,
+       "key": 1433
+      },
+      {
+       "window": "js:0",
+       "query": 432,
+       "key": 387
+      },
+      {
+       "window": "en:1",
+       "query": 527,
+       "key": 517
+      },
+      {
+       "window": "es:0",
+       "query": 399,
+       "key": 389
+      }
+     ],
+     [
+      {
+       "window": "es:0",
+       "query": 1703,
+       "key": 522
+      },
+      {
+       "window": "en:1",
+       "query": 1285,
+       "key": 242
+      },
+      {
+       "window": "math:0",
+       "query": 1628,
+       "key": 1611
+      },
+      {
+       "window": "js:1",
+       "query": 1382,
+       "key": 1249
+      },
+      {
+       "window": "python:1",
+       "query": 1380,
+       "key": 1334
+      },
+      {
+       "window": "python:1",
+       "query": 1556,
+       "key": 1352
+      },
+      {
+       "window": "es:0",
+       "query": 584,
+       "key": 555
+      },
+      {
+       "window": "js:1",
+       "query": 1272,
+       "key": 1263
+      },
+      {
+       "window": "python:1",
+       "query": 1715,
+       "key": 1481
+      },
+      {
+       "window": "es:1",
+       "query": 1372,
+       "key": 0
+      },
+      {
+       "window": "math:0",
+       "query": 1191,
+       "key": 1144
+      },
+      {
+       "window": "es:0",
+       "query": 134,
+       "key": 6
+      },
+      {
+       "window": "math:1",
+       "query": 1309,
+       "key": 713
+      },
+      {
+       "window": "python:0",
+       "query": 1166,
+       "key": 41
+      },
+      {
+       "window": "js:0",
+       "query": 626,
+       "key": 395
+      },
+      {
+       "window": "en:1",
+       "query": 1440,
+       "key": 685
+      }
+     ],
+     [
+      {
+       "window": "js:1",
+       "query": 58,
+       "key": 39
+      },
+      {
+       "window": "js:0",
+       "query": 1111,
+       "key": 1020
+      },
+      {
+       "window": "js:1",
+       "query": 95,
+       "key": 90
+      },
+      {
+       "window": "es:0",
+       "query": 395,
+       "key": 390
+      },
+      {
+       "window": "math:0",
+       "query": 1624,
+       "key": 1004
+      },
+      {
+       "window": "en:1",
+       "query": 1750,
+       "key": 679
+      },
+      {
+       "window": "en:0",
+       "query": 1196,
+       "key": 954
+      },
+      {
+       "window": "math:0",
+       "query": 538,
+       "key": 516
+      },
+      {
+       "window": "python:1",
+       "query": 1118,
+       "key": 996
+      },
+      {
+       "window": "math:0",
+       "query": 1782,
+       "key": 1781
+      },
+      {
+       "window": "python:1",
+       "query": 50,
+       "key": 50
+      },
+      {
+       "window": "js:0",
+       "query": 224,
+       "key": 223
+      },
+      {
+       "window": "js:1",
+       "query": 1019,
+       "key": 1018
+      },
+      {
+       "window": "math:0",
+       "query": 543,
+       "key": 536
+      },
+      {
+       "window": "math:0",
+       "query": 768,
+       "key": 767
+      },
+      {
+       "window": "math:0",
+       "query": 540,
+       "key": 536
+      }
+     ],
+     [
+      {
+       "window": "js:0",
+       "query": 327,
+       "key": 325
+      },
+      {
+       "window": "en:0",
+       "query": 494,
+       "key": 491
+      },
+      {
+       "window": "python:0",
+       "query": 835,
+       "key": 6
+      },
+      {
+       "window": "en:0",
+       "query": 1560,
+       "key": 1549
+      },
+      {
+       "window": "python:0",
+       "query": 1681,
+       "key": 1681
+      },
+      {
+       "window": "es:1",
+       "query": 1928,
+       "key": 1335
+      },
+      {
+       "window": "js:1",
+       "query": 1194,
+       "key": 1193
+      },
+      {
+       "window": "js:0",
+       "query": 1234,
+       "key": 784
+      },
+      {
+       "window": "python:0",
+       "query": 1296,
+       "key": 1296
+      },
+      {
+       "window": "python:0",
+       "query": 1207,
+       "key": 488
+      },
+      {
+       "window": "js:0",
+       "query": 250,
+       "key": 241
+      },
+      {
+       "window": "es:1",
+       "query": 1226,
+       "key": 214
+      },
+      {
+       "window": "js:1",
+       "query": 468,
+       "key": 449
+      },
+      {
+       "window": "es:0",
+       "query": 660,
+       "key": 659
+      },
+      {
+       "window": "js:1",
+       "query": 226,
+       "key": 175
+      },
+      {
+       "window": "es:0",
+       "query": 1918,
+       "key": 1917
+      }
+     ]
+    ],
+    "mean_row_max": [
+     [
+      6.357,
+      6.127,
+      6.329,
+      6.377,
+      6.801,
+      6.381,
+      7.374,
+      6.291,
+      6.893,
+      6.463,
+      6.239,
+      6.209,
+      6.173,
+      6.694,
+      6.56,
+      6.888
+     ],
+     [
+      6.932,
+      6.561,
+      5.962,
+      6.831,
+      5.648,
+      5.701,
+      6.62,
+      6.034,
+      5.809,
+      6.358,
+      6.006,
+      6.547,
+      6.066,
+      6.737,
+      6.604,
+      6.685
+     ],
+     [
+      8.317,
+      8.575,
+      7.175,
+      8.747,
+      7.759,
+      7.786,
+      6.63,
+      7.92,
+      7.395,
+      7.437,
+      8.458,
+      8.481,
+      6.939,
+      7.952,
+      7.864,
+      7.141
+     ],
+     [
+      3.683,
+      3.846,
+      4.851,
+      3.893,
+      5.26,
+      5.3,
+      5.094,
+      3.929,
+      4.778,
+      4.306,
+      4.562,
+      4.246,
+      2.196,
+      3.367,
+      7.284,
+      2.609
+     ],
+     [
+      6.552,
+      9.332,
+      5.765,
+      4.336,
+      5.036,
+      5.331,
+      4.897,
+      7.803,
+      5.147,
+      7.871,
+      13.811,
+      10.262,
+      8.506,
+      6.459,
+      8.487,
+      5.964
+     ],
+     [
+      4.829,
+      6.271,
+      8.452,
+      8.762,
+      9.099,
+      8.418,
+      7.762,
+      7.006,
+      10.866,
+      10.076,
+      7.66,
+      9.609,
+      7.521,
+      6.292,
+      8.492,
+      8.541
+     ],
+     [
+      13.344,
+      5.608,
+      9.838,
+      8.226,
+      7.202,
+      7.021,
+      8.666,
+      10.036,
+      8.804,
+      9.304,
+      7.381,
+      8.567,
+      7.965,
+      9.823,
+      9.884,
+      8.622
+     ],
+     [
+      6.734,
+      4.97,
+      5.367,
+      4.341,
+      4.407,
+      4.225,
+      3.841,
+      4.963,
+      11.509,
+      5.056,
+      4.313,
+      3.816,
+      3.857,
+      3.737,
+      4.782,
+      5.351
+     ],
+     [
+      8.852,
+      5.589,
+      10.993,
+      8.391,
+      8.292,
+      9.098,
+      7.548,
+      8.727,
+      7.566,
+      8.92,
+      8.626,
+      8.479,
+      9.094,
+      8.822,
+      10.08,
+      10.733
+     ],
+     [
+      10.981,
+      9.093,
+      10.799,
+      9.055,
+      11.279,
+      9.979,
+      9.854,
+      10.222,
+      9.861,
+      11.198,
+      7.899,
+      7.704,
+      9.425,
+      10.887,
+      10.129,
+      9.615
+     ],
+     [
+      11.788,
+      9.976,
+      9.755,
+      10.408,
+      8.438,
+      12.887,
+      10.359,
+      6.001,
+      7.915,
+      9.821,
+      9.18,
+      8.109,
+      8.946,
+      9.637,
+      8.951,
+      9.072
+     ],
+     [
+      11.195,
+      7.585,
+      9.667,
+      9.426,
+      6.731,
+      9.004,
+      7.866,
+      7.953,
+      10.007,
+      11.861,
+      13.043,
+      5.955,
+      12.226,
+      15.503,
+      7.326,
+      6.999
+     ],
+     [
+      8.811,
+      7.988,
+      12.054,
+      12.82,
+      9.29,
+      10.154,
+      9.883,
+      10.81,
+      6.696,
+      10.03,
+      11.492,
+      12.581,
+      8.443,
+      9.946,
+      10.433,
+      9.957
+     ],
+     [
+      9.765,
+      10.545,
+      9.676,
+      10.849,
+      7.918,
+      6.663,
+      13.768,
+      7.243,
+      9.435,
+      10.446,
+      9.366,
+      10.348,
+      9.402,
+      10.923,
+      10.408,
+      9.953
+     ],
+     [
+      10.762,
+      10.379,
+      6.638,
+      5.761,
+      8.462,
+      13.083,
+      7.466,
+      7.337,
+      8.129,
+      9.165,
+      11.77,
+      8.641,
+      11.586,
+      10.963,
+      10.065,
+      10.507
+     ],
+     [
+      13.452,
+      7.398,
+      7.3,
+      13.624,
+      13.921,
+      11.85,
+      12.65,
+      13.148,
+      7.062,
+      13.051,
+      8.223,
+      8.366,
+      13.444,
+      9.306,
+      13.398,
+      14.831
+     ],
+     [
+      9.569,
+      10.287,
+      8.129,
+      10.778,
+      9.71,
+      10.043,
+      11.792,
+      9.284,
+      12.877,
+      10.285,
+      9.052,
+      8.309,
+      10.763,
+      10.524,
+      11.337,
+      8.909
+     ],
+     [
+      9.634,
+      10.758,
+      9.973,
+      11.524,
+      12.764,
+      10.072,
+      10.224,
+      10.1,
+      11.547,
+      11.568,
+      7.724,
+      11.325,
+      10.173,
+      9.097,
+      10.675,
+      9.345
+     ],
+     [
+      9.696,
+      9.225,
+      9.899,
+      9.875,
+      9.768,
+      8.57,
+      9.377,
+      9.904,
+      8.857,
+      8.418,
+      10.637,
+      9.621,
+      9.041,
+      11.178,
+      8.913,
+      10.897
+     ],
+     [
+      10.434,
+      9.831,
+      10.55,
+      10.812,
+      10.859,
+      11.206,
+      9.468,
+      7.601,
+      9.926,
+      10.71,
+      7.959,
+      8.121,
+      10.639,
+      10.666,
+      8.675,
+      9.541
+     ],
+     [
+      7.695,
+      6.672,
+      7.275,
+      9.386,
+      9.079,
+      9.279,
+      8.095,
+      9.01,
+      8.279,
+      8.332,
+      9.024,
+      7.664,
+      8.222,
+      8.908,
+      8.907,
+      9.32
+     ],
+     [
+      8.617,
+      8.867,
+      7.666,
+      8.113,
+      8.988,
+      8.685,
+      7.584,
+      6.854,
+      11.463,
+      7.471,
+      9.859,
+      8.066,
+      7.942,
+      7.594,
+      7.963,
+      9.571
+     ],
+     [
+      8.946,
+      10.69,
+      8.182,
+      9.086,
+      8.275,
+      5.423,
+      7.402,
+      7.175,
+      5.15,
+      5.372,
+      6.559,
+      14.556,
+      10.686,
+      8.883,
+      7.268,
+      8.62
+     ],
+     [
+      8.294,
+      5.818,
+      1.933,
+      6.065,
+      5.897,
+      3.661,
+      6.212,
+      8.046,
+      -0.461,
+      -2.446,
+      1.224,
+      -5.616,
+      9.294,
+      5.912,
+      8.739,
+      9.8
+     ],
+     [
+      6.464,
+      3.682,
+      8.085,
+      5.056,
+      -17.56,
+      6.387,
+      1.665,
+      -10.459,
+      -9.804,
+      2.97,
+      0.738,
+      -4.511,
+      4.096,
+      3.809,
+      10.51,
+      5.926
+     ],
+     [
+      7.613,
+      -8.952,
+      14.215,
+      9.901,
+      20.505,
+      21.948,
+      -5.225,
+      2.168,
+      1.202,
+      -0.672,
+      -16.075,
+      1.122,
+      11.514,
+      11.513,
+      9.935,
+      7.973
+     ]
+    ],
+    "mean_entropy": [
+     [
+      5.4339,
+      5.4613,
+      5.4448,
+      5.5866,
+      5.3154,
+      5.3053,
+      5.316,
+      5.3547,
+      5.0029,
+      5.3203,
+      5.5274,
+      5.5031,
+      4.9719,
+      5.0082,
+      4.9371,
+      5.0206
+     ],
+     [
+      4.5662,
+      4.818,
+      5.2364,
+      4.9183,
+      4.5498,
+      4.5288,
+      4.8166,
+      4.4674,
+      5.8802,
+      5.6039,
+      5.7108,
+      5.9958,
+      4.4711,
+      4.7209,
+      4.4771,
+      4.6109
+     ],
+     [
+      3.9852,
+      3.9071,
+      3.8557,
+      3.3171,
+      5.2293,
+      4.8142,
+      4.8026,
+      5.6803,
+      4.4045,
+      4.4836,
+      3.3858,
+      3.6629,
+      4.6965,
+      4.6333,
+      4.3092,
+      4.5955
+     ],
+     [
+      6.3915,
+      6.4172,
+      6.4632,
+      6.3656,
+      6.4536,
+      6.4869,
+      6.4333,
+      6.1027,
+      6.4086,
+      6.4052,
+      6.4352,
+      6.5196,
+      6.2766,
+      6.3087,
+      5.1279,
+      6.3582
+     ],
+     [
+      4.1617,
+      4.1131,
+      4.5438,
+      5.4498,
+      5.126,
+      4.6106,
+      4.9494,
+      3.5137,
+      5.3025,
+      4.0989,
+      1.0612,
+      2.5168,
+      2.9368,
+      5.398,
+      4.2405,
+      5.9567
+     ],
+     [
+      5.1481,
+      4.6876,
+      3.8374,
+      3.5255,
+      2.8144,
+      3.1091,
+      4.6644,
+      5.4805,
+      1.69,
+      2.4295,
+      4.5366,
+      2.786,
+      4.337,
+      4.6639,
+      4.7279,
+      3.9646
+     ],
+     [
+      1.5168,
+      5.4855,
+      2.8959,
+      3.5427,
+      5.3242,
+      4.9202,
+      3.6546,
+      3.1485,
+      3.223,
+      3.3258,
+      4.3494,
+      4.3763,
+      4.6355,
+      3.6057,
+      3.256,
+      4.2089
+     ],
+     [
+      5.6059,
+      5.557,
+      5.4552,
+      5.4926,
+      5.4822,
+      5.3988,
+      5.4852,
+      5.6309,
+      3.8798,
+      5.511,
+      5.6624,
+      5.6849,
+      5.1506,
+      5.3742,
+      4.531,
+      5.2282
+     ],
+     [
+      2.9902,
+      4.9337,
+      1.8553,
+      3.8083,
+      3.6878,
+      2.2771,
+      3.674,
+      4.1252,
+      4.7175,
+      4.5839,
+      4.5217,
+      4.1728,
+      3.7243,
+      2.913,
+      4.041,
+      2.5423
+     ],
+     [
+      3.3522,
+      4.3716,
+      3.2364,
+      3.0973,
+      3.793,
+      4.7729,
+      3.9579,
+      3.3084,
+      2.8428,
+      3.1936,
+      5.4198,
+      3.9421,
+      2.5996,
+      2.0947,
+      2.8388,
+      2.2996
+     ],
+     [
+      4.9784,
+      3.9742,
+      4.5124,
+      4.0609,
+      3.5124,
+      1.0927,
+      2.0535,
+      5.3873,
+      5.1391,
+      2.3861,
+      3.4573,
+      5.38,
+      3.8973,
+      4.3998,
+      4.3546,
+      3.7849
+     ],
+     [
+      3.9577,
+      5.0887,
+      4.603,
+      4.6051,
+      5.0176,
+      5.4438,
+      4.9404,
+      4.7507,
+      3.0808,
+      3.3704,
+      2.9581,
+      5.2629,
+      4.6283,
+      2.8718,
+      5.1863,
+      4.6045
+     ],
+     [
+      4.745,
+      5.1172,
+      3.195,
+      3.1245,
+      4.6578,
+      2.9181,
+      4.5275,
+      3.7007,
+      4.2526,
+      3.935,
+      3.3899,
+      3.1131,
+      3.9362,
+      2.8726,
+      2.7444,
+      2.2961
+     ],
+     [
+      3.4015,
+      4.3197,
+      2.6711,
+      3.52,
+      4.7332,
+      5.3611,
+      2.9234,
+      5.3304,
+      4.8784,
+      3.8009,
+      4.4449,
+      2.2889,
+      3.4724,
+      3.3779,
+      4.1426,
+      3.4973
+     ],
+     [
+      3.6951,
+      4.0566,
+      4.8719,
+      4.8291,
+      4.2176,
+      3.1247,
+      4.5342,
+      5.2148,
+      3.7274,
+      4.1429,
+      3.9479,
+      2.7969,
+      3.7992,
+      3.9198,
+      3.2125,
+      4.4228
+     ],
+     [
+      3.7109,
+      5.3661,
+      5.0957,
+      3.3667,
+      3.4581,
+      4.2301,
+      4.1796,
+      3.723,
+      5.0787,
+      3.6082,
+      4.7346,
+      5.0479,
+      4.7635,
+      4.6012,
+      4.4827,
+      4.5784
+     ],
+     [
+      3.449,
+      3.137,
+      4.2684,
+      2.8668,
+      3.9935,
+      4.7846,
+      3.7503,
+      4.7196,
+      3.6145,
+      4.3757,
+      4.1354,
+      4.8122,
+      2.5886,
+      3.9884,
+      3.8518,
+      4.0387
+     ],
+     [
+      3.822,
+      4.044,
+      3.3288,
+      3.5897,
+      4.0298,
+      4.348,
+      3.8437,
+      3.7235,
+      2.2483,
+      2.2867,
+      4.6772,
+      2.8863,
+      4.0352,
+      3.3251,
+      3.5163,
+      3.6688
+     ],
+     [
+      4.0624,
+      4.1712,
+      3.9121,
+      3.2804,
+      5.2983,
+      4.9436,
+      3.9433,
+      4.8581,
+      4.6736,
+      4.8269,
+      2.436,
+      3.4332,
+      3.7933,
+      3.7059,
+      4.2463,
+      3.8327
+     ],
+     [
+      4.0609,
+      3.7853,
+      3.8358,
+      4.2614,
+      3.9008,
+      3.9845,
+      4.7536,
+      5.3667,
+      4.2867,
+      3.5899,
+      4.414,
+      4.9547,
+      3.8077,
+      3.7865,
+      4.6273,
+      4.1894
+     ],
+     [
+      4.1332,
+      5.2674,
+      4.8601,
+      2.6228,
+      4.7119,
+      3.9922,
+      5.3361,
+      5.4214,
+      4.5999,
+      4.2546,
+      5.1239,
+      4.9693,
+      4.4995,
+      4.4422,
+      3.4384,
+      4.2837
+     ],
+     [
+      4.0112,
+      3.3839,
+      4.2008,
+      4.0798,
+      3.7726,
+      4.058,
+      3.8654,
+      4.3378,
+      5.129,
+      4.2734,
+      4.6424,
+      3.6646,
+      3.6107,
+      4.5736,
+      4.5094,
+      2.6203
+     ],
+     [
+      2.9918,
+      2.3168,
+      2.9226,
+      4.1895,
+      2.7548,
+      4.1945,
+      4.1262,
+      3.9451,
+      3.844,
+      4.0753,
+      3.691,
+      4.6425,
+      4.4789,
+      3.8367,
+      3.2353,
+      3.4856
+     ],
+     [
+      4.872,
+      5.0465,
+      4.9736,
+      4.2145,
+      5.3035,
+      4.7884,
+      4.7041,
+      4.0734,
+      4.4553,
+      4.8873,
+      4.4591,
+      4.9087,
+      4.4165,
+      4.6903,
+      4.5567,
+      4.1947
+     ],
+     [
+      3.6243,
+      4.093,
+      3.8657,
+      4.7961,
+      4.0727,
+      4.2003,
+      4.7019,
+      4.3179,
+      3.9293,
+      4.0829,
+      4.3705,
+      4.3933,
+      4.2268,
+      4.2674,
+      3.0504,
+      3.4441
+     ],
+     [
+      3.6912,
+      4.4529,
+      4.648,
+      4.5091,
+      3.164,
+      4.1122,
+      4.5031,
+      4.3029,
+      3.8407,
+      4.2695,
+      4.6221,
+      4.3012,
+      2.783,
+      3.084,
+      3.6577,
+      3.6105
+     ]
+    ],
+    "one_hot_share": [
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0002,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0003,
+      0.0007,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0002,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0005,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0011,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0006,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0002,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0004,
+      0.0
+     ],
+     [
+      0.0013,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0008,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0002,
+      0.0012,
+      0.0,
+      0.0,
+      0.0,
+      0.0001
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0008,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0003,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0006,
+      0.0001,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0001,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0001,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "sink": [
+     [
+      0.0004,
+      0.001,
+      0.0004,
+      0.0005,
+      0.0004,
+      0.0003,
+      0.0004,
+      0.0003,
+      0.0004,
+      0.0005,
+      0.0006,
+      0.0004,
+      0.0003,
+      0.0003,
+      0.0003,
+      0.0003
+     ],
+     [
+      0.0001,
+      0.0002,
+      0.0003,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0002,
+      0.0001,
+      0.0012,
+      0.0005,
+      0.0007,
+      0.001,
+      0.0002,
+      0.0001,
+      0.0001,
+      0.0001
+     ],
+     [
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0002,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0002
+     ],
+     [
+      0.0006,
+      0.0008,
+      0.0006,
+      0.0019,
+      0.0005,
+      0.0004,
+      0.0005,
+      0.0035,
+      0.0026,
+      0.0021,
+      0.0017,
+      0.001,
+      0.0017,
+      0.0021,
+      0.001,
+      0.0016
+     ],
+     [
+      0.0002,
+      0.0002,
+      0.0002,
+      0.0028,
+      0.0002,
+      0.0003,
+      0.0004,
+      0.0001,
+      0.0008,
+      0.0001,
+      0.0001,
+      0.0,
+      0.0001,
+      0.0005,
+      0.0001,
+      0.0012
+     ],
+     [
+      0.0007,
+      0.0005,
+      0.0002,
+      0.0001,
+      0.0002,
+      0.0005,
+      0.0004,
+      0.0005,
+      0.0001,
+      0.0001,
+      0.0006,
+      0.0,
+      0.0005,
+      0.0008,
+      0.0007,
+      0.0002
+     ],
+     [
+      0.0004,
+      0.0022,
+      0.0001,
+      0.0005,
+      0.0033,
+      0.0016,
+      0.0002,
+      0.0004,
+      0.0002,
+      0.0002,
+      0.0006,
+      0.0002,
+      0.0005,
+      0.0004,
+      0.0002,
+      0.0003
+     ],
+     [
+      0.0169,
+      0.0045,
+      0.0079,
+      0.0041,
+      0.0028,
+      0.0018,
+      0.003,
+      0.0033,
+      0.0037,
+      0.0016,
+      0.0022,
+      0.0018,
+      0.0012,
+      0.0009,
+      0.0014,
+      0.0008
+     ],
+     [
+      0.0002,
+      0.0006,
+      0.0002,
+      0.0004,
+      0.0005,
+      0.0002,
+      0.0005,
+      0.0004,
+      0.0004,
+      0.0004,
+      0.0004,
+      0.0003,
+      0.0002,
+      0.0001,
+      0.0003,
+      0.0
+     ],
+     [
+      0.0012,
+      0.0014,
+      0.0008,
+      0.0006,
+      0.0006,
+      0.0011,
+      0.0025,
+      0.0006,
+      0.0001,
+      0.0001,
+      0.0033,
+      0.0004,
+      0.0002,
+      0.0001,
+      0.0,
+      0.0002
+     ],
+     [
+      0.0006,
+      0.0003,
+      0.0007,
+      0.0003,
+      0.0006,
+      0.0001,
+      0.0001,
+      0.0022,
+      0.0014,
+      0.0,
+      0.0001,
+      0.0037,
+      0.0004,
+      0.0003,
+      0.0005,
+      0.0003
+     ],
+     [
+      0.0118,
+      0.0158,
+      0.0161,
+      0.0104,
+      0.0036,
+      0.0021,
+      0.0032,
+      0.0021,
+      0.0023,
+      0.0178,
+      0.0308,
+      0.0124,
+      0.1942,
+      0.0153,
+      0.0326,
+      0.0158
+     ],
+     [
+      0.0032,
+      0.0045,
+      0.0023,
+      0.0027,
+      0.0008,
+      0.0001,
+      0.0007,
+      0.0001,
+      0.008,
+      0.0024,
+      0.0019,
+      0.0043,
+      0.0003,
+      0.0004,
+      0.0001,
+      0.0001
+     ],
+     [
+      0.0001,
+      0.001,
+      0.0,
+      0.0005,
+      0.0053,
+      0.0074,
+      0.008,
+      0.0167,
+      0.0079,
+      0.0038,
+      0.0082,
+      0.0002,
+      0.0021,
+      0.0015,
+      0.0156,
+      0.0014
+     ],
+     [
+      0.0003,
+      0.0003,
+      0.003,
+      0.001,
+      0.0033,
+      0.0053,
+      0.0031,
+      0.0046,
+      0.0015,
+      0.0039,
+      0.0038,
+      0.0005,
+      0.0048,
+      0.0045,
+      0.0004,
+      0.0065
+     ],
+     [
+      0.0322,
+      0.0196,
+      0.02,
+      0.0257,
+      0.0048,
+      0.0064,
+      0.0109,
+      0.0488,
+      0.015,
+      0.0185,
+      0.0143,
+      0.0294,
+      0.0009,
+      0.1083,
+      0.0007,
+      0.0003
+     ],
+     [
+      0.001,
+      0.0004,
+      0.0021,
+      0.0005,
+      0.0018,
+      0.0027,
+      0.0013,
+      0.0016,
+      0.0012,
+      0.0007,
+      0.0009,
+      0.0024,
+      0.0002,
+      0.0024,
+      0.0031,
+      0.0012
+     ],
+     [
+      0.0009,
+      0.0005,
+      0.0006,
+      0.0013,
+      0.0035,
+      0.0008,
+      0.0008,
+      0.0006,
+      0.0008,
+      0.0007,
+      0.0384,
+      0.0004,
+      0.0004,
+      0.0003,
+      0.0003,
+      0.0006
+     ],
+     [
+      0.0007,
+      0.0006,
+      0.0006,
+      0.0005,
+      0.0018,
+      0.0097,
+      0.001,
+      0.0045,
+      0.0035,
+      0.0167,
+      0.0007,
+      0.0014,
+      0.0005,
+      0.0025,
+      0.0007,
+      0.002
+     ],
+     [
+      0.0045,
+      0.0007,
+      0.0017,
+      0.0024,
+      0.0053,
+      0.0105,
+      0.0456,
+      0.0088,
+      0.0028,
+      0.0051,
+      0.0051,
+      0.0025,
+      0.006,
+      0.0037,
+      0.0219,
+      0.0089
+     ],
+     [
+      0.0014,
+      0.002,
+      0.0017,
+      0.0011,
+      0.0028,
+      0.0032,
+      0.003,
+      0.0036,
+      0.0011,
+      0.0014,
+      0.0027,
+      0.0027,
+      0.0005,
+      0.0014,
+      0.0006,
+      0.0011
+     ],
+     [
+      0.0081,
+      0.0018,
+      0.0013,
+      0.0025,
+      0.0008,
+      0.0006,
+      0.0005,
+      0.0006,
+      0.0033,
+      0.0006,
+      0.0017,
+      0.0017,
+      0.0009,
+      0.0021,
+      0.001,
+      0.0005
+     ],
+     [
+      0.0004,
+      0.0004,
+      0.001,
+      0.0009,
+      0.0014,
+      0.0046,
+      0.004,
+      0.009,
+      0.0018,
+      0.0032,
+      0.001,
+      0.0051,
+      0.0037,
+      0.0022,
+      0.0005,
+      0.0005
+     ],
+     [
+      0.0027,
+      0.0042,
+      0.0022,
+      0.0054,
+      0.0053,
+      0.005,
+      0.0039,
+      0.0108,
+      0.019,
+      0.0199,
+      0.0332,
+      0.0079,
+      0.0126,
+      0.0169,
+      0.0078,
+      0.0152
+     ],
+     [
+      0.0013,
+      0.0008,
+      0.0009,
+      0.001,
+      0.0009,
+      0.0073,
+      0.0052,
+      0.0023,
+      0.0154,
+      0.0039,
+      0.0124,
+      0.017,
+      0.0056,
+      0.0069,
+      0.0025,
+      0.0065
+     ],
+     [
+      0.0015,
+      0.0023,
+      0.0021,
+      0.001,
+      0.0033,
+      0.0139,
+      0.003,
+      0.0052,
+      0.0008,
+      0.0012,
+      0.001,
+      0.0013,
+      0.0014,
+      0.0018,
+      0.0011,
+      0.001
+     ]
+    ],
+    "rows_per_layer": [
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200
+    ],
+    "r0": 128,
+    "window_max": {
+     "en:0": 42.428,
+     "es:0": 44.928,
+     "python:0": 45.127,
+     "js:0": 45.001,
+     "math:0": 44.119,
+     "en:1": 41.863,
+     "es:1": 43.115,
+     "python:1": 44.679,
+     "js:1": 43.793,
+     "math:1": 44.148
+    },
+    "check_err": 7.2479248046875e-05,
+    "windows": 10,
+    "seconds": 648.6,
+    "by_domain": {
+     "en": {
+      "windows": 2,
+      "ce": 3.32378,
+      "bpb": 1.09618,
+      "max_logit": 42.42811965942383
+     },
+     "es": {
+      "windows": 2,
+      "ce": 2.14561,
+      "bpb": 0.63272,
+      "max_logit": 44.927711486816406
+     },
+     "python": {
+      "windows": 2,
+      "ce": 1.23773,
+      "bpb": 0.41875,
+      "max_logit": 45.126712799072266
+     },
+     "js": {
+      "windows": 2,
+      "ce": 1.26435,
+      "bpb": 0.43432,
+      "max_logit": 45.00132369995117
+     },
+     "math": {
+      "windows": 2,
+      "ce": 1.21489,
+      "bpb": 0.46214,
+      "max_logit": 44.1483154296875
+     }
+    },
+    "seq": 2048,
+    "amp": "none"
+   }
+  },
+  {
+   "path": "/kaggle/input/datasets/<usuario>/ludwig2-respaldo-a2/checkpoint/step_015814",
+   "step": 15814,
+   "tag": "tronco4",
+   "qk_gain_max": 7.890824,
+   "bound": 63.13,
+   "tight_bound": 60.86,
+   "layers": [
+    {
+     "rope": true,
+     "q_max": 1.4309,
+     "q_channel": 49,
+     "k_max": 1.4574,
+     "k_channel": 3,
+     "q_mean": 1.2467,
+     "k_mean": 1.2279,
+     "gain": 2.085283,
+     "bound": 16.68,
+     "tight_bound": 16.13
+    },
+    {
+     "rope": true,
+     "q_max": 1.4221,
+     "q_channel": 55,
+     "k_max": 1.5556,
+     "k_channel": 23,
+     "q_mean": 1.2433,
+     "k_mean": 1.2344,
+     "gain": 2.212253,
+     "bound": 17.7,
+     "tight_bound": 17.7
+    },
+    {
+     "rope": true,
+     "q_max": 1.4728,
+     "q_channel": 50,
+     "k_max": 1.5167,
+     "k_channel": 50,
+     "q_mean": 1.337,
+     "k_mean": 1.3371,
+     "gain": 2.233825,
+     "bound": 17.87,
+     "tight_bound": 17.87
+    },
+    {
+     "rope": false,
+     "q_max": 1.0695,
+     "q_channel": 3,
+     "k_max": 1.0695,
+     "k_channel": 3,
+     "q_mean": 0.9933,
+     "k_mean": 0.9933,
+     "gain": 1.143772,
+     "bound": 9.15,
+     "tight_bound": 9.15
+    },
+    {
+     "rope": true,
+     "q_max": 1.6335,
+     "q_channel": 0,
+     "k_max": 1.5434,
+     "k_channel": 48,
+     "q_mean": 1.3752,
+     "k_mean": 1.3876,
+     "gain": 2.521211,
+     "bound": 20.17,
+     "tight_bound": 19.26
+    },
+    {
+     "rope": true,
+     "q_max": 1.5926,
+     "q_channel": 50,
+     "k_max": 1.5952,
+     "k_channel": 55,
+     "q_mean": 1.4256,
+     "k_mean": 1.4215,
+     "gain": 2.540519,
+     "bound": 20.32,
+     "tight_bound": 20.23
+    },
+    {
+     "rope": true,
+     "q_max": 1.8011,
+     "q_channel": 54,
+     "k_max": 1.7661,
+     "k_channel": 9,
+     "q_mean": 1.466,
+     "k_mean": 1.4479,
+     "gain": 3.180996,
+     "bound": 25.45,
+     "tight_bound": 23.93
+    },
+    {
+     "rope": false,
+     "q_max": 1.8269,
+     "q_channel": 13,
+     "k_max": 1.8271,
+     "k_channel": 13,
+     "q_mean": 1.3036,
+     "k_mean": 1.3036,
+     "gain": 3.337967,
+     "bound": 26.7,
+     "tight_bound": 26.7
+    },
+    {
+     "rope": true,
+     "q_max": 1.6617,
+     "q_channel": 14,
+     "k_max": 1.6408,
+     "k_channel": 9,
+     "q_mean": 1.4254,
+     "k_mean": 1.4182,
+     "gain": 2.72661,
+     "bound": 21.81,
+     "tight_bound": 21.57
+    },
+    {
+     "rope": true,
+     "q_max": 1.7747,
+     "q_channel": 43,
+     "k_max": 1.7853,
+     "k_channel": 11,
+     "q_mean": 1.4971,
+     "k_mean": 1.4809,
+     "gain": 3.168514,
+     "bound": 25.35,
+     "tight_bound": 25.35
+    },
+    {
+     "rope": true,
+     "q_max": 1.7536,
+     "q_channel": 8,
+     "k_max": 1.7577,
+     "k_channel": 22,
+     "q_mean": 1.4742,
+     "k_mean": 1.4674,
+     "gain": 3.082306,
+     "bound": 24.66,
+     "tight_bound": 23.93
+    },
+    {
+     "rope": false,
+     "q_max": 1.705,
+     "q_channel": 61,
+     "k_max": 1.7051,
+     "k_channel": 61,
+     "q_mean": 1.5499,
+     "k_mean": 1.5499,
+     "gain": 2.907339,
+     "bound": 23.26,
+     "tight_bound": 23.26
+    },
+    {
+     "rope": true,
+     "q_max": 1.853,
+     "q_channel": 48,
+     "k_max": 1.8681,
+     "k_channel": 16,
+     "q_mean": 1.5288,
+     "k_mean": 1.499,
+     "gain": 3.461587,
+     "bound": 27.69,
+     "tight_bound": 27.69
+    },
+    {
+     "rope": true,
+     "q_max": 1.784,
+     "q_channel": 20,
+     "k_max": 1.7558,
+     "k_channel": 53,
+     "q_mean": 1.4896,
+     "k_mean": 1.466,
+     "gain": 3.132319,
+     "bound": 25.06,
+     "tight_bound": 24.91
+    },
+    {
+     "rope": true,
+     "q_max": 1.7687,
+     "q_channel": 54,
+     "k_max": 1.7902,
+     "k_channel": 22,
+     "q_mean": 1.471,
+     "k_mean": 1.458,
+     "gain": 3.166307,
+     "bound": 25.33,
+     "tight_bound": 25.33
+    },
+    {
+     "rope": false,
+     "q_max": 1.8082,
+     "q_channel": 11,
+     "k_max": 1.8083,
+     "k_channel": 11,
+     "q_mean": 1.7393,
+     "k_mean": 1.7394,
+     "gain": 3.269827,
+     "bound": 26.16,
+     "tight_bound": 26.16
+    },
+    {
+     "rope": true,
+     "q_max": 1.7591,
+     "q_channel": 50,
+     "k_max": 1.7303,
+     "k_channel": 46,
+     "q_mean": 1.5073,
+     "k_mean": 1.4699,
+     "gain": 3.043733,
+     "bound": 24.35,
+     "tight_bound": 23.75
+    },
+    {
+     "rope": true,
+     "q_max": 1.8183,
+     "q_channel": 43,
+     "k_max": 1.8785,
+     "k_channel": 49,
+     "q_mean": 1.5543,
+     "k_mean": 1.5345,
+     "gain": 3.415825,
+     "bound": 27.33,
+     "tight_bound": 26.29
+    },
+    {
+     "rope": true,
+     "q_max": 1.7723,
+     "q_channel": 53,
+     "k_max": 1.763,
+     "k_channel": 44,
+     "q_mean": 1.4606,
+     "k_mean": 1.4182,
+     "gain": 3.12451,
+     "bound": 25.0,
+     "tight_bound": 23.58
+    },
+    {
+     "rope": false,
+     "q_max": 1.6887,
+     "q_channel": 3,
+     "k_max": 1.6884,
+     "k_channel": 3,
+     "q_mean": 1.6233,
+     "k_mean": 1.6232,
+     "gain": 2.851356,
+     "bound": 22.81,
+     "tight_bound": 22.81
+    },
+    {
+     "rope": true,
+     "q_max": 1.7121,
+     "q_channel": 46,
+     "k_max": 1.7583,
+     "k_channel": 13,
+     "q_mean": 1.4425,
+     "k_mean": 1.4191,
+     "gain": 3.010336,
+     "bound": 24.08,
+     "tight_bound": 23.43
+    },
+    {
+     "rope": true,
+     "q_max": 1.8006,
+     "q_channel": 41,
+     "k_max": 1.862,
+     "k_channel": 41,
+     "q_mean": 1.494,
+     "k_mean": 1.4666,
+     "gain": 3.352843,
+     "bound": 26.82,
+     "tight_bound": 26.82
+    },
+    {
+     "rope": true,
+     "q_max": 1.933,
+     "q_channel": 11,
+     "k_max": 1.9909,
+     "k_channel": 11,
+     "q_mean": 1.5682,
+     "k_mean": 1.5411,
+     "gain": 3.848413,
+     "bound": 30.79,
+     "tight_bound": 30.79
+    },
+    {
+     "rope": false,
+     "q_max": 1.8882,
+     "q_channel": 56,
+     "k_max": 1.8884,
+     "k_channel": 56,
+     "q_mean": 1.5616,
+     "k_mean": 1.5617,
+     "gain": 3.56554,
+     "bound": 28.52,
+     "tight_bound": 28.52
+    },
+    {
+     "rope": true,
+     "q_max": 2.7272,
+     "q_channel": 31,
+     "k_max": 2.7407,
+     "k_channel": 31,
+     "q_mean": 1.4915,
+     "k_mean": 1.4389,
+     "gain": 7.474518,
+     "bound": 59.8,
+     "tight_bound": 59.8
+    },
+    {
+     "rope": true,
+     "q_max": 2.888,
+     "q_channel": 60,
+     "k_max": 2.7322,
+     "k_channel": 54,
+     "q_mean": 1.674,
+     "k_mean": 1.6572,
+     "gain": 7.890824,
+     "bound": 63.13,
+     "tight_bound": 60.86
+    }
+   ],
+   "read_s": 0.6,
+   "logits": {
+    "max_logit": [
+     [
+      10.763,
+      11.495,
+      12.407,
+      10.877,
+      10.913,
+      11.403,
+      12.046,
+      11.719,
+      11.242,
+      10.565,
+      10.602,
+      10.486,
+      10.412,
+      10.738,
+      12.577,
+      10.614
+     ],
+     [
+      10.904,
+      10.058,
+      11.247,
+      10.666,
+      10.022,
+      10.338,
+      9.859,
+      10.007,
+      10.579,
+      10.162,
+      8.836,
+      11.642,
+      10.282,
+      10.523,
+      9.847,
+      10.576
+     ],
+     [
+      11.873,
+      11.857,
+      12.026,
+      12.198,
+      11.676,
+      11.543,
+      11.585,
+      11.796,
+      12.038,
+      11.745,
+      12.053,
+      12.407,
+      11.331,
+      11.623,
+      11.511,
+      11.105
+     ],
+     [
+      6.625,
+      6.613,
+      6.931,
+      6.328,
+      7.249,
+      7.404,
+      7.412,
+      6.874,
+      7.106,
+      6.843,
+      7.137,
+      6.761,
+      5.87,
+      6.113,
+      7.814,
+      4.677
+     ],
+     [
+      11.176,
+      13.453,
+      11.201,
+      9.296,
+      9.946,
+      11.146,
+      11.364,
+      12.604,
+      12.212,
+      12.598,
+      15.834,
+      12.484,
+      12.635,
+      11.648,
+      14.1,
+      9.597
+     ],
+     [
+      11.317,
+      12.101,
+      12.895,
+      12.785,
+      13.816,
+      12.519,
+      12.498,
+      11.013,
+      13.659,
+      13.989,
+      11.95,
+      13.666,
+      13.394,
+      12.113,
+      13.941,
+      13.143
+     ],
+     [
+      16.345,
+      8.833,
+      12.723,
+      14.625,
+      12.512,
+      12.336,
+      13.977,
+      14.498,
+      14.248,
+      13.897,
+      13.44,
+      13.433,
+      13.451,
+      14.807,
+      14.198,
+      13.573
+     ],
+     [
+      10.995,
+      9.839,
+      10.214,
+      10.157,
+      10.024,
+      9.921,
+      10.036,
+      10.203,
+      15.3,
+      12.876,
+      12.286,
+      12.314,
+      10.978,
+      11.198,
+      11.707,
+      11.047
+     ],
+     [
+      13.137,
+      11.102,
+      15.114,
+      11.531,
+      13.32,
+      13.156,
+      11.693,
+      12.237,
+      11.903,
+      13.319,
+      12.649,
+      12.592,
+      12.852,
+      13.363,
+      14.124,
+      14.199
+     ],
+     [
+      16.87,
+      13.31,
+      16.768,
+      14.56,
+      15.95,
+      16.351,
+      15.65,
+      15.525,
+      15.228,
+      15.864,
+      13.213,
+      13.317,
+      14.031,
+      13.7,
+      14.776,
+      14.88
+     ],
+     [
+      15.825,
+      13.741,
+      14.426,
+      14.577,
+      13.03,
+      15.799,
+      14.272,
+      10.26,
+      11.935,
+      13.647,
+      13.335,
+      13.646,
+      13.702,
+      14.448,
+      14.125,
+      14.38
+     ],
+     [
+      16.164,
+      14.434,
+      15.549,
+      14.633,
+      14.001,
+      14.837,
+      14.24,
+      14.181,
+      15.919,
+      16.775,
+      18.031,
+      13.745,
+      17.101,
+      18.928,
+      13.854,
+      13.928
+     ],
+     [
+      14.798,
+      15.306,
+      17.485,
+      17.708,
+      15.379,
+      15.217,
+      14.782,
+      14.999,
+      11.751,
+      16.169,
+      18.249,
+      18.556,
+      13.224,
+      15.476,
+      15.086,
+      15.175
+     ],
+     [
+      14.171,
+      15.05,
+      13.253,
+      16.032,
+      12.955,
+      13.189,
+      19.677,
+      14.143,
+      14.856,
+      15.948,
+      14.142,
+      14.337,
+      15.241,
+      17.189,
+      16.705,
+      15.421
+     ],
+     [
+      15.555,
+      15.165,
+      12.202,
+      10.544,
+      14.683,
+      18.701,
+      13.437,
+      13.915,
+      13.11,
+      13.076,
+      17.575,
+      12.739,
+      17.025,
+      15.991,
+      14.642,
+      15.029
+     ],
+     [
+      21.392,
+      14.149,
+      14.005,
+      22.514,
+      20.34,
+      20.043,
+      20.146,
+      20.402,
+      14.916,
+      21.907,
+      15.345,
+      16.598,
+      19.835,
+      16.868,
+      19.297,
+      20.575
+     ],
+     [
+      14.1,
+      15.951,
+      14.256,
+      15.891,
+      15.366,
+      15.688,
+      17.108,
+      14.453,
+      18.028,
+      16.194,
+      14.402,
+      13.091,
+      15.099,
+      17.315,
+      18.633,
+      16.625
+     ],
+     [
+      18.073,
+      16.507,
+      15.332,
+      17.616,
+      17.983,
+      15.197,
+      16.393,
+      16.794,
+      16.24,
+      16.46,
+      14.851,
+      16.256,
+      15.918,
+      15.363,
+      15.471,
+      16.108
+     ],
+     [
+      15.265,
+      14.714,
+      15.338,
+      15.614,
+      14.22,
+      14.109,
+      14.674,
+      15.093,
+      13.578,
+      13.935,
+      14.73,
+      15.049,
+      14.665,
+      16.327,
+      14.172,
+      16.397
+     ],
+     [
+      16.509,
+      17.222,
+      16.989,
+      16.735,
+      17.958,
+      18.152,
+      16.705,
+      15.528,
+      17.348,
+      18.148,
+      16.531,
+      15.543,
+      18.485,
+      17.305,
+      15.7,
+      16.718
+     ],
+     [
+      13.937,
+      11.6,
+      12.485,
+      13.958,
+      13.86,
+      15.393,
+      12.621,
+      14.038,
+      11.966,
+      13.056,
+      13.32,
+      12.781,
+      14.412,
+      13.821,
+      14.647,
+      14.288
+     ],
+     [
+      15.701,
+      15.219,
+      13.971,
+      13.436,
+      15.094,
+      15.001,
+      12.716,
+      12.795,
+      17.031,
+      15.271,
+      16.276,
+      16.307,
+      14.542,
+      13.726,
+      14.522,
+      15.436
+     ],
+     [
+      15.828,
+      16.885,
+      16.588,
+      17.86,
+      15.747,
+      14.397,
+      14.05,
+      15.9,
+      15.645,
+      17.212,
+      15.732,
+      19.061,
+      16.712,
+      16.522,
+      15.063,
+      15.966
+     ],
+     [
+      16.156,
+      15.373,
+      11.528,
+      15.716,
+      16.009,
+      14.151,
+      13.99,
+      15.247,
+      13.779,
+      19.774,
+      13.671,
+      15.316,
+      16.1,
+      14.446,
+      14.591,
+      16.048
+     ],
+     [
+      18.687,
+      17.337,
+      20.072,
+      17.83,
+      46.984,
+      25.914,
+      37.672,
+      19.578,
+      24.396,
+      22.344,
+      18.231,
+      28.482,
+      14.408,
+      13.745,
+      18.762,
+      15.271
+     ],
+     [
+      27.183,
+      25.916,
+      30.61,
+      33.186,
+      35.683,
+      35.648,
+      18.861,
+      34.313,
+      36.443,
+      48.336,
+      37.447,
+      44.212,
+      26.162,
+      24.367,
+      25.168,
+      24.59
+     ]
+    ],
+    "at": [
+     [
+      {
+       "window": "js:1",
+       "query": 418,
+       "key": 416
+      },
+      {
+       "window": "en:1",
+       "query": 362,
+       "key": 361
+      },
+      {
+       "window": "es:1",
+       "query": 655,
+       "key": 654
+      },
+      {
+       "window": "python:1",
+       "query": 728,
+       "key": 721
+      },
+      {
+       "window": "js:1",
+       "query": 1467,
+       "key": 1463
+      },
+      {
+       "window": "js:1",
+       "query": 1292,
+       "key": 1289
+      },
+      {
+       "window": "math:1",
+       "query": 1732,
+       "key": 1728
+      },
+      {
+       "window": "js:1",
+       "query": 1838,
+       "key": 1837
+      },
+      {
+       "window": "js:1",
+       "query": 1114,
+       "key": 1110
+      },
+      {
+       "window": "js:1",
+       "query": 1533,
+       "key": 1514
+      },
+      {
+       "window": "js:1",
+       "query": 524,
+       "key": 521
+      },
+      {
+       "window": "math:1",
+       "query": 136,
+       "key": 134
+      },
+      {
+       "window": "es:1",
+       "query": 854,
+       "key": 834
+      },
+      {
+       "window": "python:1",
+       "query": 1098,
+       "key": 1097
+      },
+      {
+       "window": "js:1",
+       "query": 1619,
+       "key": 1615
+      },
+      {
+       "window": "js:1",
+       "query": 225,
+       "key": 60
+      }
+     ],
+     [
+      {
+       "window": "math:1",
+       "query": 474,
+       "key": 473
+      },
+      {
+       "window": "js:1",
+       "query": 1409,
+       "key": 1405
+      },
+      {
+       "window": "python:0",
+       "query": 1936,
+       "key": 1929
+      },
+      {
+       "window": "math:0",
+       "query": 845,
+       "key": 844
+      },
+      {
+       "window": "js:1",
+       "query": 804,
+       "key": 802
+      },
+      {
+       "window": "js:1",
+       "query": 836,
+       "key": 835
+      },
+      {
+       "window": "python:1",
+       "query": 769,
+       "key": 764
+      },
+      {
+       "window": "en:0",
+       "query": 802,
+       "key": 800
+      },
+      {
+       "window": "math:1",
+       "query": 1046,
+       "key": 1045
+      },
+      {
+       "window": "math:0",
+       "query": 1695,
+       "key": 1692
+      },
+      {
+       "window": "en:1",
+       "query": 1574,
+       "key": 520
+      },
+      {
+       "window": "js:1",
+       "query": 817,
+       "key": 816
+      },
+      {
+       "window": "js:1",
+       "query": 1743,
+       "key": 1741
+      },
+      {
+       "window": "en:0",
+       "query": 451,
+       "key": 448
+      },
+      {
+       "window": "js:1",
+       "query": 736,
+       "key": 733
+      },
+      {
+       "window": "js:1",
+       "query": 818,
+       "key": 802
+      }
+     ],
+     [
+      {
+       "window": "js:1",
+       "query": 1116,
+       "key": 1114
+      },
+      {
+       "window": "js:1",
+       "query": 1039,
+       "key": 1035
+      },
+      {
+       "window": "en:1",
+       "query": 1479,
+       "key": 1478
+      },
+      {
+       "window": "es:1",
+       "query": 1919,
+       "key": 1915
+      },
+      {
+       "window": "math:0",
+       "query": 506,
+       "key": 499
+      },
+      {
+       "window": "es:1",
+       "query": 1567,
+       "key": 1563
+      },
+      {
+       "window": "js:1",
+       "query": 837,
+       "key": 836
+      },
+      {
+       "window": "python:1",
+       "query": 1714,
+       "key": 1704
+      },
+      {
+       "window": "js:1",
+       "query": 751,
+       "key": 747
+      },
+      {
+       "window": "math:0",
+       "query": 815,
+       "key": 812
+      },
+      {
+       "window": "js:1",
+       "query": 129,
+       "key": 127
+      },
+      {
+       "window": "math:0",
+       "query": 520,
+       "key": 518
+      },
+      {
+       "window": "math:0",
+       "query": 532,
+       "key": 528
+      },
+      {
+       "window": "js:0",
+       "query": 716,
+       "key": 711
+      },
+      {
+       "window": "en:1",
+       "query": 969,
+       "key": 968
+      },
+      {
+       "window": "python:1",
+       "query": 751,
+       "key": 749
+      }
+     ],
+     [
+      {
+       "window": "python:1",
+       "query": 1330,
+       "key": 1324
+      },
+      {
+       "window": "python:1",
+       "query": 1928,
+       "key": 1329
+      },
+      {
+       "window": "js:1",
+       "query": 140,
+       "key": 107
+      },
+      {
+       "window": "math:1",
+       "query": 311,
+       "key": 79
+      },
+      {
+       "window": "math:0",
+       "query": 2024,
+       "key": 23
+      },
+      {
+       "window": "math:0",
+       "query": 1293,
+       "key": 41
+      },
+      {
+       "window": "js:1",
+       "query": 1146,
+       "key": 749
+      },
+      {
+       "window": "math:0",
+       "query": 2047,
+       "key": 1998
+      },
+      {
+       "window": "python:1",
+       "query": 1999,
+       "key": 1324
+      },
+      {
+       "window": "js:0",
+       "query": 520,
+       "key": 289
+      },
+      {
+       "window": "js:1",
+       "query": 1349,
+       "key": 1014
+      },
+      {
+       "window": "en:0",
+       "query": 1070,
+       "key": 697
+      },
+      {
+       "window": "math:0",
+       "query": 1402,
+       "key": 1327
+      },
+      {
+       "window": "js:1",
+       "query": 1523,
+       "key": 1497
+      },
+      {
+       "window": "js:0",
+       "query": 284,
+       "key": 235
+      },
+      {
+       "window": "js:1",
+       "query": 847,
+       "key": 847
+      }
+     ],
+     [
+      {
+       "window": "math:0",
+       "query": 1477,
+       "key": 1469
+      },
+      {
+       "window": "es:1",
+       "query": 759,
+       "key": 755
+      },
+      {
+       "window": "js:1",
+       "query": 1783,
+       "key": 1782
+      },
+      {
+       "window": "en:0",
+       "query": 1977,
+       "key": 639
+      },
+      {
+       "window": "js:0",
+       "query": 801,
+       "key": 799
+      },
+      {
+       "window": "python:1",
+       "query": 755,
+       "key": 749
+      },
+      {
+       "window": "js:1",
+       "query": 1698,
+       "key": 1691
+      },
+      {
+       "window": "es:0",
+       "query": 1752,
+       "key": 1751
+      },
+      {
+       "window": "en:0",
+       "query": 512,
+       "key": 511
+      },
+      {
+       "window": "js:1",
+       "query": 1091,
+       "key": 1081
+      },
+      {
+       "window": "js:1",
+       "query": 1480,
+       "key": 1479
+      },
+      {
+       "window": "python:1",
+       "query": 862,
+       "key": 860
+      },
+      {
+       "window": "js:1",
+       "query": 751,
+       "key": 747
+      },
+      {
+       "window": "math:0",
+       "query": 1998,
+       "key": 1998
+      },
+      {
+       "window": "python:1",
+       "query": 786,
+       "key": 785
+      },
+      {
+       "window": "es:0",
+       "query": 509,
+       "key": 509
+      }
+     ],
+     [
+      {
+       "window": "js:1",
+       "query": 1700,
+       "key": 1691
+      },
+      {
+       "window": "python:1",
+       "query": 1362,
+       "key": 1329
+      },
+      {
+       "window": "en:1",
+       "query": 1820,
+       "key": 1818
+      },
+      {
+       "window": "en:0",
+       "query": 1166,
+       "key": 1163
+      },
+      {
+       "window": "es:0",
+       "query": 1289,
+       "key": 1288
+      },
+      {
+       "window": "math:0",
+       "query": 1567,
+       "key": 1562
+      },
+      {
+       "window": "math:0",
+       "query": 814,
+       "key": 811
+      },
+      {
+       "window": "es:1",
+       "query": 848,
+       "key": 830
+      },
+      {
+       "window": "js:0",
+       "query": 472,
+       "key": 471
+      },
+      {
+       "window": "python:1",
+       "query": 1549,
+       "key": 1548
+      },
+      {
+       "window": "math:1",
+       "query": 357,
+       "key": 356
+      },
+      {
+       "window": "en:0",
+       "query": 1796,
+       "key": 1795
+      },
+      {
+       "window": "js:1",
+       "query": 799,
+       "key": 784
+      },
+      {
+       "window": "js:1",
+       "query": 1205,
+       "key": 1192
+      },
+      {
+       "window": "js:1",
+       "query": 1392,
+       "key": 1388
+      },
+      {
+       "window": "python:0",
+       "query": 1215,
+       "key": 1211
+      }
+     ],
+     [
+      {
+       "window": "math:0",
+       "query": 2040,
+       "key": 2039
+      },
+      {
+       "window": "math:0",
+       "query": 1426,
+       "key": 1306
+      },
+      {
+       "window": "en:0",
+       "query": 1292,
+       "key": 1289
+      },
+      {
+       "window": "es:1",
+       "query": 1964,
+       "key": 1960
+      },
+      {
+       "window": "es:1",
+       "query": 1789,
+       "key": 1749
+      },
+      {
+       "window": "js:1",
+       "query": 1695,
+       "key": 1691
+      },
+      {
+       "window": "js:1",
+       "query": 1560,
+       "key": 1554
+      },
+      {
+       "window": "math:0",
+       "query": 219,
+       "key": 215
+      },
+      {
+       "window": "en:0",
+       "query": 1035,
+       "key": 1033
+      },
+      {
+       "window": "es:0",
+       "query": 1834,
+       "key": 1831
+      },
+      {
+       "window": "math:0",
+       "query": 1386,
+       "key": 1365
+      },
+      {
+       "window": "js:0",
+       "query": 299,
+       "key": 288
+      },
+      {
+       "window": "es:0",
+       "query": 510,
+       "key": 507
+      },
+      {
+       "window": "js:1",
+       "query": 1043,
+       "key": 1016
+      },
+      {
+       "window": "js:1",
+       "query": 1322,
+       "key": 1316
+      },
+      {
+       "window": "es:1",
+       "query": 1552,
+       "key": 1529
+      }
+     ],
+     [
+      {
+       "window": "math:0",
+       "query": 2007,
+       "key": 1999
+      },
+      {
+       "window": "js:1",
+       "query": 1709,
+       "key": 1704
+      },
+      {
+       "window": "js:1",
+       "query": 1506,
+       "key": 1494
+      },
+      {
+       "window": "js:1",
+       "query": 2011,
+       "key": 1792
+      },
+      {
+       "window": "js:1",
+       "query": 1950,
+       "key": 1709
+      },
+      {
+       "window": "en:0",
+       "query": 1867,
+       "key": 1823
+      },
+      {
+       "window": "en:0",
+       "query": 1821,
+       "key": 1812
+      },
+      {
+       "window": "js:1",
+       "query": 1816,
+       "key": 1793
+      },
+      {
+       "window": "en:0",
+       "query": 1858,
+       "key": 1796
+      },
+      {
+       "window": "math:0",
+       "query": 1999,
+       "key": 1999
+      },
+      {
+       "window": "js:1",
+       "query": 1692,
+       "key": 1691
+      },
+      {
+       "window": "js:1",
+       "query": 1696,
+       "key": 1691
+      },
+      {
+       "window": "math:0",
+       "query": 2003,
+       "key": 1999
+      },
+      {
+       "window": "js:1",
+       "query": 1953,
+       "key": 1811
+      },
+      {
+       "window": "js:1",
+       "query": 1828,
+       "key": 1811
+      },
+      {
+       "window": "js:1",
+       "query": 1851,
+       "key": 1733
+      }
+     ],
+     [
+      {
+       "window": "es:0",
+       "query": 1951,
+       "key": 1950
+      },
+      {
+       "window": "math:0",
+       "query": 1404,
+       "key": 1365
+      },
+      {
+       "window": "en:0",
+       "query": 1943,
+       "key": 1942
+      },
+      {
+       "window": "es:1",
+       "query": 244,
+       "key": 244
+      },
+      {
+       "window": "es:0",
+       "query": 1366,
+       "key": 1361
+      },
+      {
+       "window": "math:0",
+       "query": 1053,
+       "key": 1050
+      },
+      {
+       "window": "js:1",
+       "query": 1789,
+       "key": 1786
+      },
+      {
+       "window": "es:1",
+       "query": 765,
+       "key": 750
+      },
+      {
+       "window": "math:0",
+       "query": 2035,
+       "key": 2002
+      },
+      {
+       "window": "js:0",
+       "query": 492,
+       "key": 491
+      },
+      {
+       "window": "python:0",
+       "query": 1688,
+       "key": 1660
+      },
+      {
+       "window": "en:0",
+       "query": 734,
+       "key": 724
+      },
+      {
+       "window": "en:1",
+       "query": 68,
+       "key": 67
+      },
+      {
+       "window": "math:0",
+       "query": 1662,
+       "key": 1661
+      },
+      {
+       "window": "math:1",
+       "query": 104,
+       "key": 104
+      },
+      {
+       "window": "python:0",
+       "query": 2017,
+       "key": 2017
+      }
+     ],
+     [
+      {
+       "window": "python:0",
+       "query": 1514,
+       "key": 1500
+      },
+      {
+       "window": "en:0",
+       "query": 309,
+       "key": 309
+      },
+      {
+       "window": "math:1",
+       "query": 749,
+       "key": 738
+      },
+      {
+       "window": "js:1",
+       "query": 1034,
+       "key": 1024
+      },
+      {
+       "window": "js:0",
+       "query": 1187,
+       "key": 1094
+      },
+      {
+       "window": "js:0",
+       "query": 223,
+       "key": 199
+      },
+      {
+       "window": "js:1",
+       "query": 1034,
+       "key": 1023
+      },
+      {
+       "window": "js:0",
+       "query": 1770,
+       "key": 1762
+      },
+      {
+       "window": "python:0",
+       "query": 1515,
+       "key": 1485
+      },
+      {
+       "window": "math:1",
+       "query": 1397,
+       "key": 1383
+      },
+      {
+       "window": "math:0",
+       "query": 2002,
+       "key": 2002
+      },
+      {
+       "window": "en:0",
+       "query": 1050,
+       "key": 1046
+      },
+      {
+       "window": "math:1",
+       "query": 1672,
+       "key": 1670
+      },
+      {
+       "window": "en:0",
+       "query": 664,
+       "key": 662
+      },
+      {
+       "window": "math:1",
+       "query": 1823,
+       "key": 1818
+      },
+      {
+       "window": "es:0",
+       "query": 398,
+       "key": 394
+      }
+     ],
+     [
+      {
+       "window": "es:0",
+       "query": 6,
+       "key": 6
+      },
+      {
+       "window": "es:0",
+       "query": 1452,
+       "key": 1451
+      },
+      {
+       "window": "js:1",
+       "query": 1701,
+       "key": 1694
+      },
+      {
+       "window": "math:0",
+       "query": 1506,
+       "key": 1501
+      },
+      {
+       "window": "math:1",
+       "query": 1355,
+       "key": 1353
+      },
+      {
+       "window": "math:0",
+       "query": 1429,
+       "key": 1428
+      },
+      {
+       "window": "python:1",
+       "query": 2025,
+       "key": 2023
+      },
+      {
+       "window": "js:0",
+       "query": 958,
+       "key": 948
+      },
+      {
+       "window": "js:1",
+       "query": 800,
+       "key": 731
+      },
+      {
+       "window": "js:1",
+       "query": 745,
+       "key": 742
+      },
+      {
+       "window": "js:1",
+       "query": 1467,
+       "key": 1463
+      },
+      {
+       "window": "js:1",
+       "query": 1807,
+       "key": 1802
+      },
+      {
+       "window": "js:1",
+       "query": 2044,
+       "key": 2042
+      },
+      {
+       "window": "python:1",
+       "query": 719,
+       "key": 716
+      },
+      {
+       "window": "js:1",
+       "query": 1774,
+       "key": 1772
+      },
+      {
+       "window": "es:1",
+       "query": 1668,
+       "key": 1667
+      }
+     ],
+     [
+      {
+       "window": "python:1",
+       "query": 1963,
+       "key": 1405
+      },
+      {
+       "window": "js:1",
+       "query": 1888,
+       "key": 1821
+      },
+      {
+       "window": "python:1",
+       "query": 1929,
+       "key": 1371
+      },
+      {
+       "window": "js:1",
+       "query": 1951,
+       "key": 1951
+      },
+      {
+       "window": "en:0",
+       "query": 2023,
+       "key": 1856
+      },
+      {
+       "window": "js:0",
+       "query": 1723,
+       "key": 1335
+      },
+      {
+       "window": "en:0",
+       "query": 1860,
+       "key": 1798
+      },
+      {
+       "window": "js:1",
+       "query": 1892,
+       "key": 1694
+      },
+      {
+       "window": "en:0",
+       "query": 1793,
+       "key": 1448
+      },
+      {
+       "window": "js:0",
+       "query": 1752,
+       "key": 1182
+      },
+      {
+       "window": "js:0",
+       "query": 1657,
+       "key": 1089
+      },
+      {
+       "window": "math:0",
+       "query": 2012,
+       "key": 2003
+      },
+      {
+       "window": "en:1",
+       "query": 87,
+       "key": 0
+      },
+      {
+       "window": "math:0",
+       "query": 286,
+       "key": 38
+      },
+      {
+       "window": "math:0",
+       "query": 548,
+       "key": 500
+      },
+      {
+       "window": "js:1",
+       "query": 1604,
+       "key": 1495
+      }
+     ],
+     [
+      {
+       "window": "python:1",
+       "query": 963,
+       "key": 941
+      },
+      {
+       "window": "js:1",
+       "query": 66,
+       "key": 60
+      },
+      {
+       "window": "es:1",
+       "query": 1409,
+       "key": 1301
+      },
+      {
+       "window": "js:1",
+       "query": 1261,
+       "key": 1226
+      },
+      {
+       "window": "python:0",
+       "query": 1461,
+       "key": 1443
+      },
+      {
+       "window": "es:0",
+       "query": 636,
+       "key": 631
+      },
+      {
+       "window": "js:1",
+       "query": 1615,
+       "key": 1592
+      },
+      {
+       "window": "python:0",
+       "query": 1372,
+       "key": 1356
+      },
+      {
+       "window": "math:0",
+       "query": 1315,
+       "key": 1306
+      },
+      {
+       "window": "python:1",
+       "query": 978,
+       "key": 936
+      },
+      {
+       "window": "python:0",
+       "query": 1703,
+       "key": 1694
+      },
+      {
+       "window": "python:0",
+       "query": 1210,
+       "key": 1204
+      },
+      {
+       "window": "python:1",
+       "query": 923,
+       "key": 923
+      },
+      {
+       "window": "python:1",
+       "query": 1137,
+       "key": 1125
+      },
+      {
+       "window": "js:1",
+       "query": 1036,
+       "key": 1024
+      },
+      {
+       "window": "python:1",
+       "query": 822,
+       "key": 818
+      }
+     ],
+     [
+      {
+       "window": "python:0",
+       "query": 296,
+       "key": 285
+      },
+      {
+       "window": "math:1",
+       "query": 953,
+       "key": 942
+      },
+      {
+       "window": "math:1",
+       "query": 1536,
+       "key": 1534
+      },
+      {
+       "window": "js:1",
+       "query": 1088,
+       "key": 1084
+      },
+      {
+       "window": "js:1",
+       "query": 1255,
+       "key": 1253
+      },
+      {
+       "window": "math:0",
+       "query": 1582,
+       "key": 1318
+      },
+      {
+       "window": "js:0",
+       "query": 1047,
+       "key": 854
+      },
+      {
+       "window": "math:0",
+       "query": 2005,
+       "key": 2003
+      },
+      {
+       "window": "js:1",
+       "query": 1126,
+       "key": 1086
+      },
+      {
+       "window": "math:0",
+       "query": 835,
+       "key": 807
+      },
+      {
+       "window": "es:0",
+       "query": 641,
+       "key": 631
+      },
+      {
+       "window": "js:0",
+       "query": 428,
+       "key": 422
+      },
+      {
+       "window": "js:1",
+       "query": 654,
+       "key": 634
+      },
+      {
+       "window": "js:1",
+       "query": 1078,
+       "key": 1044
+      },
+      {
+       "window": "js:1",
+       "query": 800,
+       "key": 753
+      },
+      {
+       "window": "js:1",
+       "query": 2023,
+       "key": 2015
+      }
+     ],
+     [
+      {
+       "window": "es:0",
+       "query": 642,
+       "key": 640
+      },
+      {
+       "window": "es:1",
+       "query": 1025,
+       "key": 994
+      },
+      {
+       "window": "math:0",
+       "query": 1071,
+       "key": 1060
+      },
+      {
+       "window": "math:1",
+       "query": 868,
+       "key": 860
+      },
+      {
+       "window": "python:1",
+       "query": 1195,
+       "key": 1164
+      },
+      {
+       "window": "js:1",
+       "query": 710,
+       "key": 549
+      },
+      {
+       "window": "es:1",
+       "query": 1166,
+       "key": 1165
+      },
+      {
+       "window": "python:1",
+       "query": 1317,
+       "key": 1312
+      },
+      {
+       "window": "es:0",
+       "query": 515,
+       "key": 510
+      },
+      {
+       "window": "es:0",
+       "query": 480,
+       "key": 474
+      },
+      {
+       "window": "math:1",
+       "query": 1964,
+       "key": 1953
+      },
+      {
+       "window": "math:0",
+       "query": 1582,
+       "key": 1579
+      },
+      {
+       "window": "js:1",
+       "query": 1712,
+       "key": 1692
+      },
+      {
+       "window": "en:0",
+       "query": 1414,
+       "key": 1401
+      },
+      {
+       "window": "en:0",
+       "query": 712,
+       "key": 702
+      },
+      {
+       "window": "js:1",
+       "query": 863,
+       "key": 863
+      }
+     ],
+     [
+      {
+       "window": "python:0",
+       "query": 2016,
+       "key": 1811
+      },
+      {
+       "window": "js:1",
+       "query": 1691,
+       "key": 1691
+      },
+      {
+       "window": "python:0",
+       "query": 2041,
+       "key": 1836
+      },
+      {
+       "window": "python:1",
+       "query": 1656,
+       "key": 1399
+      },
+      {
+       "window": "js:1",
+       "query": 1610,
+       "key": 1574
+      },
+      {
+       "window": "js:1",
+       "query": 1365,
+       "key": 1216
+      },
+      {
+       "window": "js:1",
+       "query": 1919,
+       "key": 1709
+      },
+      {
+       "window": "js:1",
+       "query": 1365,
+       "key": 1216
+      },
+      {
+       "window": "math:0",
+       "query": 2006,
+       "key": 1999
+      },
+      {
+       "window": "python:0",
+       "query": 2045,
+       "key": 1840
+      },
+      {
+       "window": "en:0",
+       "query": 665,
+       "key": 665
+      },
+      {
+       "window": "js:1",
+       "query": 1922,
+       "key": 1748
+      },
+      {
+       "window": "en:1",
+       "query": 1230,
+       "key": 1054
+      },
+      {
+       "window": "js:1",
+       "query": 1492,
+       "key": 1245
+      },
+      {
+       "window": "math:0",
+       "query": 1443,
+       "key": 1328
+      },
+      {
+       "window": "js:1",
+       "query": 1787,
+       "key": 1784
+      }
+     ],
+     [
+      {
+       "window": "math:0",
+       "query": 1974,
+       "key": 1974
+      },
+      {
+       "window": "js:1",
+       "query": 1701,
+       "key": 1695
+      },
+      {
+       "window": "python:0",
+       "query": 1135,
+       "key": 1129
+      },
+      {
+       "window": "python:1",
+       "query": 1687,
+       "key": 1679
+      },
+      {
+       "window": "es:1",
+       "query": 1437,
+       "key": 1436
+      },
+      {
+       "window": "python:0",
+       "query": 1130,
+       "key": 1085
+      },
+      {
+       "window": "es:1",
+       "query": 1233,
+       "key": 1208
+      },
+      {
+       "window": "js:0",
+       "query": 12,
+       "key": 0
+      },
+      {
+       "window": "js:1",
+       "query": 767,
+       "key": 754
+      },
+      {
+       "window": "es:1",
+       "query": 1202,
+       "key": 1091
+      },
+      {
+       "window": "en:0",
+       "query": 1693,
+       "key": 1688
+      },
+      {
+       "window": "math:0",
+       "query": 1983,
+       "key": 1976
+      },
+      {
+       "window": "js:1",
+       "query": 1003,
+       "key": 1001
+      },
+      {
+       "window": "js:1",
+       "query": 1420,
+       "key": 1288
+      },
+      {
+       "window": "js:1",
+       "query": 1452,
+       "key": 1331
+      },
+      {
+       "window": "math:1",
+       "query": 1330,
+       "key": 1325
+      }
+     ],
+     [
+      {
+       "window": "js:1",
+       "query": 1078,
+       "key": 1052
+      },
+      {
+       "window": "python:0",
+       "query": 1593,
+       "key": 1589
+      },
+      {
+       "window": "es:0",
+       "query": 1599,
+       "key": 1594
+      },
+      {
+       "window": "python:0",
+       "query": 443,
+       "key": 433
+      },
+      {
+       "window": "math:0",
+       "query": 1892,
+       "key": 1827
+      },
+      {
+       "window": "python:1",
+       "query": 710,
+       "key": 671
+      },
+      {
+       "window": "python:1",
+       "query": 1865,
+       "key": 1860
+      },
+      {
+       "window": "python:0",
+       "query": 441,
+       "key": 431
+      },
+      {
+       "window": "python:0",
+       "query": 1461,
+       "key": 1459
+      },
+      {
+       "window": "js:0",
+       "query": 2011,
+       "key": 2010
+      },
+      {
+       "window": "js:0",
+       "query": 0,
+       "key": 0
+      },
+      {
+       "window": "js:1",
+       "query": 1178,
+       "key": 1173
+      },
+      {
+       "window": "en:0",
+       "query": 818,
+       "key": 817
+      },
+      {
+       "window": "es:1",
+       "query": 990,
+       "key": 989
+      },
+      {
+       "window": "python:1",
+       "query": 1911,
+       "key": 1884
+      },
+      {
+       "window": "python:0",
+       "query": 400,
+       "key": 343
+      }
+     ],
+     [
+      {
+       "window": "python:1",
+       "query": 1486,
+       "key": 1480
+      },
+      {
+       "window": "js:1",
+       "query": 1819,
+       "key": 1796
+      },
+      {
+       "window": "js:1",
+       "query": 1330,
+       "key": 1280
+      },
+      {
+       "window": "math:0",
+       "query": 646,
+       "key": 640
+      },
+      {
+       "window": "es:1",
+       "query": 812,
+       "key": 812
+      },
+      {
+       "window": "en:1",
+       "query": 1086,
+       "key": 1081
+      },
+      {
+       "window": "es:1",
+       "query": 357,
+       "key": 256
+      },
+      {
+       "window": "math:0",
+       "query": 1585,
+       "key": 1583
+      },
+      {
+       "window": "en:0",
+       "query": 527,
+       "key": 525
+      },
+      {
+       "window": "en:1",
+       "query": 1173,
+       "key": 1170
+      },
+      {
+       "window": "math:1",
+       "query": 1536,
+       "key": 1534
+      },
+      {
+       "window": "js:1",
+       "query": 943,
+       "key": 897
+      },
+      {
+       "window": "js:1",
+       "query": 1365,
+       "key": 1364
+      },
+      {
+       "window": "python:0",
+       "query": 1812,
+       "key": 1805
+      },
+      {
+       "window": "math:1",
+       "query": 481,
+       "key": 475
+      },
+      {
+       "window": "math:1",
+       "query": 864,
+       "key": 853
+      }
+     ],
+     [
+      {
+       "window": "js:1",
+       "query": 2023,
+       "key": 1993
+      },
+      {
+       "window": "js:1",
+       "query": 1882,
+       "key": 1858
+      },
+      {
+       "window": "python:0",
+       "query": 1223,
+       "key": 279
+      },
+      {
+       "window": "en:0",
+       "query": 1149,
+       "key": 896
+      },
+      {
+       "window": "math:0",
+       "query": 1932,
+       "key": 1444
+      },
+      {
+       "window": "python:0",
+       "query": 1341,
+       "key": 46
+      },
+      {
+       "window": "js:0",
+       "query": 1105,
+       "key": 0
+      },
+      {
+       "window": "math:0",
+       "query": 2001,
+       "key": 1999
+      },
+      {
+       "window": "js:0",
+       "query": 1579,
+       "key": 1202
+      },
+      {
+       "window": "python:1",
+       "query": 1656,
+       "key": 1399
+      },
+      {
+       "window": "js:1",
+       "query": 1763,
+       "key": 1714
+      },
+      {
+       "window": "js:1",
+       "query": 1833,
+       "key": 1792
+      },
+      {
+       "window": "python:0",
+       "query": 1997,
+       "key": 1792
+      },
+      {
+       "window": "js:0",
+       "query": 1355,
+       "key": 1096
+      },
+      {
+       "window": "math:0",
+       "query": 322,
+       "key": 75
+      },
+      {
+       "window": "math:1",
+       "query": 1550,
+       "key": 1307
+      }
+     ],
+     [
+      {
+       "window": "en:0",
+       "query": 1466,
+       "key": 1465
+      },
+      {
+       "window": "python:0",
+       "query": 635,
+       "key": 600
+      },
+      {
+       "window": "python:0",
+       "query": 577,
+       "key": 577
+      },
+      {
+       "window": "python:1",
+       "query": 1062,
+       "key": 1061
+      },
+      {
+       "window": "es:1",
+       "query": 1877,
+       "key": 1874
+      },
+      {
+       "window": "js:1",
+       "query": 1344,
+       "key": 1204
+      },
+      {
+       "window": "math:0",
+       "query": 1972,
+       "key": 1972
+      },
+      {
+       "window": "math:1",
+       "query": 492,
+       "key": 489
+      },
+      {
+       "window": "js:0",
+       "query": 79,
+       "key": 52
+      },
+      {
+       "window": "math:0",
+       "query": 1557,
+       "key": 1468
+      },
+      {
+       "window": "js:1",
+       "query": 869,
+       "key": 858
+      },
+      {
+       "window": "en:0",
+       "query": 840,
+       "key": 837
+      },
+      {
+       "window": "math:1",
+       "query": 1867,
+       "key": 1863
+      },
+      {
+       "window": "python:1",
+       "query": 72,
+       "key": 70
+      },
+      {
+       "window": "js:1",
+       "query": 1033,
+       "key": 1023
+      },
+      {
+       "window": "js:1",
+       "query": 1329,
+       "key": 1280
+      }
+     ],
+     [
+      {
+       "window": "math:0",
+       "query": 707,
+       "key": 684
+      },
+      {
+       "window": "en:0",
+       "query": 1993,
+       "key": 1992
+      },
+      {
+       "window": "python:1",
+       "query": 772,
+       "key": 770
+      },
+      {
+       "window": "js:1",
+       "query": 1192,
+       "key": 1192
+      },
+      {
+       "window": "es:0",
+       "query": 584,
+       "key": 556
+      },
+      {
+       "window": "js:1",
+       "query": 1100,
+       "key": 1096
+      },
+      {
+       "window": "js:0",
+       "query": 795,
+       "key": 787
+      },
+      {
+       "window": "js:1",
+       "query": 1206,
+       "key": 1206
+      },
+      {
+       "window": "en:1",
+       "query": 1989,
+       "key": 1303
+      },
+      {
+       "window": "js:1",
+       "query": 1451,
+       "key": 1323
+      },
+      {
+       "window": "python:0",
+       "query": 1606,
+       "key": 1599
+      },
+      {
+       "window": "python:1",
+       "query": 278,
+       "key": 253
+      },
+      {
+       "window": "math:1",
+       "query": 303,
+       "key": 302
+      },
+      {
+       "window": "es:1",
+       "query": 1658,
+       "key": 1647
+      },
+      {
+       "window": "js:0",
+       "query": 478,
+       "key": 473
+      },
+      {
+       "window": "js:0",
+       "query": 310,
+       "key": 304
+      }
+     ],
+     [
+      {
+       "window": "en:0",
+       "query": 276,
+       "key": 275
+      },
+      {
+       "window": "js:1",
+       "query": 1860,
+       "key": 1859
+      },
+      {
+       "window": "js:1",
+       "query": 1381,
+       "key": 1380
+      },
+      {
+       "window": "python:1",
+       "query": 903,
+       "key": 902
+      },
+      {
+       "window": "python:1",
+       "query": 1740,
+       "key": 1725
+      },
+      {
+       "window": "en:0",
+       "query": 1801,
+       "key": 1795
+      },
+      {
+       "window": "en:0",
+       "query": 499,
+       "key": 498
+      },
+      {
+       "window": "en:0",
+       "query": 344,
+       "key": 317
+      },
+      {
+       "window": "en:1",
+       "query": 527,
+       "key": 517
+      },
+      {
+       "window": "en:1",
+       "query": 1053,
+       "key": 0
+      },
+      {
+       "window": "python:1",
+       "query": 824,
+       "key": 820
+      },
+      {
+       "window": "python:0",
+       "query": 1971,
+       "key": 1618
+      },
+      {
+       "window": "en:1",
+       "query": 901,
+       "key": 899
+      },
+      {
+       "window": "js:0",
+       "query": 856,
+       "key": 847
+      },
+      {
+       "window": "en:1",
+       "query": 527,
+       "key": 517
+      },
+      {
+       "window": "en:1",
+       "query": 1358,
+       "key": 1352
+      }
+     ],
+     [
+      {
+       "window": "es:1",
+       "query": 1627,
+       "key": 1537
+      },
+      {
+       "window": "en:1",
+       "query": 655,
+       "key": 5
+      },
+      {
+       "window": "math:0",
+       "query": 1629,
+       "key": 1573
+      },
+      {
+       "window": "js:0",
+       "query": 1165,
+       "key": 1032
+      },
+      {
+       "window": "en:0",
+       "query": 787,
+       "key": 693
+      },
+      {
+       "window": "en:1",
+       "query": 24,
+       "key": 10
+      },
+      {
+       "window": "es:0",
+       "query": 584,
+       "key": 555
+      },
+      {
+       "window": "js:1",
+       "query": 1272,
+       "key": 1263
+      },
+      {
+       "window": "js:0",
+       "query": 1619,
+       "key": 1518
+      },
+      {
+       "window": "js:0",
+       "query": 1064,
+       "key": 0
+      },
+      {
+       "window": "math:0",
+       "query": 1191,
+       "key": 1162
+      },
+      {
+       "window": "math:0",
+       "query": 1630,
+       "key": 1356
+      },
+      {
+       "window": "math:1",
+       "query": 1463,
+       "key": 713
+      },
+      {
+       "window": "python:0",
+       "query": 1191,
+       "key": 106
+      },
+      {
+       "window": "js:0",
+       "query": 626,
+       "key": 395
+      },
+      {
+       "window": "en:1",
+       "query": 546,
+       "key": 23
+      }
+     ],
+     [
+      {
+       "window": "python:1",
+       "query": 363,
+       "key": 279
+      },
+      {
+       "window": "js:0",
+       "query": 1111,
+       "key": 1020
+      },
+      {
+       "window": "js:1",
+       "query": 95,
+       "key": 90
+      },
+      {
+       "window": "js:0",
+       "query": 269,
+       "key": 228
+      },
+      {
+       "window": "math:0",
+       "query": 1621,
+       "key": 364
+      },
+      {
+       "window": "en:1",
+       "query": 380,
+       "key": 5
+      },
+      {
+       "window": "en:0",
+       "query": 1196,
+       "key": 747
+      },
+      {
+       "window": "math:0",
+       "query": 545,
+       "key": 535
+      },
+      {
+       "window": "python:1",
+       "query": 1267,
+       "key": 974
+      },
+      {
+       "window": "python:0",
+       "query": 646,
+       "key": 645
+      },
+      {
+       "window": "python:0",
+       "query": 1963,
+       "key": 1723
+      },
+      {
+       "window": "math:1",
+       "query": 1735,
+       "key": 693
+      },
+      {
+       "window": "es:1",
+       "query": 1840,
+       "key": 1838
+      },
+      {
+       "window": "en:0",
+       "query": 1803,
+       "key": 1801
+      },
+      {
+       "window": "math:0",
+       "query": 768,
+       "key": 767
+      },
+      {
+       "window": "math:0",
+       "query": 540,
+       "key": 538
+      }
+     ],
+     [
+      {
+       "window": "js:0",
+       "query": 327,
+       "key": 325
+      },
+      {
+       "window": "en:0",
+       "query": 209,
+       "key": 208
+      },
+      {
+       "window": "python:0",
+       "query": 834,
+       "key": 14
+      },
+      {
+       "window": "en:0",
+       "query": 283,
+       "key": 280
+      },
+      {
+       "window": "python:0",
+       "query": 164,
+       "key": 164
+      },
+      {
+       "window": "es:1",
+       "query": 1931,
+       "key": 1335
+      },
+      {
+       "window": "js:1",
+       "query": 1693,
+       "key": 1692
+      },
+      {
+       "window": "js:0",
+       "query": 1234,
+       "key": 1048
+      },
+      {
+       "window": "python:0",
+       "query": 1296,
+       "key": 1296
+      },
+      {
+       "window": "math:0",
+       "query": 1119,
+       "key": 350
+      },
+      {
+       "window": "js:0",
+       "query": 250,
+       "key": 247
+      },
+      {
+       "window": "es:1",
+       "query": 1226,
+       "key": 214
+      },
+      {
+       "window": "js:1",
+       "query": 440,
+       "key": 419
+      },
+      {
+       "window": "es:0",
+       "query": 660,
+       "key": 659
+      },
+      {
+       "window": "js:1",
+       "query": 2,
+       "key": 2
+      },
+      {
+       "window": "es:0",
+       "query": 1918,
+       "key": 1917
+      }
+     ]
+    ],
+    "mean_row_max": [
+     [
+      6.415,
+      6.001,
+      6.534,
+      6.347,
+      6.886,
+      6.374,
+      7.424,
+      6.446,
+      6.932,
+      6.413,
+      6.199,
+      6.249,
+      6.332,
+      6.553,
+      6.511,
+      6.838
+     ],
+     [
+      6.801,
+      6.352,
+      5.926,
+      6.822,
+      5.589,
+      5.735,
+      6.423,
+      6.051,
+      5.897,
+      6.42,
+      6.164,
+      6.588,
+      6.007,
+      6.681,
+      6.314,
+      6.775
+     ],
+     [
+      8.485,
+      8.732,
+      7.43,
+      8.671,
+      7.657,
+      7.767,
+      6.471,
+      7.873,
+      7.169,
+      7.193,
+      8.258,
+      8.534,
+      6.96,
+      7.493,
+      7.589,
+      6.851
+     ],
+     [
+      3.715,
+      3.619,
+      4.736,
+      3.882,
+      5.224,
+      5.231,
+      5.059,
+      3.927,
+      4.782,
+      4.198,
+      4.423,
+      4.203,
+      1.977,
+      3.267,
+      7.238,
+      2.56
+     ],
+     [
+      6.43,
+      9.52,
+      5.709,
+      4.291,
+      5.149,
+      5.495,
+      4.893,
+      7.807,
+      5.038,
+      7.983,
+      13.725,
+      10.257,
+      8.664,
+      6.266,
+      8.667,
+      5.923
+     ],
+     [
+      4.742,
+      6.279,
+      8.222,
+      8.547,
+      9.299,
+      8.354,
+      7.761,
+      7.21,
+      10.941,
+      10.25,
+      7.685,
+      9.742,
+      7.548,
+      6.53,
+      8.556,
+      8.54
+     ],
+     [
+      13.432,
+      5.668,
+      9.841,
+      8.29,
+      7.299,
+      7.155,
+      8.63,
+      9.87,
+      8.721,
+      9.248,
+      7.384,
+      8.527,
+      8.037,
+      10.028,
+      10.039,
+      8.733
+     ],
+     [
+      6.457,
+      4.925,
+      5.458,
+      4.5,
+      4.644,
+      4.504,
+      4.164,
+      5.173,
+      11.508,
+      5.25,
+      4.397,
+      4.136,
+      3.953,
+      3.852,
+      4.798,
+      5.549
+     ],
+     [
+      8.871,
+      5.498,
+      10.922,
+      8.29,
+      8.191,
+      9.188,
+      7.529,
+      8.736,
+      7.554,
+      8.998,
+      8.66,
+      8.311,
+      9.032,
+      8.814,
+      10.159,
+      10.696
+     ],
+     [
+      10.993,
+      8.802,
+      10.915,
+      9.19,
+      11.371,
+      9.981,
+      9.783,
+      10.19,
+      9.874,
+      11.379,
+      7.938,
+      7.848,
+      9.35,
+      10.882,
+      10.257,
+      9.647
+     ],
+     [
+      11.904,
+      9.898,
+      9.79,
+      10.532,
+      8.426,
+      12.941,
+      10.423,
+      6.07,
+      7.916,
+      9.832,
+      9.113,
+      8.299,
+      8.97,
+      9.645,
+      9.043,
+      9.165
+     ],
+     [
+      11.288,
+      7.802,
+      9.898,
+      9.538,
+      6.85,
+      8.942,
+      8.028,
+      7.663,
+      9.955,
+      11.818,
+      12.955,
+      6.209,
+      12.359,
+      15.63,
+      7.672,
+      7.193
+     ],
+     [
+      8.909,
+      8.187,
+      12.215,
+      12.881,
+      9.39,
+      10.104,
+      9.952,
+      10.876,
+      6.449,
+      10.125,
+      11.489,
+      12.516,
+      8.541,
+      10.0,
+      10.507,
+      10.027
+     ],
+     [
+      9.594,
+      10.633,
+      9.736,
+      10.888,
+      7.782,
+      6.513,
+      13.695,
+      7.223,
+      9.397,
+      10.44,
+      9.222,
+      10.325,
+      9.372,
+      11.007,
+      10.301,
+      9.883
+     ],
+     [
+      10.917,
+      10.437,
+      6.708,
+      5.649,
+      8.397,
+      13.199,
+      7.362,
+      7.435,
+      8.119,
+      9.171,
+      11.717,
+      8.69,
+      11.703,
+      11.021,
+      10.097,
+      10.51
+     ],
+     [
+      13.494,
+      7.277,
+      7.211,
+      13.593,
+      13.922,
+      12.016,
+      12.673,
+      13.207,
+      6.88,
+      13.049,
+      8.171,
+      8.304,
+      13.754,
+      9.497,
+      13.672,
+      14.97
+     ],
+     [
+      9.497,
+      10.221,
+      8.057,
+      10.659,
+      9.801,
+      9.987,
+      11.711,
+      9.383,
+      12.848,
+      10.19,
+      9.148,
+      8.287,
+      10.827,
+      10.541,
+      11.391,
+      8.928
+     ],
+     [
+      9.63,
+      10.684,
+      10.053,
+      11.536,
+      12.757,
+      10.123,
+      10.206,
+      10.247,
+      11.528,
+      11.576,
+      7.817,
+      11.335,
+      10.289,
+      9.093,
+      10.568,
+      9.372
+     ],
+     [
+      9.806,
+      9.266,
+      9.945,
+      9.924,
+      9.74,
+      8.644,
+      9.254,
+      9.748,
+      8.981,
+      8.435,
+      10.688,
+      9.603,
+      9.037,
+      11.143,
+      8.873,
+      10.797
+     ],
+     [
+      10.572,
+      10.084,
+      10.641,
+      11.036,
+      10.981,
+      11.201,
+      9.657,
+      7.633,
+      10.057,
+      10.87,
+      8.218,
+      8.13,
+      10.864,
+      10.907,
+      8.846,
+      9.823
+     ],
+     [
+      7.725,
+      6.674,
+      7.217,
+      9.424,
+      9.144,
+      9.249,
+      8.178,
+      9.022,
+      8.369,
+      8.402,
+      9.128,
+      7.649,
+      8.138,
+      8.862,
+      8.91,
+      9.3
+     ],
+     [
+      8.631,
+      8.72,
+      7.493,
+      7.999,
+      8.913,
+      8.834,
+      7.752,
+      7.018,
+      11.373,
+      7.4,
+      9.912,
+      8.242,
+      8.025,
+      7.619,
+      7.968,
+      9.539
+     ],
+     [
+      9.054,
+      10.802,
+      8.443,
+      8.775,
+      8.295,
+      5.421,
+      7.415,
+      7.213,
+      5.316,
+      5.772,
+      6.615,
+      14.691,
+      10.616,
+      8.766,
+      7.258,
+      8.64
+     ],
+     [
+      8.525,
+      6.189,
+      2.264,
+      6.522,
+      6.265,
+      3.857,
+      6.357,
+      8.275,
+      0.089,
+      -1.756,
+      1.715,
+      -4.97,
+      9.34,
+      6.052,
+      8.747,
+      9.848
+     ],
+     [
+      6.414,
+      3.913,
+      7.981,
+      4.946,
+      -18.175,
+      6.613,
+      1.562,
+      -10.425,
+      -10.259,
+      3.008,
+      0.711,
+      -4.535,
+      4.187,
+      3.971,
+      10.473,
+      6.065
+     ],
+     [
+      6.78,
+      -9.701,
+      14.448,
+      10.735,
+      21.187,
+      22.944,
+      -5.927,
+      1.837,
+      1.006,
+      -0.957,
+      -17.214,
+      0.997,
+      12.272,
+      11.77,
+      10.572,
+      8.365
+     ]
+    ],
+    "mean_entropy": [
+     [
+      5.4054,
+      5.3963,
+      5.3085,
+      5.5334,
+      5.3923,
+      5.3145,
+      5.2794,
+      5.3418,
+      4.9858,
+      5.3267,
+      5.5011,
+      5.4593,
+      4.9104,
+      4.9805,
+      4.8601,
+      4.9231
+     ],
+     [
+      4.6064,
+      4.787,
+      5.1848,
+      4.8373,
+      4.6229,
+      4.6168,
+      4.9532,
+      4.492,
+      5.8875,
+      5.6363,
+      5.6023,
+      5.975,
+      4.4334,
+      4.6985,
+      4.5809,
+      4.5452
+     ],
+     [
+      3.9944,
+      3.8667,
+      3.8177,
+      3.2477,
+      5.274,
+      4.8106,
+      4.919,
+      5.6558,
+      4.4485,
+      4.5974,
+      3.4403,
+      3.7289,
+      4.8365,
+      4.8042,
+      4.4904,
+      4.7127
+     ],
+     [
+      6.3961,
+      6.4251,
+      6.4621,
+      6.3503,
+      6.4537,
+      6.4897,
+      6.438,
+      6.1227,
+      6.4225,
+      6.4063,
+      6.4453,
+      6.5249,
+      6.2782,
+      6.2993,
+      5.1269,
+      6.3819
+     ],
+     [
+      4.2199,
+      3.9897,
+      4.6272,
+      5.4964,
+      4.9814,
+      4.5377,
+      4.9089,
+      3.4567,
+      5.3596,
+      4.0268,
+      1.066,
+      2.5173,
+      2.9789,
+      5.4891,
+      4.2374,
+      5.9452
+     ],
+     [
+      5.1167,
+      4.6417,
+      3.8654,
+      3.545,
+      2.7131,
+      3.1633,
+      4.7604,
+      5.3745,
+      1.6904,
+      2.3815,
+      4.5663,
+      2.7415,
+      4.3284,
+      4.5434,
+      4.6821,
+      4.0153
+     ],
+     [
+      1.4171,
+      5.4728,
+      2.9049,
+      3.5037,
+      5.3209,
+      4.8414,
+      3.6462,
+      3.1931,
+      3.2433,
+      3.2692,
+      4.3385,
+      4.3565,
+      4.645,
+      3.5511,
+      3.1738,
+      4.1807
+     ],
+     [
+      5.5557,
+      5.4426,
+      5.4355,
+      5.4503,
+      5.4003,
+      5.3421,
+      5.4234,
+      5.5556,
+      3.8441,
+      5.4685,
+      5.6327,
+      5.6364,
+      5.0902,
+      5.3287,
+      4.4892,
+      5.1933
+     ],
+     [
+      2.9629,
+      4.9414,
+      1.8849,
+      3.8284,
+      3.7046,
+      2.2234,
+      3.7097,
+      4.1083,
+      4.71,
+      4.5927,
+      4.4789,
+      4.2695,
+      3.716,
+      2.9602,
+      4.035,
+      2.5622
+     ],
+     [
+      3.3896,
+      4.4882,
+      3.2462,
+      3.1073,
+      3.7706,
+      4.7496,
+      3.9328,
+      3.3152,
+      2.8756,
+      3.1928,
+      5.4273,
+      3.9137,
+      2.6321,
+      2.0923,
+      2.8462,
+      2.2478
+     ],
+     [
+      4.9599,
+      4.0406,
+      4.5447,
+      4.0804,
+      3.5304,
+      1.0691,
+      2.0347,
+      5.4032,
+      5.109,
+      2.4147,
+      3.542,
+      5.3626,
+      3.9199,
+      4.4194,
+      4.3245,
+      3.7236
+     ],
+     [
+      3.983,
+      5.0928,
+      4.6145,
+      4.5877,
+      5.0173,
+      5.398,
+      4.9013,
+      4.7709,
+      3.0883,
+      3.4517,
+      2.9473,
+      5.2454,
+      4.7855,
+      2.9837,
+      5.2103,
+      4.6001
+     ],
+     [
+      4.7416,
+      5.0507,
+      3.1542,
+      3.1047,
+      4.6838,
+      2.9431,
+      4.4981,
+      3.7435,
+      4.2616,
+      3.8861,
+      3.4367,
+      3.1235,
+      3.9306,
+      2.9142,
+      2.7398,
+      2.2656
+     ],
+     [
+      3.4247,
+      4.3268,
+      2.6323,
+      3.5143,
+      4.7822,
+      5.3832,
+      2.9054,
+      5.303,
+      4.9005,
+      3.7994,
+      4.5128,
+      2.3214,
+      3.5186,
+      3.3763,
+      4.1687,
+      3.5196
+     ],
+     [
+      3.6955,
+      4.0183,
+      4.9,
+      4.8731,
+      4.1978,
+      3.1009,
+      4.6316,
+      5.1706,
+      3.6865,
+      4.1422,
+      3.9523,
+      2.7635,
+      3.7658,
+      3.9094,
+      3.1762,
+      4.4689
+     ],
+     [
+      3.643,
+      5.3632,
+      5.072,
+      3.3296,
+      3.4247,
+      4.2262,
+      4.1823,
+      3.7381,
+      5.0829,
+      3.5975,
+      4.7134,
+      5.0227,
+      4.7384,
+      4.5963,
+      4.5147,
+      4.5679
+     ],
+     [
+      3.4986,
+      3.2015,
+      4.295,
+      2.935,
+      3.8903,
+      4.8013,
+      3.6944,
+      4.6148,
+      3.6251,
+      4.3746,
+      4.1159,
+      4.7894,
+      2.5898,
+      3.96,
+      3.8028,
+      4.1066
+     ],
+     [
+      3.8457,
+      4.0835,
+      3.28,
+      3.5519,
+      4.0257,
+      4.2946,
+      3.8834,
+      3.6533,
+      2.2223,
+      2.2493,
+      4.6459,
+      2.8662,
+      4.0327,
+      3.3137,
+      3.5756,
+      3.6826
+     ],
+     [
+      4.0185,
+      4.1579,
+      3.8769,
+      3.2331,
+      5.3055,
+      4.974,
+      3.9319,
+      4.852,
+      4.594,
+      4.7978,
+      2.4022,
+      3.4118,
+      3.803,
+      3.7337,
+      4.2377,
+      3.8426
+     ],
+     [
+      4.0118,
+      3.743,
+      3.7987,
+      4.2144,
+      3.904,
+      3.9551,
+      4.7221,
+      5.3549,
+      4.2402,
+      3.5547,
+      4.3663,
+      4.9305,
+      3.7304,
+      3.7569,
+      4.5868,
+      4.1614
+     ],
+     [
+      4.0997,
+      5.2315,
+      4.8591,
+      2.5334,
+      4.7344,
+      3.9901,
+      5.3293,
+      5.4483,
+      4.5603,
+      4.1873,
+      5.109,
+      4.984,
+      4.5828,
+      4.4166,
+      3.4308,
+      4.274
+     ],
+     [
+      3.9516,
+      3.3858,
+      4.2088,
+      4.1232,
+      3.7106,
+      4.0705,
+      3.7649,
+      4.3259,
+      5.13,
+      4.2706,
+      4.6744,
+      3.6508,
+      3.5552,
+      4.5759,
+      4.4863,
+      2.6328
+     ],
+     [
+      2.9266,
+      2.2404,
+      2.9256,
+      4.3006,
+      2.7396,
+      4.2783,
+      4.2101,
+      3.9368,
+      3.8266,
+      4.0801,
+      3.6861,
+      4.6116,
+      4.5367,
+      3.7975,
+      3.2247,
+      3.4801
+     ],
+     [
+      4.843,
+      5.0199,
+      4.946,
+      4.2041,
+      5.3062,
+      4.8451,
+      4.7273,
+      4.1542,
+      4.4686,
+      4.979,
+      4.4859,
+      4.9282,
+      4.4318,
+      4.7017,
+      4.5721,
+      4.1932
+     ],
+     [
+      3.614,
+      4.1342,
+      3.9211,
+      4.842,
+      4.0988,
+      4.1866,
+      4.6589,
+      4.2874,
+      3.9353,
+      4.057,
+      4.3162,
+      4.4596,
+      4.1657,
+      4.1872,
+      2.9752,
+      3.4044
+     ],
+     [
+      3.6038,
+      4.4223,
+      4.5427,
+      4.5015,
+      3.0822,
+      4.1106,
+      4.4792,
+      4.3074,
+      3.7675,
+      4.2059,
+      4.5388,
+      4.2308,
+      2.7532,
+      2.9765,
+      3.5542,
+      3.543
+     ]
+    ],
+    "one_hot_share": [
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0004,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0001,
+      0.0006,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0004,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0006,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0007,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0007,
+      0.0
+     ],
+     [
+      0.0008,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0002,
+      0.0,
+      0.0,
+      0.0006,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0015,
+      0.0,
+      0.0,
+      0.0,
+      0.0001
+     ],
+     [
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0002,
+      0.0004,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0001
+     ],
+     [
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0002,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0001,
+      0.0,
+      0.0,
+      0.0001
+     ]
+    ],
+    "sink": [
+     [
+      0.0004,
+      0.0011,
+      0.0003,
+      0.0004,
+      0.0004,
+      0.0003,
+      0.0004,
+      0.0003,
+      0.0003,
+      0.0005,
+      0.0006,
+      0.0004,
+      0.0002,
+      0.0003,
+      0.0003,
+      0.0003
+     ],
+     [
+      0.0002,
+      0.0002,
+      0.0003,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0002,
+      0.0001,
+      0.0012,
+      0.0005,
+      0.0008,
+      0.0011,
+      0.0002,
+      0.0001,
+      0.0001,
+      0.0001
+     ],
+     [
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0002,
+      0.0001,
+      0.0001,
+      0.0002,
+      0.0002,
+      0.0002,
+      0.0001,
+      0.0001,
+      0.0002,
+      0.0002,
+      0.0002,
+      0.0003
+     ],
+     [
+      0.0006,
+      0.0008,
+      0.0005,
+      0.0021,
+      0.0005,
+      0.0004,
+      0.0006,
+      0.004,
+      0.0028,
+      0.0026,
+      0.002,
+      0.0012,
+      0.0019,
+      0.0023,
+      0.001,
+      0.0016
+     ],
+     [
+      0.0003,
+      0.0002,
+      0.0003,
+      0.0026,
+      0.0002,
+      0.0003,
+      0.0005,
+      0.0001,
+      0.0008,
+      0.0001,
+      0.0001,
+      0.0,
+      0.0001,
+      0.0006,
+      0.0001,
+      0.0013
+     ],
+     [
+      0.0011,
+      0.0009,
+      0.0002,
+      0.0002,
+      0.0002,
+      0.0005,
+      0.0004,
+      0.0004,
+      0.0,
+      0.0001,
+      0.0007,
+      0.0,
+      0.0006,
+      0.0007,
+      0.0008,
+      0.0002
+     ],
+     [
+      0.0003,
+      0.0025,
+      0.0002,
+      0.0005,
+      0.0043,
+      0.0016,
+      0.0002,
+      0.0005,
+      0.0002,
+      0.0002,
+      0.0005,
+      0.0002,
+      0.0005,
+      0.0004,
+      0.0002,
+      0.0003
+     ],
+     [
+      0.0177,
+      0.0048,
+      0.0093,
+      0.0044,
+      0.0035,
+      0.0026,
+      0.0036,
+      0.0031,
+      0.004,
+      0.002,
+      0.003,
+      0.0024,
+      0.0012,
+      0.0007,
+      0.0012,
+      0.0007
+     ],
+     [
+      0.0003,
+      0.0007,
+      0.0001,
+      0.0004,
+      0.0006,
+      0.0002,
+      0.0006,
+      0.0003,
+      0.0005,
+      0.0005,
+      0.0004,
+      0.0004,
+      0.0002,
+      0.0002,
+      0.0003,
+      0.0
+     ],
+     [
+      0.0017,
+      0.0016,
+      0.0009,
+      0.0006,
+      0.0006,
+      0.001,
+      0.0033,
+      0.0007,
+      0.0001,
+      0.0001,
+      0.0037,
+      0.0004,
+      0.0002,
+      0.0001,
+      0.0,
+      0.0002
+     ],
+     [
+      0.0006,
+      0.0004,
+      0.0007,
+      0.0003,
+      0.0009,
+      0.0001,
+      0.0002,
+      0.0029,
+      0.0015,
+      0.0,
+      0.0001,
+      0.0036,
+      0.0004,
+      0.0003,
+      0.0004,
+      0.0003
+     ],
+     [
+      0.0127,
+      0.0167,
+      0.015,
+      0.0103,
+      0.0042,
+      0.003,
+      0.0037,
+      0.0031,
+      0.0023,
+      0.0169,
+      0.0265,
+      0.0127,
+      0.17,
+      0.015,
+      0.0318,
+      0.0142
+     ],
+     [
+      0.0036,
+      0.0038,
+      0.0026,
+      0.0029,
+      0.0009,
+      0.0001,
+      0.0006,
+      0.0001,
+      0.0086,
+      0.0024,
+      0.0023,
+      0.0048,
+      0.0003,
+      0.0005,
+      0.0001,
+      0.0001
+     ],
+     [
+      0.0001,
+      0.0008,
+      0.0,
+      0.0004,
+      0.0051,
+      0.0079,
+      0.0073,
+      0.0155,
+      0.0084,
+      0.0042,
+      0.0089,
+      0.0002,
+      0.0027,
+      0.0016,
+      0.0149,
+      0.0017
+     ],
+     [
+      0.0003,
+      0.0003,
+      0.003,
+      0.001,
+      0.0035,
+      0.006,
+      0.0034,
+      0.0052,
+      0.0013,
+      0.0038,
+      0.0045,
+      0.0005,
+      0.0048,
+      0.0055,
+      0.0004,
+      0.0072
+     ],
+     [
+      0.0299,
+      0.0159,
+      0.015,
+      0.0236,
+      0.0045,
+      0.0056,
+      0.0086,
+      0.0423,
+      0.0109,
+      0.0163,
+      0.0131,
+      0.0225,
+      0.0008,
+      0.102,
+      0.0006,
+      0.0004
+     ],
+     [
+      0.0013,
+      0.0004,
+      0.0028,
+      0.0006,
+      0.0014,
+      0.0029,
+      0.0012,
+      0.0016,
+      0.0012,
+      0.0009,
+      0.001,
+      0.0023,
+      0.0002,
+      0.0024,
+      0.0031,
+      0.0015
+     ],
+     [
+      0.0011,
+      0.0006,
+      0.0005,
+      0.0011,
+      0.0029,
+      0.0008,
+      0.001,
+      0.0006,
+      0.0009,
+      0.0007,
+      0.0403,
+      0.0004,
+      0.0003,
+      0.0003,
+      0.0003,
+      0.0005
+     ],
+     [
+      0.0007,
+      0.0005,
+      0.0005,
+      0.0005,
+      0.0019,
+      0.0118,
+      0.001,
+      0.0052,
+      0.0032,
+      0.0197,
+      0.0007,
+      0.0014,
+      0.0005,
+      0.0023,
+      0.0008,
+      0.0018
+     ],
+     [
+      0.0037,
+      0.0008,
+      0.0016,
+      0.0019,
+      0.0041,
+      0.0102,
+      0.0481,
+      0.0095,
+      0.0031,
+      0.0049,
+      0.008,
+      0.0029,
+      0.0049,
+      0.0035,
+      0.0228,
+      0.0072
+     ],
+     [
+      0.0017,
+      0.0024,
+      0.002,
+      0.0013,
+      0.003,
+      0.0026,
+      0.0028,
+      0.0034,
+      0.001,
+      0.0013,
+      0.0026,
+      0.0029,
+      0.0006,
+      0.0012,
+      0.0005,
+      0.0012
+     ],
+     [
+      0.0077,
+      0.0017,
+      0.0014,
+      0.0029,
+      0.0007,
+      0.0008,
+      0.0004,
+      0.0006,
+      0.003,
+      0.0008,
+      0.0018,
+      0.0017,
+      0.0009,
+      0.0018,
+      0.001,
+      0.0005
+     ],
+     [
+      0.0004,
+      0.0004,
+      0.001,
+      0.0012,
+      0.0014,
+      0.0048,
+      0.0043,
+      0.0107,
+      0.0017,
+      0.0034,
+      0.0008,
+      0.005,
+      0.0043,
+      0.0021,
+      0.0006,
+      0.0005
+     ],
+     [
+      0.0026,
+      0.0043,
+      0.0029,
+      0.0049,
+      0.0054,
+      0.0045,
+      0.0033,
+      0.0071,
+      0.0144,
+      0.0151,
+      0.0282,
+      0.0079,
+      0.0109,
+      0.0189,
+      0.0075,
+      0.0171
+     ],
+     [
+      0.0012,
+      0.0006,
+      0.0008,
+      0.001,
+      0.0007,
+      0.0068,
+      0.0046,
+      0.0021,
+      0.015,
+      0.0038,
+      0.0139,
+      0.0152,
+      0.0049,
+      0.0062,
+      0.0024,
+      0.0065
+     ],
+     [
+      0.0015,
+      0.0017,
+      0.0028,
+      0.0009,
+      0.0031,
+      0.0125,
+      0.0023,
+      0.0039,
+      0.0007,
+      0.001,
+      0.0014,
+      0.0011,
+      0.0013,
+      0.0012,
+      0.001,
+      0.0009
+     ]
+    ],
+    "rows_per_layer": [
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200,
+     19200
+    ],
+    "r0": 128,
+    "window_max": {
+     "en:0": 45.707,
+     "es:0": 47.258,
+     "python:0": 47.634,
+     "js:0": 46.838,
+     "math:0": 48.336,
+     "en:1": 44.952,
+     "es:1": 46.53,
+     "python:1": 47.934,
+     "js:1": 46.925,
+     "math:1": 47.315
+    },
+    "check_err": 6.866455078125e-05,
+    "windows": 10,
+    "seconds": 638.3,
+    "by_domain": {
+     "en": {
+      "windows": 2,
+      "ce": 3.3143,
+      "bpb": 1.09306,
+      "max_logit": 45.70706558227539
+     },
+     "es": {
+      "windows": 2,
+      "ce": 2.11483,
+      "bpb": 0.62365,
+      "max_logit": 47.2578010559082
+     },
+     "python": {
+      "windows": 2,
+      "ce": 1.23682,
+      "bpb": 0.41844,
+      "max_logit": 47.933712005615234
+     },
+     "js": {
+      "windows": 2,
+      "ce": 1.27375,
+      "bpb": 0.43755,
+      "max_logit": 46.92498779296875
+     },
+     "math": {
+      "windows": 2,
+      "ce": 1.21469,
+      "bpb": 0.46206,
+      "max_logit": 48.335914611816406
+     }
+    },
+    "seq": 2048,
+    "amp": "none"
+   }
+  }
+ ]
+}

@@ -3512,3 +3512,79 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
     - sus pruebas en CPU: con G enorme, la corrida tiene que dar lo mismo, bit a bit, que sin ella; con G chico, ningún producto puede pasar de G; y al reanudar, todo tiene que dar lo mismo bit a bit;
     - y su entrada en `DECISIONS.md`.
   - El diagnóstico se repite cada ~5 turnos (🟡), con las medidas que propone Gemini y el criterio 3 nuevo.
+
+## 2026-12-31 · `qk_gain_max`: los informes del script, la segunda ronda con Gemini y un freno que no toca nada hasta que hace falta
+
+- **Qué:**
+  - Pipe bajó del output del notebook los dos informes del script.
+  - Con ellos, con la salida y con la propuesta de la entrada anterior, Gemini hizo una segunda ronda.
+  - Aquí van lo que muestran, lo que corrigen de la entrada anterior y la propuesta que sale de ahí.
+- **Dónde:** los informes son de la corrida de Kaggle de la entrada anterior. La simulación corrió en el PC de Pipe (Python 3.12, CPU).
+- **Archivos,** en `results/diag_qk/`:
+  - `diag_qk_15551_15814.json` y `.txt`: los informes del script. El JSON trae cada cabeza de cada capa. El `.txt` coincide, línea por línea, con la parte del script en la salida; sus fines de línea pasaron de CRLF a LF.
+  - `revision/resumen_2.md`: lo que se le mandó a Gemini.
+  - `revision/respuesta_2.md`: su respuesta, tal como la pegó Pipe, con el nombre del autor enmascarado como `<autor>`.
+  - `p44_simulacion.py` → `p44_simulacion.txt`: qué pasa con un tope sobre el producto de q y k, y con un tope por peso. Los empujes son los medidos entre los dos checkpoints.
+- **Correcciones a la entrada anterior,** todas verificadas en el JSON:
+  - **La capa 25 no sube solo en pocos canales: sube en bloque.**
+    - En los 263 pasos, la media de |w| de su `q_norm` sube 0.0146, y la de su `k_norm`, 0.0148.
+    - En las capas 0 a 22 esa subida va de 0.0001 a 0.0035, con medianas de 0.0019 y 0.0018: la de la capa 25 es unas 8 veces más rápida (7.7 en q y 8.2 en k). La de la 24 es de 0.0051 y 0.0044.
+    - Su canal más grande explica poco: el 60 de q aporta 0.094 / 64 = 0.0015 a la media, el 10% de la subida.
+    - Las 16 cabezas de la capa 25 subieron su logit más grande, y 15 bajaron su entropía (la excepción es la 7, de 4.303 a 4.307). Es una bajada de temperatura de toda la capa.
+  - **El 22.94 de la capa 25 es de la cabeza 5, no de la 9**, la de M: la 9 promedia −0.957. La inferencia de que buena parte de sus logits grandes era un nivel común se hizo sobre otra cabeza.
+  - **Lo que muestra el JSON en su lugar:**
+    - 10 cabezas tienen un máximo de fila negativo en promedio, y todas están en las capas 23 a 25: 2 en la 23, 4 en la 24 y 4 en la 25. En las capas 0 a 22, el promedio más bajo es +1.977 (capa 3, cabeza 12).
+    - La cabeza 4 de la capa 24 promedia −18.175 de máximo de fila, y su logit más grande es +46.98. La 10 de la capa 25 promedia −17.214, y su más grande es +37.45.
+    - En esas cabezas, la fila típica tiene todos sus logits negativos, y unas pocas suben a +37..+48. Lo que es común a una fila no cambia el softmax, pero el rango de logits que produce una cabeza ya pasa de 60.
+  - **Filas donde una clave se lleva más del 99% de la atención:** a lo sumo, el 0.15% de las filas de una cabeza (capa 21, cabeza 11).
+  - **Las dos fuentes de Gemini que no se encontraron existen.** Las búsquedas no las encontraron, pero las páginas de arXiv sí:
+    - arXiv:2612.46356, *Demystifying Maximum Attention-Logit Dynamics in Muon Training* (Ruan et al.), enviado el 29 de diciembre de 2026. Su resumen dice que el crecimiento tardío de los logits con Muon solo aparece con FlashAttention en BF16, y que viene de errores numéricos. No aplica al tronco, que usa FP16 y, en la T4, no tiene FlashAttention.
+    - El informe de MiniMax-M4 (arXiv 2612.11484) dice en su sección 4.2: "We use zero-centered RMSNorm and apply weight decay to the QK-Norm parameters."
+  - **Para un tope sobre el producto de un par, lo que importa es el techo ajustado,** y en la capa 25 sube más rápido que el simple: de 57.01 a 60.86 en 263 pasos. A ritmo lineal, llega a 80 hacia el paso ~17,121 y a 100 hacia el ~18,488 (`p44_simulacion.txt`), no hacia el ~19,230 de la entrada anterior.
+- **La segunda ronda de Gemini** (`revision/respuesta_2.md`):
+  - **Encontró una falla en las opciones A y B,** y en cualquier tope sobre el producto. Cuando un par queda contra el tope, el producto se queda en G, pero la razón entre q y k queda libre: el peso que empuja más rápido sigue creciendo, y el otro se encoge.
+    - La simulación lo confirma. Desde (4.10, 3.05), con q empujando como el canal 60 durante 27,000 pasos, q termina en 6.15 y k en 2.03 si k empuja como el canal 54, y en 8.92 y 1.40 si k no empuja.
+    - Eso deja pesos de q de 6 a 9, malos para el FP16, para el GradScaler y para la cuantización.
+  - **Su propuesta, la C:** recortar cada peso de `q_norm` y de `k_norm` a |w| ≤ √G = 3.5355.
+    - Garantiza lo mismo que A y B: ningún logit pasa de 8G = 100, en las capas con RoPE y en las que no lo usan.
+    - No deja que la razón se desvíe, y no toca ningún otro peso: ni el compañero del par, ni el otro lado.
+    - Va elemento a elemento, así que con FSDP2 cada GPU recorta su mitad sin comunicarse.
+    - Su costo es que frena antes al peso que crece más rápido. Por la simulación:
+      - el canal 60 de q en la capa 25 llega a 3.5355 hacia el paso ~17,626;
+      - los canales 31 de la capa 24, hacia el ~19,241–19,265;
+      - el 54 de k en la 25, hacia el ~24,691.
+  - **Empujar contra el tope durante más de 27,000 pasos no es un problema,** porque m y v de AdamW son medias móviles.
+  - **No recomienda weight decay hacia 1 por ahora:** para bajar el canal 60 haría falta un wd de más de 0.28, que aplastaría las capas sanas. Si más adelante la media de la capa 25 sigue inflándose, propone wd = 0.10 hacia 1 solo en esa capa, que la equilibra en ~2.11.
+  - **G = 12.5 y no 10.** Para que la cabeza 4 de la capa 24 llegue a 47.0 (el 79% de 59.8) con los demás canales en una media de 1.44–1.49, al menos ~70% de la energía del producto tiene que caer en el par (31, 63). Aunque los demás valieran 2.0, haría falta ≥ 54%. Ese canal lento carga la función de la cabeza.
+    - La cuenta se comprobó: con la misma fracción u en q y en k, 59.8u + 17.2(1 − u) ≥ 47 da u ≥ 0.70.
+  - **Corrigió lo suyo:** la capa líder no es una global sin RoPE, como suponía, y cambió su recomendación de A o B a C.
+  - **El criterio 3 nuevo le parece suficiente,** con tres agregados:
+    - seguir comparando la ganancia de cada capa con la del tronco (< 0.001), y la atención recalculada con la de SDPA (< 1e-3);
+    - fijar de antemano el dominio de las 64 ventanas: en o es;
+    - y en la próxima medición, guardar el logit más chico, Δ = z₁ − z₂, y 1 o 2 secuencias repetitivas.
+  - Pide también que las evaluaciones del tronco anoten la media de |w| de q y de k en las capas 24 y 25.
+  - **La prueba en la T4** (qué kernel de SDPA corre, y FP16 contra FP32 con logits grandes) no frena la P44 ni los turnos 51 y 52. Pero debería correr antes de que M pase de ~60, hacia el paso ~17,500.
+- **La propuesta (P44), para que Pipe decida:** la opción C, con √12.5.
+  - **Qué hace:** después de cada paso del optimizador, recorta cada peso de los `q_norm` y `k_norm` de las 26 capas a [−3.5355, 3.5355].
+  - **Hoy no toca nada.** El peso más grande es 2.888, y recortar un peso que no pasa el tope lo deja igual, bit a bit. Nunca achica un peso por debajo del tope: solo impide que lo pase.
+  - **La primera vez que actuaría** es hacia el paso ~17,626, en unos 7 turnos, en el canal 60 de q de la capa 25.
+  - **Registro:** cada evaluación anota, por capa, el mayor y la media de |w| de q y de k, el techo ajustado, y cuántos pesos están en el tope.
+  - **Pruebas en CPU:**
+    - con un tope enorme, la corrida tiene que dar lo mismo, bit a bit, que sin él;
+    - con un tope chico, después de cada paso ningún peso puede pasarlo;
+    - al reanudar con el tope activo, todo tiene que dar lo mismo bit a bit;
+    - y una reanudación desde el código de hoy tiene que registrar el argumento nuevo.
+  - **Por qué C y no A o B:** C resuelve la falla que vio Gemini y la objeción de la entrada anterior contra A, que encogía el canal chico del par. Además es más simple.
+  - **El plazo, por el criterio 🔴:** se decide en `DECISIONS.md` antes del turno 53.
+- **Checkpoints de hito** (la pregunta de Pipe):
+  - **Hoy no se puede volver más de ~2 turnos atrás.** El relevo guarda un solo checkpoint en Hugging Face (`keep` 1) y borra los que rota (P37), y los dos respaldos de Kaggle se turnan. Si un problema se notara 3 turnos tarde, no habría un checkpoint sano al que volver.
+  - Cada checkpoint pesa 11.46 GiB (la fila de guardado del 15624, en `results/tronco/tronco4/turno50_cuenta-1.jsonl`), y el disco D: del PC de Pipe tiene 3.3 TB libres.
+  - **La propuesta:** guardar hitos fuera de la rotación, en el PC de Pipe y, si se puede, también en un dataset que el relevo no toque:
+    - el 15814 ya, que está en `ludwig2-respaldo-a2` hasta que el turno 52 lo reemplace;
+    - después, uno cada ~10 turnos, y siempre uno antes del primer turno con código nuevo.
+- **Siguiente:**
+  - El turno 51, como estaba: desde el 15814, con `ludwig2-shards-3`.
+  - Bajar el 15814 al PC antes de que termine el turno 52.
+  - Si Pipe aprueba la P44: el código, sus pruebas, su entrada en `DECISIONS.md` y el `COMMIT` del notebook, antes del turno 53.
+  - La prueba de SDPA en la T4, antes del paso ~17,500.
+  - El diagnóstico siguiente, con lo que pide Gemini y el criterio 3 nuevo.
