@@ -3715,3 +3715,28 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - Lo que recomienda Gemini, y aquí también: guardar como hito el checkpoint con el que termine el turno 52, antes de que el 53 arranque con el código nuevo, y verificarlo como el del 15814.
   - La fila `resume` del turno 53 tiene que traer `new_args` {`qk_gain_cap`: 12.5}, y su primera evaluación, la línea `[eval] qk:` con 0 pesos en el tope y 0 sobre él.
   - La prueba de SDPA en la T4, antes del paso ~17,500.
+
+## 2027-01-01 · La P44 entra al tronco: el notebook pasa a `13433fe`
+
+- **Qué:** con el visto bueno de Pipe, el `COMMIT` del notebook del tronco pasa de `b00aaa9` a `13433fee453e5dff8b94643165fc09c16f744cbc`: la P44 con los cambios de la tercera ronda de Gemini (entrada anterior). Entra en la corrida que sigue a la que acaba de terminar, la primera con el código nuevo; su número queda en su entrada.
+- **La guía de qué mirar del notebook suma la línea `[eval] qk:`.** Hasta el paso ~17,600 tiene que terminar en `0 weights at it, 0 above`. Desde ahí, que haya pesos en el tope es el freno actuando. `above` tiene que ser siempre 0.
+- **En el tronco y no en una rama aparte** (Pipe lo preguntó):
+  - la P44 no cambia nada hasta que un peso llega al tope, así que una rama correría lo mismo durante ~5 turnos, con el doble de horas de GPU;
+  - es un freno, y tiene que estar puesto antes de que haga falta, como la P42 y la P43;
+  - el relevo tiene un solo candado: una rama necesitaría otra etiqueta, otro repo de relevo y otros respaldos.
+
+  La red de seguridad es el hito del paso 15814, verificado en el PC de Pipe con el código de antes. Volver a él hoy sería a mano, porque el relevo siempre toma el checkpoint más nuevo.
+- **Lo que garantiza y lo que no** (Pipe preguntó si evita el colapso de la cabeza):
+  - garantiza que ningún logit de ninguna cabeza pase de 100, así que corta el desborde que se midió, en los pesos que comparten las 16 cabezas de las capas 24 y 25;
+  - no garantiza que una cabeza no se afile: con una ventaja de 20–30 entre logits, una cabeza ya mira casi un solo token. Con los pesos en el tope, los logits reales todavía pueden subir hasta 100, alineando mejor q y k;
+  - si, cuando actúe, el logit real sigue acercándose a 100, o sube la parte de filas con más del 99% de la atención en un token, el siguiente paso sería un tope más bajo o weight decay solo en las capas 24–25.
+- **La referencia revisada:** Kimi K2 (arXiv:2507.20534, sección 2.1 y apéndice D), entrenado con Muon y sin QK-norm, porque su atención MLA no lo permite.
+  - Su freno, QK-Clip, reescala W_q y W_k de cada cabeza después del paso del optimizador cuando el logit máximo medido pasa de τ = 100.
+  - Entrenó 15.5T tokens sin un solo pico de pérdida.
+  - En los primeros 70,000 pasos, el 12.7% de las cabezas tocó el tope; después todas bajaron de 100 solas.
+  - En una ablación con un MoE de 0.5B activos y 3B totales, un tope de 30 tuvo un efecto despreciable en la pérdida y no empeoró las tareas de forma significativa.
+- **Lo que tiene que traer esa corrida:**
+  - en su fila `resume`, `new_args` {`qk_gain_cap`: 12.5}, y `new_args` vacío en las siguientes;
+  - la línea `[eval] qk:` en cada evaluación, con 0 pesos en el tope y 0 por encima;
+  - `ludwig2-shards-3` de entrada: `shards: 84 en …ludwig2-shards-3/t1/manifest.json`.
+- **Dónde:** en el PC de Pipe. Los notebooks se regeneraron con `python scripts/make_notebooks.py`, y solo cambió el del tronco. La mención del turno 53 en `docs/DECISIONS.md` y `docs/es/DISENO.md` pasa a decir "el primer turno después de la revisión".
