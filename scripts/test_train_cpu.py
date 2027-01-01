@@ -35,14 +35,17 @@
       (SMEBU, free offsets) with the quantile rule, equal offsets and the reset at that step, and saves nothing.
    K0 runs A with a cap far above the q_norm and k_norm weights (P44): A's steps and evaluations bit for bit.
    K  runs it with a cap below them (√0.998): after every step none is above it and some sit at it. KR resumes
-      K's step-3 checkpoint with it: K's steps bit for bit. KA resumes A's with the trunk's G 12.5, as it enters
-      the trunk: A's steps, and the resume logs the change. KS skips every step as a loss spike and KI overflows
-      every one (--output-z inf): no step runs, so the weights stay above a cap of 0.9.
+      K's step-3 checkpoint with it: K's steps bit for bit, with the cap still acting. KA resumes A's with the
+      trunk's G 12.5, as it enters the trunk: A's steps, and the resume logs the change. KS skips every step as a
+      loss spike and KI overflows every one (--output-z inf): no step runs, so the weights stay above a cap of 0.9.
    W  P44's clamp under FSDP2, in 2 processes, on weights from −4 to 4 in both shards: each process clamps its
-      shard alone, −4 becomes −√12.5 and 4 becomes √12.5 in FP32, a weight within the cap keeps every bit, and the
-      next forward computes with the clamped weights.
+      shard alone, −4 becomes −√12.5 and 4 becomes √12.5 in FP32, and so do the nearest FP32 values beyond them;
+      a weight within the cap keeps every bit, and the next forward computes with the clamped weights, also when
+      FSDP2 gathers them in FP16 as the trunk does.
    Before the training: the trunk's models build with their dense layers and parameter counts (P32), and P44
    takes their 52 q_norm and k_norm weights and nothing else; a model or config that does not match stops it.
+   P44's tight gain bounds the logits of the model's own attention, with RoPE where it applies it, and the
+   worst inputs reach the bound.
    Every step logs the router's health, and every evaluation logs it per MoE layer (P29), with the router's
    level as z and signed lse; L also sets the z_router alarm (P30) so that it must fire.
 """
@@ -258,6 +261,62 @@ def test_qk_norm_weights():
           f"renamed, a layer's q_norm and k_norm share their weight, or one is in BF16: {got}")
 
 
+def test_qk_tight_gain():
+    """P44's tight gain against the logits of the model's own attention: its q_norm and k_norm, then RoPE where
+    the layer applies it (the rotary embedding and apply_rotary_pos_emb of transformers' AFMoE, as its forward
+    calls them), and its scaling."""
+    import torch
+    from transformers.models.afmoe import modeling_afmoe as hf
+
+    from ludwig_lm.afmoe import LudwigAfmoe, load_config
+    from train import qk_tight_gain
+
+    print("P44: the tight gain", flush=True)
+    cfg = load_config(ROOT / "configs" / "tiny_afmoe.json")
+    d, h, n = cfg.head_dim, cfg.head_dim // 2, 16                   # n positions: offsets up to 15
+    q, k = torch.ones(d), torch.ones(d)
+    q[0], q[h], k[0], k[h] = 2.0, 1.0, 1.0, 2.0
+    check(qk_tight_gain(q, k, rope=True) == 4.0 and qk_tight_gain(q, k, rope=False) == 2.0,
+          f"q[0] = 2, q[{h}] = 1, k[0] = 1, k[{h}] = 2, the rest 1: 4.0 with RoPE, where channel 0 meets channel {h}, "
+          f"and 2.0 without it")
+    torch.manual_seed(0)
+    model = LudwigAfmoe(cfg)
+    cos, sin = model.lm.model.rotary_emb(torch.zeros(1, n, d), torch.arange(n)[None])
+    atts = [layer.self_attn for layer in model.lm.model.layers]
+
+    def top(att, xq, xk):
+        """The largest |logit| of one head between every query input and every key input, (batch, 1, n, d) each,
+        at every pair of positions."""
+        qs, ks = att.q_norm(xq), att.k_norm(xk)
+        if att.is_local_attention:
+            qs, ks = hf.apply_rotary_pos_emb(qs, ks, cos, sin)
+        return float(torch.einsum("amd,bnd->abmn", qs[:, 0], ks[:, 0]).abs().max() * att.scaling)
+
+    one = 100 * torch.eye(d)[:, None, None, :].expand(d, 1, n, d)   # input c: all on channel c, at every position
+    reach, worst = [], []
+    gen = torch.Generator().manual_seed(1)
+    with torch.no_grad():
+        for att in atts:
+            att.q_norm.weight.copy_(q)
+            att.k_norm.weight.copy_(k)
+            bound = d ** 0.5 * qk_tight_gain(q, k, att.is_local_attention)
+            # with RoPE, q on channel 0 and k on channel h; without it, both on channel 0
+            reach.append(top(att, one[:1], one[h:h + 1] if att.is_local_attention else one[:1]) / bound)
+            wq, wk = (torch.rand(d, generator=gen) * 7 - 3.5 for _ in range(2))
+            att.q_norm.weight.copy_(wq)
+            att.k_norm.weight.copy_(wk)
+            x = torch.cat([torch.randn(64, 1, n, d, generator=gen), one])
+            worst.append(top(att, x, x) / (d ** 0.5 * qk_tight_gain(wq, wk, att.is_local_attention)))
+    kinds = [att.is_local_attention for att in atts]
+    check(True in kinds and False in kinds and all(0.999 < r <= 1 + 1e-6 for r in reach),
+          f"with those weights, q on channel 0 and k on channel {h} (with RoPE) or 0 (without it) reach √head_dim × "
+          f"the tight gain in each layer of the tiny model, 3 with RoPE and 1 without: {min(reach):.6f}–"
+          f"{max(reach):.6f} of it")
+    check(all(r <= 1 + 1e-6 for r in worst),
+          f"with random weights in [−3.5, 3.5], and random inputs or inputs on one channel, no logit passes it in any "
+          f"layer: the largest is {max(worst):.4f} of it")
+
+
 def test_samples_forward():
     import torch
 
@@ -430,7 +489,8 @@ def qk_cap_worker(out: Path):
     cfg = load_config(ROOT / "configs" / "tiny_afmoe.json")
     torch.manual_seed(0)
     model = LudwigAfmoe(cfg, fp32_residual=True)
-    shard_model(model, init_device_mesh("cpu", (world,)),
+    mesh = init_device_mesh("cpu", (world,))
+    shard_model(model, mesh,
                 MixedPrecisionPolicy(param_dtype=torch.float32, reduce_dtype=torch.float32, cast_forward_inputs=False))
     pairs = qk_norm_weights(model, cfg)
     weights = [w for pair in pairs for w in pair]
@@ -440,6 +500,7 @@ def qk_cap_worker(out: Path):
     full = torch.linspace(-3.5, 3.5, d)                        # within the cap...
     full[0], full[-1] = -4.0, 4.0                              # ...but these, in process 0's shard and in process 1's
     full[1] = torch.nextafter(cap32, torch.tensor(math.inf))   # the nearest FP32 above the cap
+    full[-3] = torch.nextafter(-cap32, torch.tensor(-math.inf))  # and below −cap
     full[-2] = -cap32                                          # at it
     want = torch.where(full > cap32, cap32, torch.where(full < -cap32, -cap32, full))
     per = -(-d // world)                                       # FSDP2 cuts dim 0 into chunks of ceil(d / world)
@@ -464,8 +525,9 @@ def qk_cap_worker(out: Path):
     ok["−4.0 becomes −√12.5 in FP32"] = all(bool(g[0] == -cap32) for g in got)
     ok["4.0 becomes √12.5"] = all(bool(g[-1] == cap32) for g in got)
     ok["the nearest FP32 above the cap becomes the cap"] = all(bool(g[1] == cap32) for g in got)
+    ok["the nearest FP32 below −√12.5 becomes −√12.5"] = all(bool(g[-3] == -cap32) for g in got)
     ok["a weight at −√12.5 stays"] = all(bool(g[-2] == -cap32) for g in got)
-    ok["a weight within the cap keeps every bit"] = all(torch.equal(g[2:-2], full[2:-2]) for g in got)
+    ok["a weight within the cap keeps every bit"] = all(torch.equal(g[2:-3], full[2:-3]) for g in got)
     ok["every weight ends as the clamp wants"] = all(torch.equal(g, want) for g in got)
     seen = {}
     hooks = [m.register_forward_pre_hook(lambda mod, inp, i=i: seen.__setitem__(i, mod.weight.detach().clone()))
@@ -477,6 +539,24 @@ def qk_cap_worker(out: Path):
         h.remove()
     ok["the next forward computes with the clamped weights (FSDP2 gathers them)"] = (
         sorted(seen) == list(range(len(mods))) and all(torch.equal(seen[i].float(), want) for i in seen))
+    # The trunk computes in FP16 (param_dtype): FSDP2 casts each FP32 shard to it for the all-gather, so the copy
+    # the forward uses comes from the clamped weights. The same model and weights, sharded that way:
+    torch.manual_seed(0)
+    model16 = LudwigAfmoe(cfg, fp32_residual=True)
+    shard_model(model16, mesh,
+                MixedPrecisionPolicy(param_dtype=torch.float16, reduce_dtype=torch.float32, cast_forward_inputs=False))
+    pairs16 = qk_norm_weights(model16, cfg)
+    with torch.no_grad():
+        for w in (w for pair in pairs16 for w in pair):
+            w.to_local().copy_(full[rank * per:(rank + 1) * per])
+    cap_qk_norm_weights(pairs16, cap)
+    seen16 = []
+    for layer in model16.lm.model.layers:
+        layer.unshard()                    # the all-gather that runs before the layer's forward
+        seen16 += [layer.self_attn.q_norm.weight.detach().clone(), layer.self_attn.k_norm.weight.detach().clone()]
+        layer.reshard()
+    ok["in FP16, as the trunk computes: the copy FSDP2 gathers for the forward holds the clamped weights"] = (
+        len(seen16) == len(weights) and all(t.dtype == torch.float16 and torch.equal(t, want.half()) for t in seen16))
     flags = torch.tensor([float(v) for v in ok.values()])
     dist.all_reduce(flags, op=dist.ReduceOp.MIN)
     if rank == 0:
@@ -497,7 +577,7 @@ def test_qk_cap_fsdp():
     if p.returncode != 0:
         print(p.stdout[-3000:], p.stderr[-3000:], sep="\n")
     res = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
-    check(p.returncode == 0 and res.get("weights") == 8 and len(res.get("checks", {})) == 10,
+    check(p.returncode == 0 and res.get("weights") == 8 and len(res.get("checks", {})) == 12,
           f"W runs: the 8 q_norm and k_norm weights of the tiny model, cap ±{res.get('cap32', float('nan')):.7f}")
     for what, good in res.get("checks", {}).items():
         check(good, f"W: {what}")
@@ -704,8 +784,10 @@ def test_training():
           and sorted(ekr) == list(range(3, 9))
           and all(ekr[s]["val_bpb"] == ek[s]["val_bpb"] and same(ekr[s], ek[s], qkw + qkc) for s in ekr)
           and rkr.get("state_exact") and "qk_gain_cap" not in rkr.get("changed_args", {"qk_gain_cap": 0})
-          and rkr.get("new_args") == {},
-          "KR: K's step-3 checkpoint resumed with the same cap: its steps 3–7, evaluations and weights, bit for bit")
+          and rkr.get("new_args") == {} and all(ekr[s]["qk_over_cap"] == 0 and at(ekr[s]) > 0 for s in range(4, 9)),
+          f"KR: K's step-3 checkpoint resumed with the same cap: its steps 3–7, evaluations and weights, bit for bit. "
+          f"After the load the cap still acts on the weights the model trains: after each step none is above it, "
+          f"and {at(ekr[8]) if 8 in ekr else None} sit at it after the last")
     code, ka = torchrun("KA", WORK / "ka.jsonl", "--qk-gain-cap", "12.5", "--resume",
                         str(WORK / "ckpt_a" / "step_000003"))
     ska, eka = {r["step"]: r for r in by(ka, "step")}, {r["step"]: r for r in by(ka, "eval")}
@@ -853,6 +935,7 @@ def main():
     test_optimizer()
     test_trunk_model()
     test_qk_norm_weights()
+    test_qk_tight_gain()
     test_samples_forward()
     test_sampling()
     test_public_paths()

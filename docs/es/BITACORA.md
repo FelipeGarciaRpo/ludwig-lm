@@ -3667,3 +3667,51 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - **Python 3.13 o más nuevo,** como en Kaggle. El `.metadata` lo serializó Python 3.13 o más nuevo, y nombra `pathlib._local`, que Python 3.12 no tiene. Para leerlo en el PC, `hito_verificar.py` trae un puente de compatibilidad.
   - **Cómo volver a él:** el relevo sigue siempre desde el checkpoint más nuevo entre Hugging Face y los dos respaldos. Para volver a este habría que subirlo como versión de un respaldo y quitar los checkpoints más nuevos, entre turnos. La otra salida es agregar una opción para elegir el checkpoint, que hoy no existe.
 - **Siguiente:** un hito cada ~10 turnos, y siempre uno antes del primer turno con código nuevo. Si Pipe quiere el más cercano a la P44, sería el último checkpoint del turno 52.
+
+## 2026-12-31 · P44: la revisión de Gemini del código, y lo que cambió antes del turno 53
+
+- **Qué:** Pipe le pasó a Gemini, en un solo archivo, el código de la P44 (commit `90401f5`), sus pruebas y sus resultados: `results/diag_qk/revision/resumen_3.md`. Su respuesta, en `respuesta_3.md`: visto bueno, sin ningún error bloqueante.
+- **Lo que confirmó, comprobado aquí:**
+  - **La referencia a los pesos sigue viva:**
+    - `to_local()` es el mismo almacenamiento FP32 que mueve AdamW y que lee el siguiente all-gather;
+    - `dcp.load` carga en el sitio (lo dice el docstring de `ludwig_lm/checkpoint.py`).
+
+    La referencia solo quedaría vieja si algo reemplazara los parámetros después de construir el modelo, y nada lo hace.
+  - **El recorte está en el lugar correcto del paso.**
+  - **√12.5 en FP32** queda en 3.535533905029296875 = 14,829,104 × 2⁻²², un poco por debajo de √12.5. Así, 8 × tope² = 99.99999995, por debajo de 100.
+  - **La ganancia ajustada y su cota** (√64 × la ganancia) son correctas con RoPE y sin ella.
+  - **AdamW no acumula nada peligroso en el tope:** con betas 0.9 y 0.95, la vida media de m es de 6.6 pasos y la de v, de 13.5.
+- **Un detalle de su respuesta no es así, pero la conclusión se sostiene:** en torch 2.15, FSDP2 no pasa a FP16 la copia ya reunida. Pasa cada shard FP32 justo antes del all-gather (`_to_dtype_if_needed` en `all_gather_inputs`, `torch/distributed/fsdp/_fully_shard/_fsdp_param.py`). En los dos casos, la copia FP16 sale en cada paso del peso FP32 ya recortado.
+- **Lo que entró** (este commit):
+  - **`qk_norm_stats` corre con `@torch.no_grad()`.**
+  - **La RoPE de la ganancia ajustada sale de la misma bandera que lee el forward de la atención** (`is_local_attention`), no del texto de la config.
+    - Gemini propuso detener la corrida ante un tipo de capa desconocido, porque un `else` mudo le aplicaría la fórmula sin RoPE.
+    - Pero el modelo aplica RoPE solo cuando `layer_types[i] == "sliding_attention"` (líneas 332 y 359 de `modeling_afmoe.py` en transformers 5.22.2). Un nombre nuevo tampoco tendría RoPE en el modelo, así que el `else` acertaba.
+    - Leer la bandera deja la fórmula atada a lo que hace el modelo.
+    - La fórmula pasó a `qk_tight_gain()`, con las mismas operaciones en float64, así que los números no cambian.
+  - **Una prueba de la ganancia ajustada:**
+    - **El ejemplo de Gemini:** q[0] = 2, q[16] = 1, k[0] = 1 y k[16] = 2, con el resto en 1, da 4.0 con RoPE y 2.0 sin ella. En el modelo chico head_dim es 32, así que el par es (0, 16).
+    - **Contra los logits de la atención del propio modelo:** sus `q_norm` y `k_norm`, su embedding rotatorio y `apply_rotary_pos_emb`, como los llama su forward.
+      - Las entradas peores llegan a 0.999990–1.000000 de √head_dim × la ganancia, en las 4 capas del modelo chico (3 con RoPE y 1 sin ella).
+      - Con pesos al azar en [−3.5, 3.5], y entradas al azar o en un solo canal, ningún logit pasa la cota: el mayor llega a 1.0000 de ella.
+  - **W suma dos comprobaciones:**
+    - el FP32 más cercano por debajo de −√12.5 queda en −√12.5;
+    - con `param_dtype` FP16, como en la T4, la copia que FSDP2 junta para el forward trae los pesos recortados, pasados a FP16.
+
+    Gemini propuso confirmar lo segundo en la primera evaluación del turno 53, pero ahí no se ve: ningún peso llega al tope antes del ~17,626, y la evaluación lee los pesos FP32.
+  - **KR comprueba además que, después de la carga, el tope sigue actuando en cada paso:** ninguno queda sobre él, y 66 quedan en él después del último.
+
+    Gemini propuso otra corrida, reanudada con el tope apagado, que tendría que divergir. La comprobación nueva muestra lo mismo de forma directa, sin correr nada más: si el recorte actuara sobre referencias viejas, habría pesos sobre el tope y KR no daría lo mismo que K.
+- **Lo que no entró:** la doble lectura de los pesos en cada evaluación, porque `qk_gain_max` y `qk_norm_stats` juntan cada uno los 52 pesos. Son 52 all-gathers de 256 bytes cada 250 pasos, y Gemini también lo dio por cosmético.
+- **Dónde:** en el PC de Pipe, en CPU (torch 2.15.0, transformers 5.22.2), con los 2 procesos lanzados a mano.
+- **Pruebas en CPU** (`scripts/test_train_cpu.py`): PASS con 111 comprobaciones, las 106 de antes y 5 nuevas (3 de la ganancia ajustada y 2 de W). La de KR cambió.
+- **Archivos:**
+  - el código: `scripts/train.py` y `scripts/test_train_cpu.py`;
+  - la decisión: la fila P44 de `docs/DECISIONS.md`, con la tercera ronda y las pruebas nuevas en su evidencia;
+  - `results/diag_qk/revision/resumen_3.md`: lo que se mandó, en español (el contexto, las cuatro condiciones de Pipe, seis preguntas, el diff del commit y los resultados). No nombra a nadie;
+  - `results/diag_qk/revision/respuesta_3.md`: la respuesta, tal como Pipe la pegó.
+- **Siguiente:**
+  - Con el visto bueno de Pipe, un commit aparte pone el `COMMIT` del notebook del tronco en este commit, desde el turno 53.
+  - Lo que recomienda Gemini, y aquí también: guardar como hito el checkpoint con el que termine el turno 52, antes de que el 53 arranque con el código nuevo, y verificarlo como el del 15814.
+  - La fila `resume` del turno 53 tiene que traer `new_args` {`qk_gain_cap`: 12.5}, y su primera evaluación, la línea `[eval] qk:` con 0 pesos en el tope y 0 sobre él.
+  - La prueba de SDPA en la T4, antes del paso ~17,500.

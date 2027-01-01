@@ -265,6 +265,18 @@ def cap_qk_norm_weights(pairs, cap: float) -> None:
             (w.to_local() if hasattr(w, "to_local") else w).clamp_(-cap, cap)
 
 
+def qk_tight_gain(wq, wk, rope: bool) -> float:
+    """P44: one layer's tight gain, the largest product of a q_norm weight and a k_norm weight that meet in a
+    logit, so that √head_dim × it bounds the layer's attention logits. Without RoPE, channel i of q only meets
+    channel i of k. With it, rotate_half turns channel i with i + head_dim/2, so either channel of q's pair meets
+    either channel of k's."""
+    q, k = wq.detach().double().abs(), wk.detach().double().abs()
+    if rope:
+        h = q.shape[-1] // 2
+        q, k = torch.maximum(q[:h], q[h:]), torch.maximum(k[:h], k[h:])
+    return float((q * k).max())
+
+
 def git_commit():
     try:
         return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True,
@@ -791,18 +803,17 @@ class Trainer:
             best = max(best, float(q.abs().max() * k.abs().max()))
         return best
 
+    @torch.no_grad()
     def qk_norm_stats(self):
-        """P44, per layer: the largest and the mean |w| of q_norm and of k_norm; the tight gain, the largest
-        product of a q weight and a k weight that meet in a logit (the same channel without RoPE; with it, either
-        channel of a rotate_half pair, i and i + head_dim/2), so that √head_dim × it bounds the layer's logits;
-        and how many weights of each sit at the cap, as clamp_ rounds it to FP32. qk_over_cap counts the weights
-        above it in all the layers: none after a step that ran with the cap on."""
-        cfg, h = self.cfg, self.cfg.head_dim // 2
+        """P44, per layer: the largest and the mean |w| of q_norm and of k_norm; the tight gain (qk_tight_gain),
+        with RoPE where the layer's attention applies it, read from the same flag its forward reads; and how many
+        weights of each sit at the cap, as clamp_ rounds it to FP32. qk_over_cap counts the weights above it in
+        all the layers: none after a step that ran with the cap on."""
         cap = torch.tensor(self.qk_cap, dtype=torch.float32)
         out = {k: [] for k in ("qk_q_max", "qk_k_max", "qk_q_mean", "qk_k_mean", "qk_gain_tight", "qk_q_at_cap",
                                "qk_k_at_cap")}
         over = 0
-        for (wq, wk), kind in zip(self.qk_pairs, cfg.layer_types):
+        for (wq, wk), layer in zip(self.qk_pairs, self.model.lm.model.layers):
             q = (wq.full_tensor() if hasattr(wq, "full_tensor") else wq).detach().abs().cpu()
             k = (wk.full_tensor() if hasattr(wk, "full_tensor") else wk).detach().abs().cpu()
             for name, x in (("q", q), ("k", k)):
@@ -810,12 +821,8 @@ class Trainer:
                 out[f"qk_{name}_mean"].append(round(float(x.double().mean()), 6))
                 out[f"qk_{name}_at_cap"].append(int((x == cap).sum()))
                 over += int((x > cap).sum())
-            qd, kd = q.double(), k.double()
-            if kind == "sliding_attention":            # RoPE turns channel i with i + head_dim/2 (rotate_half)
-                tight = torch.maximum(qd[:h], qd[h:]) * torch.maximum(kd[:h], kd[h:])
-            else:                                      # without RoPE, channel i of q only meets channel i of k
-                tight = qd * kd
-            out["qk_gain_tight"].append(round(float(tight.max()), 6))
+            # AfmoeAttention applies RoPE only where is_local_attention (layer_types "sliding_attention")
+            out["qk_gain_tight"].append(round(qk_tight_gain(q, k, layer.self_attn.is_local_attention), 6))
         return {**out, "qk_over_cap": over}
 
     # ------------------------------------------------------------------ checkpoints
