@@ -3740,3 +3740,41 @@ Todo lo que se corre, se mide o se decide, en orden. Cada entrada dice qué se h
   - la línea `[eval] qk:` en cada evaluación, con 0 pesos en el tope y 0 por encima;
   - `ludwig2-shards-3` de entrada: `shards: 84 en …ludwig2-shards-3/t1/manifest.json`.
 - **Dónde:** en el PC de Pipe. Los notebooks se regeneraron con `python scripts/make_notebooks.py`, y solo cambió el del tronco. La mención del turno 53 en `docs/DECISIONS.md` y `docs/es/DISENO.md` pasa a decir "el primer turno después de la revisión".
+
+## 2027-01-01 · tronco4: turno 51, pasos 15814–16074: la validación baja a 0.7281, ya con los 84 shards
+
+- **Qué:** el turno 51 del `tronco4`, entero (10.79 h). Terminó por su tope de tiempo. Es el último turno con el código de antes de la P44.
+- **Dónde:** Kaggle 2×T4, cuenta 1, código `b00aaa9`. Siguió desde el 15814 del respaldo `ludwig2-respaldo-a2`, con el estado y el primer lote idénticos. `changed_args` trae solo el manifiesto de los shards, que pasó de `ludwig2-shards-2` a `ludwig2-shards-3`, y `new_args` viene vacío. Leer el checkpoint tardó 665 s.
+- **Archivos:** `results/tronco/tronco4/turno51_cuenta-1.jsonl` y `.relevo.json`. Se restauraron de CRLF, y el usuario de Kaggle del dataset del respaldo queda como `<usuario>`.
+- **Resultado:**
+  - 260 pasos a 3,554 tokens/s; el paso mediano tomó 147.5 s. El tronco queda en 6.427B tokens, el 28.5% de los 22.54B.
+  - **Los datos:** el turno leyó el manifiesto de 84 shards de `ludwig2-shards-3`, con 11.27B tokens. Quedan 4.85B, unos 35 turnos.
+  - **Val bpb:** 0.7287 en el 15814 (al reanudar) y 0.7281 en el 16000, el mínimo del tronco, con mínimos en español (0.9003) y en matemática (0.6752).
+  - **FP16:** dos pasos saltados por desborde, los primeros desde el 13754: el 15890, con la escala en 1,048,576, y el 15958, con 524,288. La escala quedó en 262,144.
+  - **`qk_gain_max`:** 7.891 al reanudar, lo mismo que dio el hito del 15814 en el PC de Pipe, y 8.104 en el 16000. Subió 0.268 desde el 15750.
+  - **MoE 0:**
+    - lse 6.38 y 6.28, con brecha 0.0041 y 0.0042; del 14000 al 16000 su lse subió 0.38;
+    - el techo (P43) actuó en un solo paso, el 15957, con un término de 4.8e-7: ahí la media de la capa pasó apenas de 7. Es la segunda vez en el tronco, después del 13867 (turno 43);
+    - ese paso vino justo antes del desborde del 15958 y de la norma del gradiente más alta del turno (0.206, en el 15959).
+  - **Lo demás:**
+    - un pico de pérdida, en el 15998 (5.6σ);
+    - la norma del gradiente promedió 0.098;
+    - un paso pasó de 2× en el experto más cargado (15838, 2.04×);
+    - `z_out` fue de 8.16 a 9.37 (las medias de los primeros y los últimos 50 pasos);
+    - las capas MoE 0 y 3 siguen en la vigilancia (`router_layer_watch`), como desde el turno 41.
+  - **Muestras, contadas a mano: 6 de 16.**
+    - **Bogotá:** salió en tres; la muestreada del 15814 no la nombra.
+    - **El tren:** salió en dos, las del 15814, que escriben 120 / 2 = 60 km/h. La greedy del 16000 multiplica minutos por kilómetros, y la muestreada llega a 60 con la unidad mal y se enreda.
+    - **Fibonacci:** salió bien solo en la greedy del 15814. A las del 16000 les falta el caso n = 1, y la muestreada del 15814 suma mal.
+    - **El planeta:** salió mal en las cuatro: Neptuno en las del 15814 y Mercurio en las del 16000.
+
+    `fib_hist.py` da 8, porque cuenta el "after Jupiter" de la greedy del 16000 y el 60 de la muestreada.
+  - **El relevo:** 4 subidas, cada una con su purga. El respaldo fue a `ludwig2-respaldo-b` (el 16074) y tardó 167 s. `release_failed`, con `Conflict … moved from bcd4d585`: 27 de los 51 turnos.
+- **Conclusión:** turno sano, con la validación en mínimo y los 84 shards en uso.
+- **Siguiente:**
+  - **El turno 52, desde el 16074** (en Hugging Face y en `ludwig2-respaldo-b`), es el primero con la P44 (`COMMIT` `13433fe`). Tiene que traer:
+    - en su fila `resume`, `new_args` {`qk_gain_cap`: 12.5} y `changed_args` vacío;
+    - en su log, `shards: 84`;
+    - en cada evaluación, la línea `[eval] qk:` con 0 pesos en el tope y 0 sobre él.
+  - **El 16074 queda en `ludwig2-respaldo-b` hasta que el turno 53 lo reemplace.** Si Pipe quiere el hito de justo antes de la P44, se baja de ahí. El del 15814 ya está en su PC.
+  - **La prueba de SDPA en la T4,** antes del paso ~17,500.
